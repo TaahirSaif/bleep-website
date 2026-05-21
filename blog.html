@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BLEEP · Blog — Technical Writing & Devlogs</title>
+<meta name="description" content="Long-form technical writing on post-quantum cryptography, STARK proofs, blockchain architecture, and the harvest-now decrypt-later threat model."/>
+<link rel="stylesheet" href="css/global.css"/>
+<style>
+.page-hero{position:relative;z-index:2;padding:calc(var(--nav-h)+80px) 0 80px;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse,rgba(0,212,255,.05) 0%,transparent 65%);pointer-events:none;}
+
+/* FEATURED */
+.featured-article{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:52px;position:relative;overflow:hidden;transition:border-color .25s;cursor:none;text-decoration:none;display:block;}
+.featured-article:hover{border-color:rgba(0,212,255,.3);}
+.featured-article::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),rgba(0,212,255,.2));}
+.featured-label{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);background:var(--cyan-ghost);border:1px solid var(--cyan-border);padding:4px 12px;border-radius:3px;margin-bottom:20px;}
+.featured-label::before{content:'★';font-size:8px;}
+.featured-title{font-family:var(--display);font-size:clamp(24px,3vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--white);margin-bottom:16px;}
+.featured-excerpt{font-size:15px;color:var(--white-60);line-height:1.75;max-width:680px;margin-bottom:24px;}
+.featured-meta{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.article-date{font-family:var(--mono);font-size:10.5px;color:var(--white-30);letter-spacing:.06em;}
+.article-time{font-family:var(--mono);font-size:10.5px;color:var(--white-30);letter-spacing:.06em;}
+.article-tags{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* ARTICLE GRID */
+.articles-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;}
+.article-card{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;transition:transform .25s var(--ease-out),border-color .25s,box-shadow .25s;cursor:none;text-decoration:none;display:block;}
+.article-card:hover{transform:translateY(-4px);border-color:rgba(0,212,255,.28);box-shadow:0 16px 44px rgba(0,0,0,.45),0 0 28px rgba(0,212,255,.05);}
+.article-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.ac-cyan::before{background:linear-gradient(90deg,var(--cyan),rgba(0,212,255,.15));}
+.ac-gold::before{background:linear-gradient(90deg,var(--gold),rgba(240,180,41,.15));}
+.ac-green::before{background:linear-gradient(90deg,var(--green),rgba(0,255,136,.15));}
+.ac-purple::before{background:linear-gradient(90deg,#8b5cf6,rgba(139,92,246,.15));}
+.ac-orange::before{background:linear-gradient(90deg,#f97316,rgba(249,115,22,.15));}
+
+.article-category{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;}
+.article-title{font-family:var(--display);font-size:20px;font-weight:700;color:var(--white);line-height:1.25;margin-bottom:10px;}
+.article-excerpt{font-size:13.5px;color:var(--white-60);line-height:1.65;margin-bottom:18px;}
+.article-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.article-author{font-family:var(--mono);font-size:10px;color:var(--white-30);}
+.article-read{font-family:var(--mono);font-size:10px;color:var(--cyan);letter-spacing:.06em;}
+
+/* SIDEBAR */
+.blog-layout{display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:start;}
+.blog-sidebar{position:sticky;top:calc(var(--nav-h)+24px);}
+.sidebar-card{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:24px;margin-bottom:20px;}
+.sidebar-card h5{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px;}
+.topic-list{display:flex;flex-direction:column;gap:6px;}
+.topic-item{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--white-60);padding:7px 10px;border-radius:6px;transition:background .2s,color .2s;cursor:none;}
+.topic-item:hover{background:var(--cyan-ghost);color:var(--cyan);}
+.topic-count{font-size:9px;color:var(--white-30);}
+
+.mirror-badge{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--cyan-ghost);border:1px solid var(--cyan-border);border-radius:8px;text-decoration:none;transition:background .2s;cursor:none;}
+.mirror-badge:hover{background:rgba(0,212,255,.12);}
+.mirror-icon{font-size:20px;}
+.mirror-text{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:.06em;}
+.mirror-sub{font-family:var(--mono);font-size:9px;color:var(--white-30);}
+
+/* NEWSLETTER */
+.newsletter-band{background:linear-gradient(135deg,rgba(0,212,255,.05),rgba(5,12,20,.95));border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:48px;text-align:center;}
+
+/* UPCOMING */
+.upcoming-list{display:flex;flex-direction:column;gap:14px;}
+.upcoming-item{background:var(--deep);border:1px solid rgba(0,212,255,.08);border-radius:var(--radius-lg);padding:20px 24px;display:flex;align-items:center;gap:20px;opacity:.7;}
+.upcoming-num{font-family:var(--display);font-size:36px;font-weight:800;color:rgba(0,212,255,.2);flex-shrink:0;width:40px;}
+.upcoming-title{font-family:var(--display);font-size:16px;font-weight:700;color:var(--white-60);}
+.upcoming-sub{font-family:var(--mono);font-size:10.5px;color:var(--white-30);margin-top:4px;}
+.upcoming-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:3px 8px;border-radius:3px;flex-shrink:0;}
+
+@media(max-width:1024px){.blog-layout{grid-template-columns:1fr;}.blog-sidebar{position:static;}.articles-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+
+<!-- HERO -->
+<section class="page-hero section">
+  <div class="container">
+    <div class="s-label mb-6">Research & Writing</div>
+    <h1 class="h1 mb-6">Thinking in <span class="accent">decades.</span></h1>
+    <p class="lead mb-10" style="max-width:580px">
+      Long-form technical writing on post-quantum cryptography, zero-knowledge proof systems,
+      blockchain architecture, and the harvest-now decrypt-later threat model.
+      Synced with Mirror.xyz.
+    </p>
+    <div class="flex gap-4 flex-wrap">
+      <a href="https://mirror.xyz/bleepecosystem" target="_blank" class="btn btn-cyan">Read on Mirror →</a>
+      <a href="#articles" class="btn btn-outline">Browse Articles</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MAIN CONTENT -->
+<section class="section section-pad" id="articles">
+  <div class="container">
+    <div class="blog-layout">
+      <!-- ARTICLES -->
+      <div>
+        <!-- FEATURED -->
+        <div class="mb-8 reveal">
+          <div class="s-label mb-6">Featured Article</div>
+          <a href="https://mirror.xyz/bleepecosystem" target="_blank" class="featured-article">
+            <div class="featured-label">Article 1 — Foundation Piece</div>
+            <div class="featured-title">Why We Built a Blockchain That Can't Be Hacked by Quantum Computers — And Why We Did It Before Anyone Else</div>
+            <div class="featured-excerpt">
+              There is a specific moment I remember when the decision became obvious. I was reading through the archived transaction records of an early Ethereum wallet — hundreds of signed transactions, every one of them sitting permanently in the public chain. The signatures were ECDSA on the secp256k1 curve. Mathematically sound, by every standard in use today. And I thought: every single one of these is a liability.
+            </div>
+            <div class="featured-meta">
+              <span class="article-date">April 2026</span>
+              <span class="article-time">12 min read</span>
+              <div class="article-tags">
+                <span class="badge badge-cyan">Post-Quantum</span>
+                <span class="badge badge-cyan">Founder's Note</span>
+                <span class="badge badge-gold">Featured</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- ARTICLE GRID -->
+        <div class="s-label mb-6 reveal">Published Articles</div>
+        <div class="articles-grid">
+          <!-- ARTICLE 2 -->
+          <a href="https://mirror.xyz/bleepecosystem" target="_blank" class="article-card ac-green reveal">
+            <div class="article-category">Zero-Knowledge Proofs</div>
+            <div class="article-title">Why Winterfell STARK Over SNARKs — The Trusted Setup Problem</div>
+            <div class="article-excerpt">
+              Groth16 and PLONK require a trusted setup ceremony — a multi-party computation where participants must be trusted to have properly destroyed their key material. Winterfell requires nothing. Here is why that choice matters for a post-quantum blockchain.
+            </div>
+            <div class="article-footer">
+              <span class="article-author">Muhammad Attahir · May 2026</span>
+              <span class="article-read">8 min →</span>
+            </div>
+          </a>
+
+          <!-- ARTICLE 3 -->
+          <a href="https://mirror.xyz/bleepecosystem" target="_blank" class="article-card ac-cyan reveal reveal-d1">
+            <div class="article-category">Cryptography</div>
+            <div class="article-title">The SPHINCS+ Tradeoff — 7,856 Bytes and Why It's Worth It</div>
+            <div class="article-excerpt">
+              SPHINCS+ signatures are 7,856 bytes. ECDSA signatures are 64 bytes. On a 4,096-transaction block, that's 32 MB of aggregate signature data. We accepted this cost explicitly. Here is the full reasoning — including the alternatives we rejected and why.
+            </div>
+            <div class="article-footer">
+              <span class="article-author">Hameeda Muhammad · May 2026</span>
+              <span class="article-read">10 min →</span>
+            </div>
+          </a>
+
+          <!-- ARTICLE 4 -->
+          <a href="https://mirror.xyz/bleepecosystem" target="_blank" class="article-card ac-gold reveal">
+            <div class="article-category">Protocol Design</div>
+            <div class="article-title">Constitutional Immutability — const_assert as a Governance Tool</div>
+            <div class="article-excerpt">
+              Four parameters in BLEEP cannot be changed by any governance vote or software upgrade. They are enforced by Rust compile-time assertions. A code change that violates them produces a codebase that refuses to build. Here is why we chose the compiler over governance.
+            </div>
+            <div class="article-footer">
+              <span class="article-author">Muhammad Attahir · May 2026</span>
+              <span class="article-read">7 min →</span>
+            </div>
+          </a>
+
+          <!-- ARTICLE 5 -->
+          <a href="https://mirror.xyz/bleepecosystem" target="_blank" class="article-card ac-purple reveal reveal-d1">
+            <div class="article-category">Interoperability</div>
+            <div class="article-title">The Interchain Demo Walkthrough — BLEEP to Ethereum, Step by Step</div>
+            <div class="article-excerpt">
+              A complete technical walkthrough of the live interchain demo: intent submission, executor auction, Sepolia relay, and what the actual terminal output means. Every byte count is real. Every log line is from a running node.
+            </div>
+            <div class="article-footer">
+              <span class="article-author">Halima Abdulazeez · June 2026</span>
+              <span class="article-read">9 min →</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- UPCOMING -->
+        <div class="mt-14 reveal">
+          <div class="s-label mb-6">Upcoming Articles</div>
+          <div class="upcoming-list">
+            <div class="upcoming-item">
+              <div class="upcoming-num">5</div>
+              <div>
+                <div class="upcoming-title">How to Run a BLEEP Validator — Complete Technical Guide</div>
+                <div class="upcoming-sub">Hardware requirements, stake configuration, monitoring, slashing avoidance</div>
+              </div>
+              <div class="upcoming-label">Coming Soon</div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-num">6</div>
+              <div>
+                <div class="upcoming-title">The Harvest-Now Decrypt-Later Timeline — What We Know in 2026</div>
+                <div class="upcoming-sub">Current quantum hardware state, NIST timeline, Mosca's theorem revisited</div>
+              </div>
+              <div class="upcoming-label">Coming Soon</div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-num">7</div>
+              <div>
+                <div class="upcoming-title">Building on BLEEP — From EVM Contract to PAT in 15 Minutes</div>
+                <div class="upcoming-sub">Developer onboarding: deploy a PAT, submit governance, bridge to Ethereum</div>
+              </div>
+              <div class="upcoming-label">Planned</div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-num">8</div>
+              <div>
+                <div class="upcoming-title">BLEEP's 72-Hour Adversarial Test Suite — What We Tested and Why</div>
+                <div class="upcoming-sub">LongRangeReorg(50), DoubleSign, InvalidBlockFlood — the full chaos suite explained</div>
+              </div>
+              <div class="upcoming-label">Planned</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="blog-sidebar">
+        <!-- MIRROR LINK -->
+        <div class="sidebar-card reveal">
+          <h5>Read on Mirror</h5>
+          <p style="font-size:13px;color:var(--white-60);line-height:1.6;margin-bottom:14px;">
+            All BLEEP articles are published on Mirror.xyz — permanent, on-chain, and always canonical.
+          </p>
+          <a href="https://mirror.xyz/bleepecosystem" target="_blank" class="mirror-badge">
+            <div class="mirror-icon">✍️</div>
+            <div>
+              <div class="mirror-text">mirror.xyz/bleepecosystem</div>
+              <div class="mirror-sub">Permanent · On-chain · Open</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- TOPICS -->
+        <div class="sidebar-card reveal reveal-d1">
+          <h5>Topics</h5>
+          <div class="topic-list">
+            <div class="topic-item">
+              <span>Post-Quantum Cryptography</span>
+              <span class="topic-count">4</span>
+            </div>
+            <div class="topic-item">
+              <span>Zero-Knowledge Proofs</span>
+              <span class="topic-count">2</span>
+            </div>
+            <div class="topic-item">
+              <span>Protocol Design</span>
+              <span class="topic-count">3</span>
+            </div>
+            <div class="topic-item">
+              <span>Interoperability</span>
+              <span class="topic-count">2</span>
+            </div>
+            <div class="topic-item">
+              <span>Developer Guides</span>
+              <span class="topic-count">2</span>
+            </div>
+            <div class="topic-item">
+              <span>Security</span>
+              <span class="topic-count">3</span>
+            </div>
+            <div class="topic-item">
+              <span>Governance</span>
+              <span class="topic-count">1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMMUNITY -->
+        <div class="sidebar-card reveal reveal-d2">
+          <h5>Stay Updated</h5>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a href="https://x.com/bleepecosystem" target="_blank" style="display:flex;align-items:center;gap:10px;text-decoration:none;padding:10px 12px;background:var(--navy);border:1px solid rgba(255,255,255,.07);border-radius:8px;transition:background .2s;cursor:none;">
+              <span style="font-size:16px;">𝕏</span>
+              <div>
+                <div style="font-family:var(--mono);font-size:10.5px;color:var(--white);">@bleepecosystem</div>
+                <div style="font-family:var(--mono);font-size:8.5px;color:var(--white-30);">Protocol updates & threads</div>
+              </div>
+            </a>
+            <a href="https://discord.gg/bleepecosystem" target="_blank" style="display:flex;align-items:center;gap:10px;text-decoration:none;padding:10px 12px;background:var(--navy);border:1px solid rgba(255,255,255,.07);border-radius:8px;transition:background .2s;cursor:none;">
+              <span style="font-size:16px;">💬</span>
+              <div>
+                <div style="font-family:var(--mono);font-size:10.5px;color:var(--white);">Discord Community</div>
+                <div style="font-family:var(--mono);font-size:8.5px;color:var(--white-30);">Technical discussions</div>
+              </div>
+            </a>
+            <a href="https://t.me/bleepecosystem" target="_blank" style="display:flex;align-items:center;gap:10px;text-decoration:none;padding:10px 12px;background:var(--navy);border:1px solid rgba(255,255,255,.07);border-radius:8px;transition:background .2s;cursor:none;">
+              <span style="font-size:16px;">✈️</span>
+              <div>
+                <div style="font-family:var(--mono);font-size:10.5px;color:var(--white);">Telegram Channel</div>
+                <div style="font-family:var(--mono);font-size:8.5px;color:var(--white-30);">Announcements & updates</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- GITHUB -->
+        <div class="sidebar-card reveal reveal-d3">
+          <h5>Open Source</h5>
+          <p style="font-size:12.5px;color:var(--white-60);line-height:1.6;margin-bottom:14px;">
+            All code referenced in articles is open source and verifiable in the repository.
+          </p>
+          <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-outline" style="width:100%;justify-content:center;font-size:10px;padding:10px;">
+            View on GitHub →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- NEWSLETTER / CTA -->
+<section class="section section-pad">
+  <div class="container">
+    <div class="newsletter-band reveal">
+      <div class="s-label mx-auto" style="justify-content:center;margin-bottom:16px">Stay in the Loop</div>
+      <h2 class="h2 mb-6">The quantum conversation<br/><span class="accent">is just beginning.</span></h2>
+      <p class="lead mx-auto mb-10" style="text-align:center;max-width:520px">
+        Follow BLEEP on Mirror for every new article — technical deep-dives, devlogs,
+        protocol updates, and the post-quantum thesis as it develops.
+      </p>
+      <div class="flex gap-4 flex-wrap" style="justify-content:center">
+        <a href="https://mirror.xyz/bleepecosystem" target="_blank" class="btn btn-cyan">Follow on Mirror →</a>
+        <a href="https://x.com/bleepecosystem" target="_blank" class="btn btn-outline">Follow on X →</a>
+        <a href="https://discord.gg/bleepecosystem" target="_blank" class="btn btn-ghost">Join Discord</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-inject"></div>
+<script src="js/layout.js"></script>
+<script src="js/global.js"></script>
+</body>
+</html>

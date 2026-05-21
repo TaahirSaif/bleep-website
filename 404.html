@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BLEEP · 404 — Not Found</title>
+<link rel="stylesheet" href="css/global.css"/>
+<style>
+.error-page{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(var(--nav-h)+40px) 48px 80px;text-align:center;}
+.error-code{font-family:var(--display);font-size:clamp(100px,18vw,220px);font-weight:800;letter-spacing:-.05em;line-height:.9;color:rgba(0,212,255,.07);position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);pointer-events:none;user-select:none;}
+.error-content{position:relative;z-index:1;}
+.error-mono{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:20px;}
+.error-title{font-family:var(--display);font-size:clamp(32px,5vw,64px);font-weight:800;letter-spacing:-.025em;margin-bottom:16px;}
+.error-sub{font-family:var(--mono);font-size:12.5px;color:var(--white-60);letter-spacing:.04em;line-height:1.8;margin-bottom:40px;max-width:440px;margin-left:auto;margin-right:auto;}
+.error-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+<section class="error-page">
+  <div class="error-code">404</div>
+  <div class="error-content">
+    <div class="error-mono">Error 404 — Node not found</div>
+    <h1 class="error-title">This block<br/><span class="accent">doesn't exist.</span></h1>
+    <p class="error-sub">
+      The page you're looking for wasn't found.<br/>
+      Unlike a classical blockchain — this error is not<br/>
+      retroactively exploitable by quantum adversaries.
+    </p>
+    <div class="error-links">
+      <a href="index.html" class="btn btn-cyan">Back to Home</a>
+      <a href="technology.html" class="btn btn-outline">Explore Protocol</a>
+      <a href="developers.html" class="btn btn-ghost">Developers</a>
+    </div>
+  </div>
+</section>
+<div id="footer-inject"></div>
+<script src="js/layout.js"></script>
+<script src="js/global.js"></script>
+</body>
+</html>

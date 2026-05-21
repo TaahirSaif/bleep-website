@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BLEEP · Technology — Post-Quantum Architecture</title>
+<meta name="description" content="SPHINCS+, Kyber-1024, Winterfell STARK. 29 Rust crates. Security Level 5. Independent audit complete. The full technical architecture of the BLEEP Quantum Trust Network."/>
+<link rel="stylesheet" href="css/global.css"/>
+<style>
+.page-hero{position:relative;z-index:2;padding:calc(var(--nav-h)+80px) 0 100px;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse,rgba(0,212,255,.05) 0%,transparent 65%);pointer-events:none;}
+
+/* CRYPTO CARDS */
+.crypto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.crypto-card{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;transition:transform .25s var(--ease-out),border-color .25s;cursor:none;}
+.crypto-card:hover{transform:translateY(-4px);border-color:rgba(0,212,255,.3);}
+.crypto-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.cc-sphincs::before{background:linear-gradient(90deg,var(--cyan),rgba(0,212,255,.2));}
+.cc-kyber::before{background:linear-gradient(90deg,var(--gold),rgba(240,180,41,.2));}
+.cc-stark::before{background:linear-gradient(90deg,var(--green),rgba(0,255,136,.2));}
+.crypto-fips{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:3px 9px;border-radius:3px;display:inline-block;margin-bottom:14px;}
+.fips-cyan{color:var(--cyan);background:var(--cyan-ghost);border:1px solid var(--cyan-border);}
+.fips-gold{color:var(--gold);background:var(--gold-dim);border:1px solid var(--gold-border);}
+.fips-green{color:var(--green);background:var(--green-dim);border:1px solid var(--green-border);}
+.crypto-name{font-family:var(--display);font-size:20px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.crypto-assumption{font-family:var(--mono);font-size:10.5px;color:var(--white-30);letter-spacing:.04em;margin-bottom:16px;line-height:1.5;}
+.crypto-desc{font-size:13.5px;color:var(--white-60);line-height:1.65;margin-bottom:20px;}
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.param-item{background:var(--navy);border-radius:6px;padding:10px 12px;}
+.param-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:4px;}
+.param-val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--cyan);}
+.param-val.gold{color:var(--gold);}
+.param-val.green{color:var(--green);}
+.param-val.white{color:var(--white);}
+
+/* BOUNDARY */
+.boundary-box{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:40px;position:relative;overflow:hidden;}
+.boundary-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.boundary-items{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px;}
+.boundary-item{background:var(--cyan-ghost);border:1px solid var(--cyan-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:10px;}
+.boundary-item-icon{font-size:16px;flex-shrink:0;}
+.boundary-item-text{font-family:var(--mono);font-size:10.5px;color:var(--white-60);line-height:1.4;}
+.boundary-item-prim{font-size:11px;font-weight:700;color:var(--cyan);}
+
+/* STACK */
+.stack-full{display:flex;flex-direction:column;gap:3px;}
+.stack-row{display:grid;grid-template-columns:60px 1fr 200px 100px;gap:0;border:1px solid rgba(0,212,255,.1);border-radius:8px;overflow:hidden;transition:border-color .2s;cursor:none;}
+.stack-row:hover{border-color:rgba(0,212,255,.25);}
+.stack-tier-num{background:var(--navy);padding:20px 16px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cyan);border-right:1px solid rgba(0,212,255,.08);}
+.stack-body{background:var(--deep);padding:18px 20px;border-right:1px solid rgba(0,212,255,.08);}
+.stack-engine-name{font-family:var(--display);font-size:15px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.stack-engine-sub{font-family:var(--mono);font-size:10px;color:var(--white-30);letter-spacing:.04em;}
+.stack-scope{background:var(--deep);padding:18px 20px;border-right:1px solid rgba(0,212,255,.08);font-size:13px;color:var(--white-60);display:flex;align-items:center;}
+.stack-gas{background:var(--deep);padding:18px 16px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10.5px;color:var(--white-30);text-align:center;}
+
+/* AUDIT */
+.audit-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px;}
+.audit-stat{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:24px;text-align:center;}
+.audit-stat-num{font-family:var(--display);font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-bottom:6px;}
+.audit-stat-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);}
+.findings-table{width:100%;border-collapse:collapse;border:1px solid var(--cyan-border);border-radius:var(--radius-lg);overflow:hidden;}
+.findings-table th{background:var(--navy);padding:14px 20px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);text-align:left;}
+.findings-table td{padding:14px 20px;font-family:var(--mono);font-size:12px;border-top:1px solid rgba(0,212,255,.06);color:var(--white-60);}
+.findings-table tr:hover td{background:var(--cyan-ghost);}
+
+/* ADVERSARIAL */
+.adversarial-grid{display:flex;flex-direction:column;gap:10px;}
+.adv-row{display:grid;grid-template-columns:220px 1fr 100px;gap:0;background:var(--deep);border:1px solid var(--cyan-border);border-radius:8px;overflow:hidden;transition:border-color .2s;}
+.adv-row:hover{border-color:rgba(0,212,255,.25);}
+.adv-scenario{padding:16px 20px;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--white);border-right:1px solid rgba(0,212,255,.08);display:flex;align-items:center;}
+.adv-result{padding:16px 20px;font-size:13px;color:var(--white-60);display:flex;align-items:center;border-right:1px solid rgba(0,212,255,.08);}
+.adv-status{padding:16px;display:flex;align-items:center;justify-content:center;}
+
+/* CRATES */
+.crates-wrap{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:32px;}
+.crates-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.crate-pill{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--cyan-dim);background:var(--cyan-ghost);border:1px solid var(--cyan-border);padding:5px 11px;border-radius:4px;transition:background .2s,color .2s;cursor:none;}
+.crate-pill:hover{background:rgba(0,212,255,.14);color:var(--cyan);}
+
+/* CONST BOX */
+.const-box{background:#0a0e14;border:1px solid rgba(240,180,41,.18);border-radius:var(--radius-lg);padding:28px;font-family:var(--mono);font-size:12.5px;line-height:1.9;}
+.cc{color:rgba(255,255,255,.28);}
+.ck{color:var(--cyan);}
+.cn{color:var(--white);}
+.cv{color:var(--gold);}
+.const-note{margin-top:16px;padding-top:14px;border-top:1px solid rgba(240,180,41,.1);font-size:10.5px;color:rgba(255,255,255,.35);letter-spacing:.04em;}
+
+@media(max-width:1024px){.crypto-grid{grid-template-columns:1fr;}.boundary-items{grid-template-columns:1fr 1fr;}.audit-summary{grid-template-columns:1fr 1fr;}.stack-row{grid-template-columns:50px 1fr;}.stack-scope,.stack-gas{display:none;}}
+@media(max-width:768px){.audit-summary{grid-template-columns:1fr;}.adv-row{grid-template-columns:1fr;}.adv-result{border-right:none;border-top:1px solid rgba(0,212,255,.08)}.adv-status{border-top:1px solid rgba(0,212,255,.08)}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+
+<!-- HERO -->
+<section class="page-hero section">
+  <div class="container">
+    <div class="s-label mb-6">Technology</div>
+    <h1 class="h1 mb-6">Post-quantum from<br/><span class="accent">every angle.</span></h1>
+    <p class="lead mb-10" style="max-width:620px">
+      29 Rust crates. Acyclic dependency graph. NIST Security Level 5 on every
+      cryptographically sensitive path. No classical fallback. Independent audit complete.
+    </p>
+    <div class="flex gap-4 flex-wrap">
+      <a href="#cryptography" class="btn btn-cyan">Cryptography</a>
+      <a href="#architecture" class="btn btn-outline">Architecture</a>
+      <a href="#audit" class="btn btn-ghost">Security Audit</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CRYPTOGRAPHIC PRIMITIVES -->
+<section class="section section-pad" id="cryptography">
+  <div class="container">
+    <div class="mb-12 reveal">
+      <div class="s-label">Cryptographic Primitives</div>
+      <h2 class="h2 mt-4">Three pillars.<br/><span class="accent">All post-quantum.</span></h2>
+      <p class="lead mt-6">
+        Every primitive selected from NIST-finalised standards. No experimental constructions.
+        No hybrid modes. Security assumptions documented and independently verifiable.
+      </p>
+    </div>
+    <div class="crypto-grid">
+      <!-- SPHINCS+ -->
+      <div class="crypto-card cc-sphincs reveal">
+        <div class="crypto-fips fips-cyan">FIPS 205 · SLH-DSA</div>
+        <div class="crypto-name">SPHINCS+-SHAKE-256f-simple</div>
+        <div class="crypto-assumption">Security assumption: one-wayness of SHAKE-256 (hash-based · no algebraic structure)</div>
+        <div class="crypto-desc">
+          Selected over Falcon (NTRU lattice — side-channel risk in Gaussian sampling) and Dilithium (lattice — smaller but algebraic). SPHINCS+ security reduces to hash function one-wayness alone. Shor's algorithm provides zero advantage.
+        </div>
+        <div class="param-grid">
+          <div class="param-item"><div class="param-label">Public Key</div><div class="param-val">32 bytes</div></div>
+          <div class="param-item"><div class="param-label">Secret Key</div><div class="param-val">64 bytes</div></div>
+          <div class="param-item"><div class="param-label">Signature</div><div class="param-val">7,856 bytes</div></div>
+          <div class="param-item"><div class="param-label">Security Level</div><div class="param-val">5 (≥256-bit PQ)</div></div>
+          <div class="param-item" style="grid-column:span 2"><div class="param-label">Usage</div><div class="param-val" style="font-size:10px">Tx signing · Block signing · P2P auth</div></div>
+        </div>
+      </div>
+      <!-- KYBER -->
+      <div class="crypto-card cc-kyber reveal reveal-d1">
+        <div class="crypto-fips fips-gold">FIPS 203 · ML-KEM</div>
+        <div class="crypto-name">Kyber-1024 / ML-KEM-1024</div>
+        <div class="crypto-assumption">Security assumption: hardness of Module Learning With Errors (MLWE · lattice-based)</div>
+        <div class="crypto-desc">
+          Key encapsulation for all validator binding, peer channel establishment, and onion routing hops. Secret keys wrapped in <code style="color:var(--cyan)">Zeroizing&lt;Vec&lt;u8&gt;&gt;</code> — zeroed before allocator reclaims memory, even through stack unwinding.
+        </div>
+        <div class="param-grid">
+          <div class="param-item"><div class="param-label">Public Key</div><div class="param-val gold">1,568 bytes</div></div>
+          <div class="param-item"><div class="param-label">Secret Key</div><div class="param-val gold">3,168 bytes</div></div>
+          <div class="param-item"><div class="param-label">Ciphertext</div><div class="param-val gold">1,568 bytes</div></div>
+          <div class="param-item"><div class="param-label">Shared Secret</div><div class="param-val gold">32 bytes</div></div>
+          <div class="param-item" style="grid-column:span 2"><div class="param-label">Usage</div><div class="param-val" style="font-size:10px;color:var(--gold)">Validator KEM · Peer channels · Onion routing</div></div>
+        </div>
+      </div>
+      <!-- STARK -->
+      <div class="crypto-card cc-stark reveal reveal-d2">
+        <div class="crypto-fips fips-green">TRANSPARENT · NO SETUP</div>
+        <div class="crypto-name">Winterfell STARK</div>
+        <div class="crypto-assumption">Security assumption: collision resistance of BLAKE3 and SHA3-256 (hash-based · no pairing)</div>
+        <div class="crypto-desc">
+          Selected over Groth16 and PLONK (pairing-based — broken by Shor) and PLONK (trusted setup ceremony required). Winterfell STARKs require no structured reference string. Any party verifies independently.
+        </div>
+        <div class="param-grid">
+          <div class="param-item"><div class="param-label">Field</div><div class="param-val green">f128 (128-bit prime)</div></div>
+          <div class="param-item"><div class="param-label">Setup</div><div class="param-val green">None</div></div>
+          <div class="param-item"><div class="param-label">Public Inputs</div><div class="param-val green" style="font-size:10px">block_index · epoch_id · tx_count · root · pk_hash</div></div>
+          <div class="param-item"><div class="param-label">Witness</div><div class="param-val green" style="font-size:10px">block_hash · sk_seed</div></div>
+          <div class="param-item" style="grid-column:span 2"><div class="param-label">Usage</div><div class="param-val" style="font-size:10px;color:var(--green)">Block validity · Cross-chain bridge proofs</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOUNDARY -->
+    <div class="boundary-box mt-12 reveal">
+      <div class="s-label">Post-Quantum Boundary</div>
+      <h3 class="h3 mt-3">Every sensitive path. <span class="accent">No exceptions.</span></h3>
+      <div class="boundary-items">
+        <div class="boundary-item">
+          <div class="boundary-item-icon">✍️</div>
+          <div class="boundary-item-text"><div class="boundary-item-prim">SPHINCS+</div>Transaction signing</div>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-item-icon">📦</div>
+          <div class="boundary-item-text"><div class="boundary-item-prim">SPHINCS+</div>Block signing</div>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-item-icon">🌐</div>
+          <div class="boundary-item-text"><div class="boundary-item-prim">SPHINCS+</div>P2P message auth</div>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-item-icon">🔑</div>
+          <div class="boundary-item-text"><div class="boundary-item-prim">Kyber-1024</div>Key encapsulation</div>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-item-icon">🔒</div>
+          <div class="boundary-item-text"><div class="boundary-item-prim">Winterfell</div>Block validity proofs</div>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-item-icon">⛓️</div>
+          <div class="boundary-item-text"><div class="boundary-item-prim">SPHINCS+-STARK</div>Bridge proofs</div>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-item-icon">🪪</div>
+          <div class="boundary-item-text"><div class="boundary-item-prim">SHA3-256 SMT</div>Identity proofs</div>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-item-icon">📋</div>
+          <div class="boundary-item-text"><div class="boundary-item-prim">SHA3-256 Merkle</div>Audit log chaining</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ARCHITECTURE -->
+<section class="section section-pad" id="architecture">
+  <div class="container">
+    <div class="mb-12 reveal">
+      <div class="s-label">VM Architecture</div>
+      <h2 class="h2 mt-4">Seven tiers.<br/><span class="accent">One router.</span></h2>
+      <p class="lead mt-6">
+        Every transaction dispatched through a single router that enforces gas validation
+        and circuit breakers before any engine receives execution authority.
+        Source: <code style="font-family:var(--mono); font-size:12px; color:var(--cyan)">crates/bleep-vm/src/router/vm_router.rs</code>
+      </p>
+    </div>
+    <div class="stack-full reveal reveal-d1">
+      <div class="stack-row">
+        <div class="stack-tier-num">T1</div>
+        <div class="stack-body"><div class="stack-engine-name">Native</div><div class="stack-engine-sub">bleep-core · built-in handler</div></div>
+        <div class="stack-scope">BLEEP Transfer · Stake · Unstake · Governance vote</div>
+        <div class="stack-gas">No gas</div>
+      </div>
+      <div class="stack-row">
+        <div class="stack-tier-num">T2</div>
+        <div class="stack-body"><div class="stack-engine-name">Router</div><div class="stack-engine-sub">vm_router.rs · circuit breakers</div></div>
+        <div class="stack-scope">Engine dispatch · Gas validation · Circuit breakers · Rate limiting</div>
+        <div class="stack-gas">Validation only</div>
+      </div>
+      <div class="stack-row">
+        <div class="stack-tier-num">T3</div>
+        <div class="stack-body"><div class="stack-engine-name">EVM</div><div class="stack-engine-sub">SputnikVM · Ethereum-compatible</div></div>
+        <div class="stack-scope">Ethereum-compatible smart contract execution · Solidity-deployed contracts</div>
+        <div class="stack-gas">ETH gas semantics</div>
+      </div>
+      <div class="stack-row">
+        <div class="stack-tier-num">T4</div>
+        <div class="stack-body"><div class="stack-engine-name">WASM</div><div class="stack-engine-sub">Wasmi · fuel metering</div></div>
+        <div class="stack-scope">WebAssembly contract execution · Configurable fuel metering per call</div>
+        <div class="stack-gas">Fuel units</div>
+      </div>
+      <div class="stack-row">
+        <div class="stack-tier-num">T5</div>
+        <div class="stack-body"><div class="stack-engine-name">STARK Proof</div><div class="stack-engine-sub">Winterfell · BlockValidityAir</div></div>
+        <div class="stack-scope">ZK execution · Public input verification · Proof generation and verification</div>
+        <div class="stack-gas">Fixed per verifier op</div>
+      </div>
+      <div class="stack-row">
+        <div class="stack-tier-num">T6</div>
+        <div class="stack-body"><div class="stack-engine-name">AI Advisory</div><div class="stack-engine-sub">DeterministicInferenceEngine · ONNX</div></div>
+        <div class="stack-scope">Constraint validation · Advisory only · No write access to chain state</div>
+        <div class="stack-gas">Deterministic · no gas</div>
+      </div>
+      <div class="stack-row">
+        <div class="stack-tier-num">T7</div>
+        <div class="stack-body"><div class="stack-engine-name">Cross-Chain</div><div class="stack-engine-sub">bleep-connect-layer4-instant</div></div>
+        <div class="stack-scope">BLEEP Connect Tier 4 intent dispatch · Executor auction initiation</div>
+        <div class="stack-gas">10 bps protocol fee</div>
+      </div>
+    </div>
+
+    <!-- CRATE MAP -->
+    <div class="crates-wrap mt-12 reveal">
+      <div class="s-label">Workspace Crates</div>
+      <p class="mono-sm mt-3">29 crates · acyclic dependency graph enforced at build time · 99.4% Rust · Apache 2.0</p>
+      <div class="crates-pills">
+        <span class="crate-pill">bleep-crypto</span><span class="crate-pill">bleep-zkp</span>
+        <span class="crate-pill">bleep-consensus</span><span class="crate-pill">bleep-state</span>
+        <span class="crate-pill">bleep-vm</span><span class="crate-pill">bleep-p2p</span>
+        <span class="crate-pill">bleep-auth</span><span class="crate-pill">bleep-governance</span>
+        <span class="crate-pill">bleep-economics</span><span class="crate-pill">bleep-scheduler</span>
+        <span class="crate-pill">bleep-rpc</span><span class="crate-pill">bleep-pat</span>
+        <span class="crate-pill">bleep-ai</span><span class="crate-pill">bleep-wallet-core</span>
+        <span class="crate-pill">bleep-indexer</span><span class="crate-pill">bleep-telemetry</span>
+        <span class="crate-pill">bleep-cli</span><span class="crate-pill">bleep-core</span>
+        <span class="crate-pill">bleep-connect-core</span><span class="crate-pill">bleep-connect-crypto</span>
+        <span class="crate-pill">bleep-connect-layer4</span><span class="crate-pill">bleep-connect-layer3</span>
+        <span class="crate-pill">bleep-connect-layer2</span><span class="crate-pill">bleep-connect-layer1</span>
+        <span class="crate-pill">bleep-connect-adapters</span><span class="crate-pill">bleep-connect-executor</span>
+        <span class="crate-pill">bleep-connect-types</span><span class="crate-pill">bleep-connect-commitment</span>
+        <span class="crate-pill">bleep-interop</span>
+      </div>
+    </div>
+
+    <!-- CONST BOX -->
+    <div class="mt-12 reveal">
+      <div class="s-label">Constitutional Invariants</div>
+      <h3 class="h3 mt-4 mb-6">Parameters that <span class="accent">cannot be changed.</span><br/>By anyone. Ever.</h3>
+      <div class="const-box">
+        <div><span class="cc">// Constitutional parameters — enforced at compile time</span></div>
+        <div><span class="cc">// A code change that violates these assertions does not compile</span></div>
+        <div><span class="cc">// Source: crates/bleep-economics/src/tokenomics.rs</span></div>
+        <br/>
+        <div><span class="ck">const_assert!</span><span class="cn">(MAX_SUPPLY</span> == <span class="cv">200_000_000</span> * 10u64.pow(8));</div>
+        <div><span class="ck">const_assert!</span><span class="cn">(MAX_INFLATION_RATE_BPS</span> &lt;= <span class="cv">500</span>);</div>
+        <div><span class="ck">const_assert!</span><span class="cn">(FEE_BURN_BPS</span> == <span class="cv">2_500</span>);</div>
+        <div><span class="ck">const_assert!</span><span class="cn">(FEE_BURN_BPS + FEE_VALIDATOR_REWARD_BPS + FEE_TREASURY_BPS</span> == <span class="cv">10_000</span>);</div>
+        <br/>
+        <div><span class="cc">// Source: crates/bleep-consensus/src/finality.rs</span></div>
+        <div><span class="ck">const</span> <span class="cn">MIN_FINALITY_THRESHOLD_BPS</span>: u64 = <span class="cv">6_667</span>;</div>
+        <div class="const-note">These constants are enforced by the Rust compiler. Governance cannot override the compiler. A pull request that weakens any assertion will fail to build on CI.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECURITY AUDIT -->
+<section class="section section-pad" id="audit">
+  <div class="container">
+    <div class="mb-12 reveal">
+      <div class="s-label">Security Audit</div>
+      <h2 class="h2 mt-4">Independent audit.<br/><span class="accent">All critical resolved.</span></h2>
+      <p class="lead mt-6">16,127 lines of Rust across 6 crates reviewed. Sprint 9 complete. Full report published in the repository.</p>
+    </div>
+    <div class="audit-summary">
+      <div class="audit-stat reveal">
+        <div class="audit-stat-num" style="color:var(--green)">0</div>
+        <div class="audit-stat-label">Critical Open</div>
+      </div>
+      <div class="audit-stat reveal reveal-d1">
+        <div class="audit-stat-num" style="color:var(--cyan)">14</div>
+        <div class="audit-stat-label">Total Findings</div>
+      </div>
+      <div class="audit-stat reveal reveal-d2">
+        <div class="audit-stat-num" style="color:var(--gold)">12</div>
+        <div class="audit-stat-label">Fully Resolved</div>
+      </div>
+      <div class="audit-stat reveal reveal-d3">
+        <div class="audit-stat-num" style="color:var(--white)">16K</div>
+        <div class="audit-stat-label">Lines Reviewed</div>
+      </div>
+    </div>
+    <div class="reveal reveal-d1">
+      <table class="findings-table">
+        <thead>
+          <tr>
+            <th>Severity</th><th>Count</th><th>Resolved</th><th>Status</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-red">CRITICAL</span></td>
+            <td style="color:var(--white)">2</td><td style="color:var(--white)">2</td>
+            <td><span class="badge badge-green">ALL RESOLVED</span></td>
+            <td>Both findings fully remediated before testnet deployment</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="color:#ff8c00;background:rgba(255,140,0,.1);border:1px solid rgba(255,140,0,.25)">HIGH</span></td>
+            <td style="color:var(--white)">3</td><td style="color:var(--white)">3</td>
+            <td><span class="badge badge-green">ALL RESOLVED</span></td>
+            <td>All high-severity findings addressed in Sprint 9</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-gold">MEDIUM</span></td>
+            <td style="color:var(--white)">4</td><td style="color:var(--white)">3</td>
+            <td><span class="badge badge-gold">1 ACKNOWLEDGED</span></td>
+            <td>SA-M4: EIP-1559 base fee design property — documented in THREAT_MODEL.md</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">LOW</span></td>
+            <td style="color:var(--white)">3</td><td style="color:var(--white)">3</td>
+            <td><span class="badge badge-green">ALL RESOLVED</span></td>
+            <td>All low-severity findings addressed</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-cyan">INFO</span></td>
+            <td style="color:var(--white)">2</td><td style="color:var(--white)">1</td>
+            <td><span class="badge badge-gold">1 ACKNOWLEDGED</span></td>
+            <td>SA-I2: NTP drift guard is a mainnet gate — documented</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ADVERSARIAL SUITE -->
+    <div class="mt-16 reveal">
+      <div class="s-label">Adversarial Test Suite</div>
+      <h3 class="h3 mt-4 mb-8">72-hour chaos suite.<br/><span class="accent">9 scenarios. 0 failures.</span></h3>
+      <div class="adversarial-grid">
+        <div class="adv-row">
+          <div class="adv-scenario">ValidatorCrash(1)</div>
+          <div class="adv-result">f=1 &lt; 2.33 — consensus resumes normally within slot boundary</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-scenario">ValidatorCrash(2)</div>
+          <div class="adv-result">f=2 &lt; 2.33 — consensus resumes, both validators recovered from checkpoint</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-scenario">NetworkPartition(4/3)</div>
+          <div class="adv-result">Majority partition continued producing blocks — minority halted — healed cleanly on reconnection</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-scenario">LongRangeReorg(10)</div>
+          <div class="adv-result">Rejected at FinalityManager — invariant I-CON3 — no reorganisation possible past finality</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-scenario">LongRangeReorg(50)</div>
+          <div class="adv-result">Rejected at FinalityManager — invariant I-CON3 — same result at 50 blocks</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-scenario">DoubleSign(validator-0)</div>
+          <div class="adv-result">33% stake burned — evidence committed to audit log — validator tombstoned</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-scenario">TxReplay</div>
+          <div class="adv-result">Rejected by nonce check at mempool gate — invariant I-S5 — no state change</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-scenario">InvalidBlockFlood(1000)</div>
+          <div class="adv-result">Rejected at SPHINCS+ gate before payload processing — peer rate-limited after threshold</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv-scenario">LoadStress(10K TPS, 60s)</div>
+          <div class="adv-result">Block capacity saturated — max throughput reached — no state corruption or consensus failure</div>
+          <div class="adv-status"><span class="badge badge-green">PASS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-10 flex gap-4 flex-wrap reveal">
+      <a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/SECURITY_AUDIT_SPRINT9.md" target="_blank" class="btn btn-outline">Full Audit Report →</a>
+      <a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/THREAT_MODEL.md" target="_blank" class="btn btn-ghost">Threat Model →</a>
+    </div>
+  </div>
+</section>
+
+<div id="footer-inject"></div>
+<script src="js/layout.js"></script>
+<script src="js/global.js"></script>
+</body>
+</html>

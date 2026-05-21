@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BLEEP Connect · 4-Tier Cross-Chain Bridge</title>
+<meta name="description" content="BLEEP Connect: four-tier cross-chain bridge with no permanently privileged operator. Tier 4 live on Sepolia. ETH, BSC, SOL, COSMOS, DOT."/>
+<link rel="stylesheet" href="css/global.css"/>
+<style>
+.page-hero{position:relative;z-index:2;padding:calc(var(--nav-h)+80px) 0 100px;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse,rgba(0,212,255,.05) 0%,transparent 65%);pointer-events:none;}
+
+/* TIER CARDS */
+.tiers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.tier-card{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;transition:transform .25s var(--ease-out),border-color .25s,box-shadow .25s;cursor:none;}
+.tier-card:hover{transform:translateY(-6px);border-color:rgba(0,212,255,.3);box-shadow:0 24px 56px rgba(0,0,0,.5),0 0 44px rgba(0,212,255,.07);}
+.tier-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.tier-live-badge{position:absolute;top:16px;right:16px;font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);background:var(--green-dim);border:1px solid var(--green-border);padding:3px 8px;border-radius:3px;display:flex;align-items:center;gap:4px;}
+.tier-live-badge::before{content:'';width:4px;height:4px;background:var(--green);border-radius:50%;animation:blink 1.5s infinite;}
+.tier-num{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--white-30);margin-bottom:10px;}
+.tier-name{font-family:var(--display);font-size:22px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.tier-latency{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--cyan);margin-bottom:6px;}
+.tier-security{font-family:var(--mono);font-size:9.5px;color:var(--white-30);letter-spacing:.06em;margin-bottom:20px;}
+.tier-divider{height:1px;background:rgba(0,212,255,.1);margin-bottom:20px;}
+.tier-feats{display:flex;flex-direction:column;gap:9px;}
+.tier-feat{font-size:12.5px;color:var(--white-60);display:flex;gap:8px;align-items:flex-start;}
+.tier-feat::before{content:'→';color:var(--cyan);font-family:var(--mono);font-size:10px;flex-shrink:0;margin-top:2px;}
+.tier-params{margin-top:20px;padding-top:16px;border-top:1px solid rgba(0,212,255,.08);display:flex;flex-direction:column;gap:7px;}
+.tp-row{display:flex;justify-content:space-between;align-items:center;}
+.tp-label{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30);}
+.tp-val{font-family:var(--mono);font-size:10.5px;color:var(--cyan);}
+
+/* CHAIN MAP */
+.chain-map{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:48px;position:relative;overflow:hidden;}
+.chain-map::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.chain-center{display:flex;align-items:center;justify-content:center;margin-bottom:40px;}
+.chain-hub{width:100px;height:100px;border-radius:50%;background:var(--cyan-ghost);border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;position:relative;}
+.chain-hub-inner{font-family:var(--display);font-size:18px;font-weight:800;color:var(--cyan);text-align:center;line-height:1.2;}
+.chain-hub::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(0,212,255,.25);animation:ripple 3s infinite;}
+.chain-hub::after{content:'';position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(0,212,255,.12);animation:ripple 3s .5s infinite;}
+@keyframes ripple{0%,100%{transform:scale(1);opacity:.5;}50%{transform:scale(1.05);opacity:1;}}
+.chains-row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;}
+.chain-badge-large{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;padding:12px 24px;background:var(--deep);border:1px solid var(--cyan-border);border-radius:8px;color:var(--white);transition:background .2s,border-color .2s;cursor:none;}
+.chain-badge-large:hover{background:var(--cyan-ghost);border-color:var(--cyan);}
+
+/* AUTO-SELECT TABLE */
+.auto-select-table{width:100%;border-collapse:collapse;border:1px solid var(--cyan-border);border-radius:var(--radius-lg);overflow:hidden;}
+.auto-select-table th{background:var(--navy);padding:14px 20px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);text-align:left;}
+.auto-select-table td{padding:16px 20px;font-size:13.5px;color:var(--white-60);border-top:1px solid rgba(0,212,255,.06);}
+.auto-select-table tr:hover td{background:var(--cyan-ghost);}
+.auto-select-table td:first-child{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--cyan);}
+
+/* FLOW DIAGRAM */
+.flow-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;}
+.flow-steps::before{content:'';position:absolute;top:28px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.flow-step{text-align:center;position:relative;z-index:1;}
+.flow-step-circle{width:56px;height:56px;border-radius:50%;background:var(--deep);border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--cyan);}
+.flow-step-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--white-60);margin-bottom:6px;}
+.flow-step-sub{font-size:11.5px;color:var(--white-30);line-height:1.4;}
+
+@media(max-width:1024px){.tiers-grid{grid-template-columns:1fr 1fr;}.flow-steps{grid-template-columns:1fr;gap:16px;}.flow-steps::before{display:none;}}
+@media(max-width:768px){.tiers-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+
+<!-- HERO -->
+<section class="page-hero section">
+  <div class="container">
+    <div class="s-label mb-6">BLEEP Connect</div>
+    <h1 class="h1 mb-6">Cross-chain execution.<br/><span class="accent">No privileged operator.</span></h1>
+    <p class="lead mb-10" style="max-width:640px">
+      Four security tiers. Every level post-quantum secured. No trusted multisig.
+      No permanently privileged key set. Tier 4 and Tier 3 live on Ethereum Sepolia.
+    </p>
+    <div class="flex gap-4 flex-wrap">
+      <a href="#tiers" class="btn btn-cyan">View Tiers</a>
+      <a href="#chains" class="btn btn-outline">Chain Adapters</a>
+      <a href="#auto-select" class="btn btn-ghost">Auto-Selection Logic</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TIERS -->
+<section class="section section-pad" id="tiers">
+  <div class="container">
+    <div class="text-center mb-12 reveal">
+      <div class="s-label mx-auto" style="justify-content:center">Four Tiers</div>
+      <h2 class="h2 mt-4">Choose your<br/><span class="accent">security level.</span></h2>
+      <p class="lead mx-auto mt-6" style="text-align:center">
+        Different transfer values and time-sensitivity requirements call for fundamentally
+        different security mechanisms — not parameter adjustments within the same mechanism.
+      </p>
+    </div>
+    <div class="tiers-grid">
+      <!-- T4 -->
+      <div class="tier-card reveal">
+        <div class="tier-live-badge">LIVE · SEPOLIA</div>
+        <div class="tier-num">Tier 4 —</div>
+        <div class="tier-name">Instant</div>
+        <div class="tier-latency">200ms–1s</div>
+        <div class="tier-security">Economic security basis</div>
+        <div class="tier-divider"></div>
+        <div class="tier-feats">
+          <div class="tier-feat">Executor auction — 15 second window</div>
+          <div class="tier-feat">Winning executor commits within 120 seconds</div>
+          <div class="tier-feat">30% bond slashed on timeout — no custody risk</div>
+          <div class="tier-feat">GlobalNullifierSet double-spend prevention</div>
+          <div class="tier-feat">Atomic WriteBatch sync=true</div>
+        </div>
+        <div class="tier-params">
+          <div class="tp-row"><span class="tp-label">Protocol Fee</span><span class="tp-val">10 bps (0.1%)</span></div>
+          <div class="tp-row"><span class="tp-label">Executor Timeout</span><span class="tp-val">120 seconds</span></div>
+          <div class="tp-row"><span class="tp-label">Bond Slash</span><span class="tp-val">30% on timeout</span></div>
+        </div>
+      </div>
+      <!-- T3 -->
+      <div class="tier-card reveal reveal-d1">
+        <div class="tier-live-badge">LIVE · SEPOLIA</div>
+        <div class="tier-num">Tier 3 —</div>
+        <div class="tier-name">ZK Proof</div>
+        <div class="tier-latency">10–30s</div>
+        <div class="tier-security">Cryptographic security basis</div>
+        <div class="tier-divider"></div>
+        <div class="tier-feats">
+          <div class="tier-feat">SPHINCS+-bound Winterfell STARK commitment</div>
+          <div class="tier-feat">Zero trusted operators — fully transparent</div>
+          <div class="tier-feat">Batches 32 intents per proof bundle</div>
+          <div class="tier-feat">No structured reference string — no MPC ceremony</div>
+          <div class="tier-feat">BleepL3Bridge: 250K gas verification on Ethereum</div>
+        </div>
+        <div class="tier-params">
+          <div class="tp-row"><span class="tp-label">Batch Size</span><span class="tp-val">32 intents</span></div>
+          <div class="tp-row"><span class="tp-label">Trusted Setup</span><span class="tp-val">None</span></div>
+          <div class="tp-row"><span class="tp-label">Proof System</span><span class="tp-val">Winterfell STARK</span></div>
+        </div>
+      </div>
+      <!-- T2 -->
+      <div class="tier-card reveal reveal-d2">
+        <div class="tier-num">Tier 2 —</div>
+        <div class="tier-name">Full Node</div>
+        <div class="tier-latency">Hours</div>
+        <div class="tier-security">Multi-client consensus basis</div>
+        <div class="tier-divider"></div>
+        <div class="tier-feats">
+          <div class="tier-feat">90% consensus across ≥3 independent verifier nodes</div>
+          <div class="tier-feat">Multi-client verification — not single implementation</div>
+          <div class="tier-feat">Optional TEE attestation for high-value transfers</div>
+          <div class="tier-feat">Suitable for institutional and regulatory use cases</div>
+          <div class="tier-feat">Mainnet target</div>
+        </div>
+        <div class="tier-params">
+          <div class="tp-row"><span class="tp-label">Min Verifiers</span><span class="tp-val">3 nodes</span></div>
+          <div class="tp-row"><span class="tp-label">Consensus</span><span class="tp-val">90% threshold</span></div>
+          <div class="tp-row"><span class="tp-label">TEE</span><span class="tp-val">Optional</span></div>
+        </div>
+      </div>
+      <!-- T1 -->
+      <div class="tier-card reveal reveal-d3">
+        <div class="tier-num">Tier 1 —</div>
+        <div class="tier-name">Social</div>
+        <div class="tier-latency">7 days</div>
+        <div class="tier-security">Full governance consensus basis</div>
+        <div class="tier-divider"></div>
+        <div class="tier-feats">
+          <div class="tier-feat">Standard: 7-day voting window — 66% approval threshold</div>
+          <div class="tier-feat">Emergency: 24-hour window — 80% approval threshold</div>
+          <div class="tier-feat">Chain reorgs · detected quantum attacks · protocol upgrades</div>
+          <div class="tier-feat">Smart contract bugs · governance-critical transfers</div>
+          <div class="tier-feat">Mainnet target</div>
+        </div>
+        <div class="tier-params">
+          <div class="tp-row"><span class="tp-label">Standard Window</span><span class="tp-val">7 days</span></div>
+          <div class="tp-row"><span class="tp-label">Emergency Window</span><span class="tp-val">24 hours</span></div>
+          <div class="tp-row"><span class="tp-label">Threshold</span><span class="tp-val">66% / 80%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CHAIN MAP -->
+<section class="section section-pad" id="chains">
+  <div class="container">
+    <div class="text-center mb-12 reveal">
+      <div class="s-label mx-auto" style="justify-content:center">Chain Adapters</div>
+      <h2 class="h2 mt-4">Five chains.<br/><span class="accent">Registered at boot.</span></h2>
+    </div>
+    <div class="chain-map reveal">
+      <div class="chain-center">
+        <div class="chain-hub">
+          <div class="chain-hub-inner">BLEEP<br/>Connect</div>
+        </div>
+      </div>
+      <div class="chains-row">
+        <div class="chain-badge-large">⟠ Ethereum</div>
+        <div class="chain-badge-large">⬡ BSC</div>
+        <div class="chain-badge-large">◎ Solana</div>
+        <div class="chain-badge-large">⚛ Cosmos</div>
+        <div class="chain-badge-large">● Polkadot</div>
+      </div>
+      <div class="text-center mt-8">
+        <p class="mono-sm">All adapters registered at node boot. Chain: bleep-testnet-1 · Sepolia relay: 0x4BleepFulfill...57</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AUTO SELECT -->
+<section class="section section-pad" id="auto-select">
+  <div class="container">
+    <div class="mb-12 reveal">
+      <div class="s-label">Auto-Selection Logic</div>
+      <h2 class="h2 mt-4">The app selects.<br/><span class="accent">You override.</span></h2>
+      <p class="lead mt-6">
+        Tier selection is automatic and transparent — based on transfer amount, destination chain,
+        and user-configured risk tolerance. Always shown to the user before signing. Always overridable.
+      </p>
+    </div>
+    <div class="reveal reveal-d1">
+      <table class="auto-select-table">
+        <thead>
+          <tr>
+            <th>Tier</th><th>Latency</th><th>Security</th><th>Auto-Selected When</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>L4 Instant</td>
+            <td style="color:var(--green);font-family:var(--mono)">200ms–1s</td>
+            <td>Economic: 30% executor bond</td>
+            <td>Transfer below user-configured threshold AND risk tolerance set to Standard</td>
+          </tr>
+          <tr>
+            <td>L3 ZK Proof</td>
+            <td style="color:var(--cyan);font-family:var(--mono)">10–30s</td>
+            <td>Cryptographic: SPHINCS+-STARK</td>
+            <td>Transfer above threshold OR risk tolerance set to High</td>
+          </tr>
+          <tr>
+            <td>L2 Full-Node</td>
+            <td style="color:var(--gold);font-family:var(--mono)">Hours</td>
+            <td>90% multi-client consensus</td>
+            <td>Institutional mode OR user manual override</td>
+          </tr>
+          <tr>
+            <td>L1 Social</td>
+            <td style="color:var(--white-60);font-family:var(--mono)">7 days / 24h</td>
+            <td>Full governance consensus</td>
+            <td>Governance-critical transfers OR user manual override</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- FLOW -->
+    <div class="mt-16 reveal">
+      <div class="s-label mb-8">Tier 4 Intent Lifecycle</div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-circle">1</div>
+          <div class="flow-step-label">Submit</div>
+          <div class="flow-step-sub">Intent created with amount, destination, slippage tolerance, expiry</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-circle">2</div>
+          <div class="flow-step-label">Auction</div>
+          <div class="flow-step-sub">15-second executor auction opens — executors bid to fulfil</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-circle">3</div>
+          <div class="flow-step-label">Commit</div>
+          <div class="flow-step-sub">Winning executor commits — 120s execution window begins</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-circle">4</div>
+          <div class="flow-step-label">Execute</div>
+          <div class="flow-step-sub">BleepFulfill contract on destination chain receives and releases funds</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-circle">5</div>
+          <div class="flow-step-label">Settle</div>
+          <div class="flow-step-sub">Nullifier written — double-spend impossible — audit log entry committed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="section section-pad">
+  <div class="container">
+    <div style="background:linear-gradient(135deg,rgba(0,212,255,.05),rgba(5,12,20,.95));border:1px solid var(--cyan-border);border-radius:20px;padding:80px;text-align:center" class="reveal">
+      <h2 class="h2 mb-6">No trusted operator.<br/><span class="accent">No multisig.</span><br/>No single point of failure.</h2>
+      <p class="lead mx-auto mb-10" style="text-align:center">
+        Every bridge tier is verifiable independently. Every proof is transparent.
+        Every intent is backed by economic or cryptographic guarantees — never by trust in an operator.
+      </p>
+      <div class="flex gap-4 flex-wrap" style="justify-content:center">
+        <a href="https://drive.google.com/file/d/1Uu4pGVgU3CxtcZViEPpWF8UKeBt1I5tb/view" target="_blank" class="btn btn-cyan">Read Whitepaper</a>
+        <a href="developers.html" class="btn btn-outline">RPC Reference</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-inject"></div>
+<script src="js/layout.js"></script>
+<script src="js/global.js"></script>
+</body>
+</html>
