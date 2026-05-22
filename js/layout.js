@@ -1,34 +1,22 @@
 /* ═══════════════════════════════════════════════════
-   BLEEP — SHARED LAYOUT COMPONENTS
+   BLEEP v2 — SHARED LAYOUT
 ═══════════════════════════════════════════════════ */
 
-const BLEEP_NAV = `
-<div class="cursor" id="cursor"></div>
-<div class="cursor-ring" id="cursor-ring"></div>
+const NAV_HTML = `
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
 <canvas id="qc"></canvas>
 
-<nav>
+<nav id="main-nav">
   <a href="index.html" class="nav-logo">
-    <svg class="nav-logo-icon" viewBox="0 0 34 34" fill="none">
-      <polygon points="17,1 33,9 33,25 17,33 1,25 1,9"
-        fill="none" stroke="#00d4ff" stroke-width="1.4" opacity=".65"/>
-      <polygon points="17,7 27,12.5 27,21.5 17,27 7,21.5 7,12.5"
-        fill="none" stroke="#00d4ff" stroke-width=".9" opacity=".35"/>
-      <circle cx="17" cy="17" r="3.5" fill="#00d4ff"/>
-      <line x1="17" y1="1"  x2="17" y2="7"   stroke="#00d4ff" stroke-width=".9" opacity=".4"/>
-      <line x1="17" y1="27" x2="17" y2="33"  stroke="#00d4ff" stroke-width=".9" opacity=".4"/>
-      <line x1="33" y1="9"  x2="27" y2="12.5" stroke="#00d4ff" stroke-width=".9" opacity=".4"/>
-      <line x1="1"  y1="9"  x2="7"  y2="12.5" stroke="#00d4ff" stroke-width=".9" opacity=".4"/>
-      <line x1="33" y1="25" x2="27" y2="21.5" stroke="#00d4ff" stroke-width=".9" opacity=".4"/>
-      <line x1="1"  y1="25" x2="7"  y2="21.5" stroke="#00d4ff" stroke-width=".9" opacity=".4"/>
-    </svg>
-    <span class="nav-logo-text">BLEEP<span>.</span></span>
+    <img src="assets/bleep_logo.jpeg" alt="BLEEP" class="nav-logo-img" />
+    <span class="nav-logo-wordmark">BLEEP<em>.</em></span>
   </a>
 
   <ul class="nav-links">
     <li><a href="index.html">Home</a></li>
     <li><a href="technology.html">Technology</a></li>
-    <li><a href="superapp.html">Super App</a></li>
+    <li><a href="superapp.html">Haven App</a></li>
     <li><a href="bridge.html">Bridge</a></li>
     <li><a href="ecosystem.html">Ecosystem</a></li>
     <li><a href="developers.html">Developers</a></li>
@@ -37,9 +25,12 @@ const BLEEP_NAV = `
   </ul>
 
   <div class="nav-right">
-    <div class="nav-pill">TESTNET LIVE</div>
+    <div class="nav-status">
+      <span class="nav-status-dot"></span>
+      Testnet Live
+    </div>
     <a href="https://drive.google.com/file/d/1Uu4pGVgU3CxtcZViEPpWF8UKeBt1I5tb/view"
-       target="_blank" class="nav-wp">Whitepaper</a>
+       target="_blank" class="btn-nav">Whitepaper</a>
   </div>
 
   <button class="nav-hamburger" aria-label="Menu">
@@ -50,7 +41,7 @@ const BLEEP_NAV = `
 <div class="mobile-menu">
   <a href="index.html">Home</a>
   <a href="technology.html">Technology</a>
-  <a href="superapp.html">Super App</a>
+  <a href="superapp.html">Haven App</a>
   <a href="bridge.html">Bridge</a>
   <a href="ecosystem.html">Ecosystem</a>
   <a href="developers.html">Developers</a>
@@ -60,20 +51,24 @@ const BLEEP_NAV = `
 </div>
 `;
 
-const BLEEP_FOOTER = `
+const FOOTER_HTML = `
 <footer>
-  <div class="container">
+  <div class="wrap">
     <div class="footer-grid">
-      <div class="footer-brand">
+      <div>
         <a href="index.html" class="nav-logo">
-          <svg class="nav-logo-icon" viewBox="0 0 34 34" fill="none">
-            <polygon points="17,1 33,9 33,25 17,33 1,25 1,9"
-              fill="none" stroke="#00d4ff" stroke-width="1.4" opacity=".65"/>
-            <circle cx="17" cy="17" r="3.5" fill="#00d4ff"/>
-          </svg>
-          <span class="nav-logo-text">BLEEP<span>.</span></span>
+          <img src="assets/bleep_logo.jpeg" alt="BLEEP" class="nav-logo-img"/>
+          <span class="nav-logo-wordmark">BLEEP<em>.</em></span>
         </a>
-        <p>A Post-Quantum Cryptographic Foundation for Secure Decentralized Execution. SPHINCS+ · Kyber-1024 · Winterfell STARK · FIPS 203 · FIPS 205.</p>
+        <p class="footer-brand-desc">
+          A Post-Quantum Cryptographic Foundation for Secure Decentralized Execution.
+          SPHINCS+ · Kyber-1024 · Winterfell STARK · FIPS 203 · FIPS 205.
+        </p>
+        <div class="flex gap-3 mt-6" style="flex-wrap:wrap">
+          <span class="badge badge-q">FIPS 203 · 205</span>
+          <span class="badge badge-am">Security Level 5</span>
+          <span class="badge badge-em">Audit Complete</span>
+        </div>
       </div>
       <div class="footer-col">
         <h5>Protocol</h5>
@@ -88,11 +83,11 @@ const BLEEP_FOOTER = `
       <div class="footer-col">
         <h5>Product</h5>
         <ul>
-          <li><a href="superapp.html">Super App</a></li>
+          <li><a href="superapp.html">BLEEP Haven</a></li>
           <li><a href="superapp.html#modules">6 Modules</a></li>
-          <li><a href="superapp.html#segments">User Segments</a></li>
           <li><a href="superapp.html#roadmap">Roadmap</a></li>
           <li><a href="developers.html">Developers</a></li>
+          <li><a href="blog.html">Blog</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -107,22 +102,48 @@ const BLEEP_FOOTER = `
       </div>
     </div>
     <div class="footer-bottom">
-      <div class="footer-copy">© 2026 BLEEP Project · Apache 2.0 Licence · Protocol Version 4 · Pre-Testnet</div>
+      <div class="footer-copy">© 2026 BLEEP Project · Apache 2.0 · Protocol Version 5 · Quantum Trust Network</div>
       <div class="footer-badges">
-        <span class="badge badge-cyan">FIPS 203 · FIPS 205</span>
-        <span class="badge badge-gold">SECURITY LEVEL 5</span>
-        <span class="badge badge-green">AUDIT COMPLETE</span>
-        <span class="badge badge-cyan">99.4% RUST</span>
+        <span class="badge badge-q">99.4% Rust</span>
+        <span class="badge badge-em badge-live">Testnet Live</span>
       </div>
     </div>
   </div>
 </footer>
 `;
 
-// Auto-inject layout
 document.addEventListener('DOMContentLoaded', () => {
+  // Inject layout
   const navTarget = document.getElementById('nav-inject');
-  if(navTarget) navTarget.innerHTML = BLEEP_NAV;
-  const footTarget = document.getElementById('footer-inject');
-  if(footTarget) footTarget.innerHTML = BLEEP_FOOTER;
+  if (navTarget) navTarget.innerHTML = NAV_HTML;
+  const ftTarget = document.getElementById('footer-inject');
+  if (ftTarget) ftTarget.innerHTML = FOOTER_HTML;
+
+  // Active nav
+  setTimeout(() => {
+    const path = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.nav-links a, .mobile-menu a').forEach(a => {
+      const href = a.getAttribute('href');
+      if (href === path || (path === '' && href === 'index.html')) {
+        a.classList.add('active');
+      }
+    });
+  }, 10);
+
+  // Nav scroll
+  const mainNav = document.getElementById('main-nav');
+  if (mainNav) {
+    window.addEventListener('scroll', () => {
+      mainNav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+  }
+
+  // Mobile menu
+  setTimeout(() => {
+    const ham = document.querySelector('.nav-hamburger');
+    const mob = document.querySelector('.mobile-menu');
+    if (ham && mob) {
+      ham.addEventListener('click', () => mob.classList.toggle('open'));
+    }
+  }, 20);
 });
