@@ -5,279 +5,353 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>BLEEP · Team — Built by Cryptographers</title>
 <meta name="description" content="Muhammad Attahir, Hameeda Muhammad, Halima Abdulazeez. Advised by Prof. Isa Ali Pantami. The team behind the BLEEP Quantum Trust Network."/>
+<link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
+<meta name="theme-color" content="#00e5ff"/>
 <link rel="stylesheet" href="css/global.css"/>
 <style>
-.page-hero{position:relative;z-index:2;padding:calc(var(--nav-h)+80px) 0 100px;overflow:hidden;text-align:center;}
-.page-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse,rgba(0,212,255,.05) 0%,transparent 65%);pointer-events:none;}
+.page-hero{position:relative;z-index:2;padding:calc(var(--nav-h)+80px) 0 100px;text-align:center;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:1000px;height:700px;background:radial-gradient(ellipse,rgba(0,229,255,.05) 0%,transparent 65%);pointer-events:none;}
 
 /* TEAM CARDS */
-.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:32px;}
-.member-card{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:36px;position:relative;overflow:hidden;transition:transform .25s var(--ease-out),border-color .25s,box-shadow .25s;cursor:none;}
-.member-card:hover{transform:translateY(-5px);border-color:rgba(0,212,255,.3);box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 40px rgba(0,212,255,.06);}
-.member-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),rgba(0,212,255,.2));}
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:28px;}
+.member-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:40px 36px;position:relative;overflow:hidden;transition:transform .3s var(--smooth),border-color .3s,box-shadow .3s;cursor:none;}
+.member-card:hover{transform:translateY(-7px);border-color:var(--q-border2);box-shadow:0 28px 72px rgba(0,0,0,.6),0 0 56px rgba(0,229,255,.07);}
+.member-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--q),rgba(0,229,255,.15));}
 
-/* AVATAR */
-.member-avatar{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:24px;font-weight:800;margin-bottom:20px;border:2px solid var(--cyan-border);background:linear-gradient(135deg,var(--cyan-ghost),var(--navy));}
-.avatar-cyan{color:var(--cyan);}
-
-.member-name{font-family:var(--display);font-size:22px;font-weight:800;color:var(--white);margin-bottom:4px;}
-.member-role{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:20px;}
-.member-divider{height:1px;background:rgba(0,212,255,.1);margin-bottom:20px;}
-
+/* Big letter avatar */
+.member-avatar{
+  width:72px;height:72px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-display);font-size:28px;
+  margin-bottom:24px;
+  border:2px solid var(--q-border);
+  background:linear-gradient(135deg,var(--q-ghost),var(--panel));
+  color:var(--q);
+  box-shadow:0 0 24px rgba(0,229,255,.12);
+}
+.member-name{font-family:var(--f-display);font-size:26px;color:var(--ink);margin-bottom:4px;letter-spacing:.01em;}
+.member-role{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--q);margin-bottom:22px;}
+.member-divider{height:1px;background:var(--q-border);margin-bottom:22px;}
 .member-points{display:flex;flex-direction:column;gap:10px;}
-.member-point{font-size:13.5px;color:var(--white-60);line-height:1.6;display:flex;gap:10px;align-items:flex-start;}
-.member-point::before{content:'·';color:var(--cyan);font-size:16px;flex-shrink:0;line-height:1.3;}
+.member-point{font-size:13.5px;color:var(--ink-45);line-height:1.65;display:flex;gap:10px;align-items:flex-start;}
+.member-point::before{content:'·';color:var(--q);font-size:18px;flex-shrink:0;line-height:1.3;}
+.member-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;}
 
-.member-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;}
-
-/* ADVISOR CARD */
-.advisor-card{background:var(--deep);border:1px solid var(--gold-border);border-radius:var(--radius-lg);padding:48px;display:grid;grid-template-columns:100px 1fr;gap:40px;align-items:center;position:relative;overflow:hidden;transition:border-color .25s;cursor:none;}
-.advisor-card:hover{border-color:rgba(240,180,41,.4);}
-.advisor-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
-.advisor-avatar{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:32px;font-weight:800;color:var(--gold);border:2px solid var(--gold-border);background:linear-gradient(135deg,var(--gold-dim),var(--navy));flex-shrink:0;}
-.advisor-tag-label{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);background:var(--gold-dim);border:1px solid var(--gold-border);padding:3px 10px;border-radius:3px;display:inline-block;margin-bottom:12px;}
-.advisor-name{font-family:var(--display);font-size:28px;font-weight:800;color:var(--white);margin-bottom:6px;}
-.advisor-title{font-size:15px;color:var(--white-60);line-height:1.65;margin-bottom:16px;}
-.advisor-link{font-family:var(--mono);font-size:11px;color:var(--gold);text-decoration:none;letter-spacing:.06em;border-bottom:1px solid rgba(240,180,41,.3);padding-bottom:2px;display:inline-block;transition:border-color .2s,color .2s;}
-.advisor-link:hover{color:#f5c842;border-color:var(--gold);}
+/* ADVISOR */
+.advisor-card{
+  background:var(--depth);
+  border:1px solid var(--am-border);
+  border-radius:var(--r-xl);
+  padding:56px;
+  display:grid;grid-template-columns:120px 1fr;
+  gap:48px;align-items:center;
+  position:relative;overflow:hidden;
+  transition:border-color .3s;cursor:none;
+}
+.advisor-card:hover{border-color:rgba(255,184,0,.4);}
+.advisor-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.advisor-avatar{
+  width:120px;height:120px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-display);font-size:40px;
+  color:var(--amber);
+  border:2px solid var(--am-border);
+  background:linear-gradient(135deg,var(--am-ghost),var(--panel));
+  flex-shrink:0;
+  box-shadow:0 0 32px rgba(255,184,0,.15);
+}
+.advisor-label{
+  font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--amber);background:var(--am-ghost);border:1px solid var(--am-border);
+  padding:4px 12px;border-radius:4px;display:inline-block;margin-bottom:14px;
+}
+.advisor-name{font-family:var(--f-display);font-size:36px;color:var(--ink);margin-bottom:8px;letter-spacing:.01em;}
+.advisor-title{font-size:15px;color:var(--ink-45);line-height:1.75;margin-bottom:18px;max-width:680px;}
+.advisor-link{
+  font-family:var(--f-mono);font-size:11px;color:var(--amber);
+  text-decoration:none;letter-spacing:.06em;
+  border-bottom:1px solid rgba(255,184,0,.3);padding-bottom:2px;
+  display:inline-block;transition:border-color .2s,color .2s;
+}
+.advisor-link:hover{color:#ffcc44;border-color:var(--amber);}
 
 /* VALUES */
-.values-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
-.value-card{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:28px;text-align:center;transition:transform .2s;cursor:none;}
-.value-card:hover{transform:translateY(-3px);}
-.value-icon{font-size:32px;margin-bottom:14px;}
-.value-title{font-family:var(--display);font-size:15px;font-weight:700;color:var(--white);margin-bottom:8px;}
-.value-desc{font-size:12.5px;color:var(--white-60);line-height:1.6;}
+.values-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.value-card{
+  background:var(--depth);border:1px solid var(--q-border);
+  border-radius:var(--r-lg);padding:32px;text-align:center;
+  transition:transform .25s var(--smooth),border-color .25s;cursor:none;
+}
+.value-card:hover{transform:translateY(-4px);border-color:var(--q-border2);}
+.value-icon{font-size:36px;margin-bottom:16px;display:block;}
+.value-title{font-family:var(--f-display);font-size:18px;color:var(--ink);margin-bottom:8px;letter-spacing:.01em;}
+.value-desc{font-size:13px;color:var(--ink-45);line-height:1.65;}
 
-/* OPEN ROLES */
+/* ROLES */
 .roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-.role-card{background:var(--deep);border:1px solid var(--cyan-border);border-radius:var(--radius-lg);padding:28px;display:flex;align-items:flex-start;gap:20px;transition:border-color .25s;cursor:none;}
-.role-card:hover{border-color:rgba(0,212,255,.28);}
-.role-icon{width:48px;height:48px;border-radius:10px;background:var(--cyan-ghost);border:1px solid var(--cyan-border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
-.role-title{font-family:var(--display);font-size:17px;font-weight:700;color:var(--white);margin-bottom:4px;}
-.role-type{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px;}
-.role-desc{font-size:13px;color:var(--white-60);line-height:1.6;}
+.role-card{
+  background:var(--depth);border:1px solid var(--q-border);
+  border-radius:var(--r-lg);padding:32px;
+  display:flex;align-items:flex-start;gap:22px;
+  transition:border-color .25s,transform .25s var(--smooth);cursor:none;
+}
+.role-card:hover{border-color:var(--q-border2);transform:translateX(4px);}
+.role-icon{
+  width:52px;height:52px;border-radius:12px;
+  background:var(--q-ghost);border:1px solid var(--q-border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+}
+.role-title{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:4px;letter-spacing:.01em;}
+.role-type{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--q);margin-bottom:10px;}
+.role-desc{font-size:13px;color:var(--ink-45);line-height:1.65;}
 
-@media(max-width:1024px){.team-grid{grid-template-columns:1fr;}.advisor-card{grid-template-columns:1fr;gap:24px;}.values-grid{grid-template-columns:1fr 1fr;}.roles-grid{grid-template-columns:1fr;}}
-@media(max-width:768px){.values-grid{grid-template-columns:1fr;}}
+/* STAT STRIP */
+.team-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.ts-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:28px;text-align:center;}
+.ts-num{font-family:var(--f-display);font-size:52px;line-height:1;margin-bottom:6px;}
+.ts-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);}
+
+@media(max-width:1024px){
+  .team-grid{grid-template-columns:1fr 1fr;}
+  .advisor-card{grid-template-columns:1fr;gap:28px;}
+  .values-grid{grid-template-columns:1fr 1fr;}
+  .team-stats{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:768px){
+  .team-grid{grid-template-columns:1fr;}
+  .roles-grid{grid-template-columns:1fr;}
+  .values-grid{grid-template-columns:1fr 1fr;}
+}
 </style>
 </head>
 <body>
 <div id="nav-inject"></div>
 
 <!-- HERO -->
-<section class="page-hero section">
-  <div class="container">
-    <div class="s-label mx-auto" style="justify-content:center;margin-bottom:20px">The Team</div>
-    <h1 class="h1 mb-6">Built by cryptographers.<br/><span class="accent">Secured by standards.</span></h1>
-    <p class="lead mx-auto" style="text-align:center;max-width:580px">
-      Deep expertise in post-quantum cryptography, consensus systems, ZK circuit engineering,
-      and blockchain smart contract development. Advised by a global authority on digital infrastructure.
+<section class="page-hero z">
+  <div class="wrap">
+    <div class="eyebrow eyebrow-center">The Team</div>
+    <h1 class="h1 mb-6">Built by<br/><span class="q">Cryptographers.</span></h1>
+    <p class="body-lg mx tc" style="max-width:560px">
+      Protocol engineers, quantum cryptographers, and smart contract architects.
+      Advised by a former government minister of digital economy.
     </p>
   </div>
 </section>
 
-<div class="divider"></div>
+<hr class="rule z"/>
 
-<!-- CORE TEAM -->
-<section class="section section-pad">
-  <div class="container">
-    <div class="mb-12 reveal text-center">
-      <div class="s-label mx-auto" style="justify-content:center">Core Team</div>
-      <h2 class="h2 mt-4">Three disciplines.<br/><span class="accent">One mission.</span></h2>
+<!-- STATS STRIP -->
+<section class="sec-sm z">
+  <div class="wrap">
+    <div class="team-stats">
+      <div class="ts-card reveal">
+        <div class="ts-num q">19</div>
+        <div class="ts-label">Rust Crates Authored</div>
+      </div>
+      <div class="ts-card reveal delay-1">
+        <div class="ts-num em">5</div>
+        <div class="ts-label">NIST Security Level</div>
+      </div>
+      <div class="ts-card reveal delay-2">
+        <div class="ts-num am">14</div>
+        <div class="ts-label">Audit Findings Resolved</div>
+      </div>
+      <div class="ts-card reveal delay-3">
+        <div class="ts-num q">4</div>
+        <div class="ts-label">Team Members</div>
+      </div>
     </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- TEAM CARDS -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="eyebrow reveal">Core Team</div>
+    <h2 class="h2 mb-12 reveal">The People Behind<br/><span class="q">the Protocol.</span></h2>
+
     <div class="team-grid">
-
-      <!-- MUHAMMAD -->
+      <!-- Muhammad Attahir -->
       <div class="member-card reveal">
-        <div class="member-avatar avatar-cyan">MA</div>
+        <div class="member-avatar">MA</div>
         <div class="member-name">Muhammad Attahir</div>
-        <div class="member-role">Founder & Lead Protocol Engineer</div>
+        <div class="member-role">Protocol Engineering Lead</div>
         <div class="member-divider"></div>
         <div class="member-points">
-          <div class="member-point">Sole architect of all 19 crates in the BLEEP Rust workspace — 846+ commits of production-grade systems code</div>
-          <div class="member-point">Led protocol through Phases 1–5 — independent security audit cleared, 72-hour chaos suite passed, all critical findings resolved</div>
-          <div class="member-point">Deep expertise in BFT consensus systems, Winterfell STARK ZK circuits, and post-quantum cryptographic engineering</div>
-          <div class="member-point">Oversaw 5-participant public MPC ceremony and all security audit remediations through Sprint 9</div>
+          <div class="member-point">Architect of the 19-crate BLEEP Rust workspace and acyclic dependency graph</div>
+          <div class="member-point">Designed the SPHINCS+ + Kyber-1024 integration with no classical fallback paths</div>
+          <div class="member-point">Wired Winterfell STARK prover and verifier to the consensus pipeline at Protocol Version 5</div>
+          <div class="member-point">Resolved both Critical audit findings — hardcoded TPS benchmark and Groth16 XOR placeholder</div>
         </div>
         <div class="member-tags">
-          <span class="badge badge-cyan">Rust Systems</span>
-          <span class="badge badge-cyan">BFT Consensus</span>
-          <span class="badge badge-cyan">ZK Circuits</span>
-          <span class="badge badge-cyan">PQ Engineering</span>
+          <span class="badge badge-q">Rust</span>
+          <span class="badge badge-q">Systems Design</span>
+          <span class="badge badge-em">BFT Consensus</span>
+          <span class="badge badge-am">ZK Proofs</span>
         </div>
       </div>
 
-      <!-- HAMEEDA -->
-      <div class="member-card reveal reveal-d1">
-        <div class="member-avatar avatar-cyan">HM</div>
+      <!-- Hameeda Muhammad -->
+      <div class="member-card reveal delay-2">
+        <div class="member-avatar" style="background:linear-gradient(135deg,var(--am-ghost),var(--panel));color:var(--amber);border-color:var(--am-border);">HM</div>
         <div class="member-name">Hameeda Muhammad</div>
-        <div class="member-role">Quantum Cryptography Expert</div>
-        <div class="member-divider"></div>
+        <div class="member-role" style="color:var(--amber)">Quantum Cryptography</div>
+        <div class="member-divider" style="background:var(--am-border)"></div>
         <div class="member-points">
-          <div class="member-point">Specialises in NIST post-quantum standards — SPHINCS+, ML-KEM, lattice-based cryptography, and hash-based signature theory</div>
-          <div class="member-point">Led selection and implementation of SPHINCS+-SHAKE-256f-simple and Kyber-1024 across all 19 crates</div>
-          <div class="member-point">Designed key lifecycle policy: <code style="font-family:var(--mono);color:var(--cyan);font-size:11px">Zeroizing&lt;&gt;</code> on drop, zero classical paths, no hybrid fallback modes</div>
-          <div class="member-point">Deep knowledge of harvest-now-decrypt-later threat models and NIST Security Level 5 parameter selection</div>
+          <div class="member-point">Deep expertise in NIST post-quantum standardisation process and FIPS 203/205 compliance</div>
+          <div class="member-point">Specified the post-quantum boundary — every operation that must remain free of classical primitives</div>
+          <div class="member-point">Designed key material lifecycle using zeroize::Zeroizing with zeroing on drop via derive macro</div>
+          <div class="member-point">Research lead on hash-based signature aggregation for large validator set scalability</div>
         </div>
         <div class="member-tags">
-          <span class="badge badge-cyan">FIPS 205</span>
-          <span class="badge badge-cyan">FIPS 203</span>
-          <span class="badge badge-cyan">Lattice Crypto</span>
-          <span class="badge badge-cyan">Key Lifecycle</span>
+          <span class="badge badge-am">FIPS 203</span>
+          <span class="badge badge-am">FIPS 205</span>
+          <span class="badge badge-q">Lattice Crypto</span>
+          <span class="badge badge-q">Hash-Based Sigs</span>
         </div>
       </div>
 
-      <!-- HALIMA -->
-      <div class="member-card reveal reveal-d2">
-        <div class="member-avatar avatar-cyan">HA</div>
+      <!-- Halima Abdulazeez -->
+      <div class="member-card reveal delay-3">
+        <div class="member-avatar" style="background:linear-gradient(135deg,var(--em-ghost),var(--panel));color:var(--emerald);border-color:var(--em-border);">HA</div>
         <div class="member-name">Halima Abdulazeez</div>
-        <div class="member-role">Smart Contract Developer</div>
-        <div class="member-divider"></div>
+        <div class="member-role" style="color:var(--emerald)">Smart Contracts</div>
+        <div class="member-divider" style="background:var(--em-border)"></div>
         <div class="member-points">
-          <div class="member-point">Built BLEEP Connect bridge contracts deployed live on Ethereum Sepolia — production contracts verifiable on-chain</div>
-          <div class="member-point">Developed Tier 3 ZK-proof bridge and BleepL3Bridge with 250K gas verification on Ethereum mainnet architecture</div>
-          <div class="member-point">Designed LinearVestingSchedule and GenesisAllocation on-chain contracts governing core contributor and foundation token locks</div>
-          <div class="member-point">EVM-compatibility layer integration and WASM execution environment setup across the 7-tier VM dispatch stack</div>
+          <div class="member-point">Designed the PAT (Programmable Asset Token) registry and execution semantics</div>
+          <div class="member-point">Built the ZKVotingEngine with VoteCommitment double-vote prevention and nonce replay resistance</div>
+          <div class="member-point">Implemented LiveGovernanceEngine with six-stage proposal lifecycle and constitutional guard</div>
+          <div class="member-point">Authored ForklessUpgradeEngine with monotonic version progression and hash-committed upgrades</div>
         </div>
         <div class="member-tags">
-          <span class="badge badge-cyan">Solidity</span>
-          <span class="badge badge-cyan">EVM</span>
-          <span class="badge badge-cyan">Bridge Contracts</span>
-          <span class="badge badge-cyan">WASM</span>
+          <span class="badge badge-em">Smart Contracts</span>
+          <span class="badge badge-em">ZK Voting</span>
+          <span class="badge badge-q">Governance</span>
+          <span class="badge badge-am">EVM/WASM</span>
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <!-- ADVISOR -->
+<hr class="rule z"/>
+
+<!-- ADVISOR -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="eyebrow reveal">Advisory</div>
+    <h2 class="h2 mb-12 reveal">Government-Level<br/><span class="am">Expertise.</span></h2>
     <div class="advisor-card reveal">
       <div class="advisor-avatar">IP</div>
       <div>
-        <div class="advisor-tag-label">Strategic Advisor</div>
+        <div class="advisor-label">Cybersecurity Advisor</div>
         <div class="advisor-name">Prof. Isa Ali Pantami</div>
-        <div class="advisor-title">
-          Former Nigerian Minister of Communications & Digital Economy · Professor of Cybersecurity ·
-          Global Authority on Digital Infrastructure Policy and Governance
-        </div>
-        <p style="font-size:14px;color:var(--white-60);line-height:1.7;margin-bottom:20px;max-width:700px">
-          Prof. Pantami brings unparalleled depth in digital infrastructure policy, cybersecurity governance,
-          and government engagement to the BLEEP advisory board. His expertise in sovereign digital economy
-          policy directly aligns with BLEEP's institutional and CBDC use cases — providing strategic guidance
-          on regulatory compliance, government procurement positioning, and international digital infrastructure partnerships.
+        <p class="advisor-title">
+          Professor of Cybersecurity and former Nigerian Minister of Communications and Digital Economy (2019–2023).
+          During his tenure, Prof. Pantami drove national digital transformation strategy, oversaw Nigeria's cybersecurity policy
+          framework, and championed the adoption of international cryptographic standards across government infrastructure.
+          His direct experience with post-quantum migration challenges at the nation-state level informs BLEEP's positioning
+          as a genesis-native quantum-safe protocol.
         </p>
-        <a href="https://isaalipantami.com/" target="_blank" class="advisor-link">isaalipantami.com →</a>
+        <div class="flex gap-4 flex-wrap">
+          <span class="badge badge-am">Former Federal Minister</span>
+          <span class="badge badge-am">Cybersecurity Policy</span>
+          <span class="badge badge-am">Digital Economy</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<div class="divider"></div>
+<hr class="rule z"/>
 
-<!-- PRINCIPLES -->
-<section class="section section-pad" style="background:linear-gradient(180deg,transparent,rgba(0,212,255,.02),transparent)">
-  <div class="container">
-    <div class="text-center mb-12 reveal">
-      <div class="s-label mx-auto" style="justify-content:center">Engineering Principles</div>
-      <h2 class="h2 mt-4">Decisions that shape<br/><span class="accent">every line of code.</span></h2>
+<!-- VALUES -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="tc mb-12 reveal">
+      <div class="eyebrow eyebrow-center">How We Work</div>
+      <h2 class="h2">Our Operating<br/><span class="q">Principles.</span></h2>
     </div>
     <div class="values-grid">
       <div class="value-card reveal">
-        <div class="value-icon">🔐</div>
-        <div class="value-title">Post-Quantum from Genesis</div>
-        <div class="value-desc">No migration. No hybrid modes. No classical fallback. Every operation from block zero secured by NIST-finalised standards.</div>
+        <span class="value-icon">🔬</span>
+        <div class="value-title">Spec-First</div>
+        <p class="value-desc">Every implementation decision is grounded in the protocol specification. No code ships without a corresponding spec entry. No hype. No approximations.</p>
       </div>
-      <div class="value-card reveal reveal-d1">
-        <div class="value-icon">🛡️</div>
-        <div class="value-title">Safety Over Liveness</div>
-        <div class="value-desc">Where a choice must be made, the node halts rather than diverging. A halted network is recoverable. Conflicting finalised blocks are not.</div>
+      <div class="value-card reveal delay-1">
+        <span class="value-icon">🔒</span>
+        <div class="value-title">Safety over Speed</div>
+        <p class="value-desc">Where a choice exists between safety and liveliness, BLEEP chooses safety. A node that cannot progress safely halts rather than diverging.</p>
       </div>
-      <div class="value-card reveal reveal-d2">
-        <div class="value-icon">⚙️</div>
-        <div class="value-title">Determinism as Invariant</div>
-        <div class="value-desc">Every consensus-critical computation produces byte-identical output on every honest node. Non-determinism is a protocol bug — not a design choice.</div>
+      <div class="value-card reveal delay-2">
+        <span class="value-icon">📋</span>
+        <div class="value-title">Auditability First</div>
+        <p class="value-desc">Every security-relevant event is written to a tamper-evident SHA3-256 Merkle-chained audit log. Restarts don't erase history.</p>
       </div>
-      <div class="value-card reveal reveal-d3">
-        <div class="value-icon">📋</div>
-        <div class="value-title">Audit by Default</div>
-        <div class="value-desc">Every security-relevant event written to a SHA3-256 Merkle-chained audit log before the action it records is applied. No silent failures.</div>
+      <div class="value-card reveal delay-3">
+        <span class="value-icon">🌍</span>
+        <div class="value-title">No Shortcuts</div>
+        <p class="value-desc">No third-party audit, no public testnet. No public testnet, no tier-1 VC outreach. Milestones are prerequisites, not suggestions.</p>
       </div>
     </div>
   </div>
 </section>
 
-<div class="divider"></div>
+<hr class="rule z"/>
 
 <!-- OPEN ROLES -->
-<section class="section section-pad">
-  <div class="container">
-    <div class="mb-12 reveal">
-      <div class="s-label">Join the Team</div>
-      <h2 class="h2 mt-4">Two roles.<br/><span class="accent">First hires from pre-seed.</span></h2>
-      <p class="lead mt-6" style="max-width:600px">
-        The current four-person core team covers protocol engineering, quantum cryptography,
-        smart contracts, and cybersecurity advisory. The Super App requires two roles not currently present.
-        These are the first two hires — before any app code is written.
-      </p>
-    </div>
+<section class="sec z">
+  <div class="wrap">
+    <div class="eyebrow reveal">Join the Team</div>
+    <h2 class="h2 mb-4 reveal">Open <span class="q">Positions.</span></h2>
+    <p class="body mb-12 reveal" style="max-width:560px">
+      We're building the most important cryptographic infrastructure of the next decade.
+      If you're obsessed with correctness, reach out.
+    </p>
     <div class="roles-grid">
       <div class="role-card reveal">
+        <div class="role-icon">⚙️</div>
+        <div>
+          <div class="role-title">Protocol Engineer</div>
+          <div class="role-type">Full-Time · Remote</div>
+          <p class="role-desc">Deep Rust expertise. BFT consensus, cryptographic libraries, distributed systems. Experience with pqcrypto or Winterfell a strong advantage.</p>
+        </div>
+      </div>
+      <div class="role-card reveal delay-1">
+        <div class="role-icon">🔐</div>
+        <div>
+          <div class="role-title">Cryptography Researcher</div>
+          <div class="role-type">Full-Time · Remote</div>
+          <p class="role-desc">Post-quantum cryptography research background. NIST PQC standards, lattice-based or hash-based constructions. PhD preferred but not required.</p>
+        </div>
+      </div>
+      <div class="role-card reveal delay-2">
         <div class="role-icon">📱</div>
         <div>
-          <div class="role-title">Mobile & Frontend Engineer</div>
-          <div class="role-type">Full-time · Remote · Pre-seed hire #1</div>
-          <div class="role-desc">
-            Build the BLEEP Super App across iOS, Android, and web. Deep experience with
-            React Native or Flutter. Ability to implement progressive disclosure UX patterns
-            that surface protocol complexity only when users are ready. Strong sense of
-            interaction design — this is a daily-use financial application.
-          </div>
+          <div class="role-title">Mobile Engineer</div>
+          <div class="role-type">Full-Time · Remote</div>
+          <p class="role-desc">React Native or Flutter for BLEEP Haven. Progressive disclosure UX, wallet integration, cross-platform. Experience with crypto wallets strongly preferred.</p>
         </div>
       </div>
-      <div class="role-card reveal reveal-d1">
-        <div class="role-icon">🎨</div>
+      <div class="role-card reveal delay-3">
+        <div class="role-icon">🌐</div>
         <div>
-          <div class="role-title">UX Designer</div>
-          <div class="role-type">Full-time · Remote · Pre-seed hire #2</div>
-          <div class="role-desc">
-            Design the progressive disclosure system that makes seven VM layers and four bridge
-            tiers invisible to mainstream users. Hired before MVP is designed — not after.
-            Progressive disclosure done badly is hidden complexity. Done well, it is the
-            difference between an app people use daily and one they delete.
-          </div>
+          <div class="role-title">Developer Relations</div>
+          <div class="role-type">Full-Time · Remote</div>
+          <p class="role-desc">Technical writer and ecosystem builder. SDK documentation, developer tutorials, community growth. Must be able to run a Rust node from source.</p>
         </div>
       </div>
     </div>
 
-    <div class="mt-10 card reveal" style="text-align:center;padding:48px;">
-      <h3 class="h3 mb-4">Interested in joining?</h3>
-      <p class="lead mx-auto mb-8" style="text-align:center;max-width:500px">
-        We are building infrastructure that will matter for decades. If you want to work
-        on the hard problems in post-quantum cryptography and blockchain UX, reach out.
-      </p>
-      <div class="flex gap-4 flex-wrap" style="justify-content:center">
-        <a href="https://discord.gg/bleepecosystem" target="_blank" class="btn btn-cyan">Join Discord</a>
-        <a href="https://x.com/bleepecosystem" target="_blank" class="btn btn-outline">Twitter / X</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- CTA -->
-<section class="section section-pad">
-  <div class="container">
-    <div style="background:linear-gradient(135deg,rgba(0,212,255,.05),rgba(5,12,20,.95));border:1px solid var(--cyan-border);border-radius:20px;padding:80px;text-align:center" class="reveal">
-      <h2 class="h2 mb-6">The protocol is built.<br/>The team is <span class="accent">building the future.</span></h2>
-      <p class="lead mx-auto mb-10" style="text-align:center">
-        Four people. 846 commits. One security audit cleared. A running post-quantum L1.
-        The next chapter is the Super App — and it starts with the right two hires.
-      </p>
-      <div class="flex gap-4 flex-wrap" style="justify-content:center">
-        <a href="https://drive.google.com/file/d/1Uu4pGVgU3CxtcZViEPpWF8UKeBt1I5tb/view" target="_blank" class="btn btn-cyan">Read the Whitepaper</a>
-        <a href="superapp.html" class="btn btn-outline">Explore the Super App</a>
-        <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-ghost">GitHub →</a>
-      </div>
+    <!-- CTA -->
+    <div style="margin-top:48px;background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:48px;text-align:center;" class="reveal">
+      <h3 class="h3 mb-4">Ready to build the quantum-safe future?</h3>
+      <p class="body mb-8 mx tc" style="max-width:460px">Send your background and what draws you to post-quantum cryptography.</p>
+      <a href="mailto:team@bleepecosystem.com" class="btn btn-primary">Get in Touch</a>
     </div>
   </div>
 </section>
