@@ -3,2009 +3,524 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>BLEEP Super App · Testnet MVP</title>
-<meta name="description" content="BLEEP Quantum Trust Network — Testnet Super App. Test every protocol claim: wallet, faucet, bridge, governance, PAT assets, smart contracts, and explorer."/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<title>BLEEP Haven · Post-Quantum Super App</title>
+<meta name="description" content="Six modules. Progressive disclosure. Every operation post-quantum secured. Launch the BLEEP Haven app — the only blockchain interface with an unconditional quantum-safe guarantee."/>
+<link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
+<meta name="theme-color" content="#00e5ff"/>
+<link rel="stylesheet" href="css/global.css"/>
 <style>
-/* ══════════════════════════════════════════════
-   BLEEP SUPER APP — TESTNET MVP
-   Design: Terminal-meets-mobile-OS
-   Dark quantum aesthetic, card dashboard
-══════════════════════════════════════════════ */
-:root{
-  --bg:#010608;
-  --surface:#060e18;
-  --card:#0b1a28;
-  --card-hover:#0f2035;
-  --border:rgba(0,212,255,.12);
-  --border-bright:rgba(0,212,255,.3);
-  --cyan:#00d4ff;
-  --cyan-glow:rgba(0,212,255,.15);
-  --cyan-dim:rgba(0,212,255,.6);
-  --gold:#f0b429;
-  --gold-bg:rgba(240,180,41,.08);
-  --green:#00ff88;
-  --green-bg:rgba(0,255,136,.07);
-  --red:#ff4466;
-  --red-bg:rgba(255,68,102,.07);
-  --purple:#a78bfa;
-  --purple-bg:rgba(167,139,250,.07);
-  --orange:#fb923c;
-  --orange-bg:rgba(251,146,60,.07);
-  --white:#e8f0f8;
-  --white-60:rgba(232,240,248,.6);
-  --white-30:rgba(232,240,248,.3);
-  --white-10:rgba(232,240,248,.07);
-  --mono:'Space Mono',monospace;
-  --display:'Syne',sans-serif;
-  --body:'DM Sans',sans-serif;
-  --r:10px;
-  --r-lg:16px;
-  --ease:cubic-bezier(.23,1,.32,1);
+.page-hero{position:relative;z-index:2;padding:calc(var(--nav-h)+90px) 0 110px;text-align:center;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:1200px;height:800px;background:radial-gradient(ellipse,rgba(0,229,255,0.06) 0%,transparent 65%);pointer-events:none;}
+
+/* ── HERO LAUNCH CARD ───────────────────────────────────── */
+.launch-card{
+  background:linear-gradient(135deg,rgba(0,229,255,0.06) 0%,rgba(2,6,13,0.95) 60%,rgba(168,85,247,0.04) 100%);
+  border:1px solid var(--q-border2);border-radius:var(--r-xl);
+  padding:72px 80px;text-align:center;position:relative;overflow:hidden;
+  margin-top:48px;
 }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html{font-size:16px;-webkit-font-smoothing:antialiased;}
-body{background:var(--bg);color:var(--white);font-family:var(--body);overflow-x:hidden;min-height:100vh;}
-
-/* ── SCROLLBAR ─────────────────────────────── */
-::-webkit-scrollbar{width:4px;}
-::-webkit-scrollbar-track{background:var(--bg);}
-::-webkit-scrollbar-thumb{background:rgba(0,212,255,.2);border-radius:2px;}
-
-/* ── QUANTUM BG ────────────────────────────── */
-#qbg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;}
-.noise{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.018'/%3E%3C/svg%3E");opacity:.5;}
-
-/* ── APP SHELL ─────────────────────────────── */
-.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;}
-
-/* ── TOP BAR ───────────────────────────────── */
-.topbar{
-  height:56px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 24px;
-  background:rgba(6,14,24,.92);backdrop-filter:blur(20px);
-  border-bottom:1px solid var(--border);
-  position:sticky;top:0;z-index:200;
+.launch-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent);}
+.launch-card::after{content:'HAVEN';position:absolute;bottom:-40px;right:-20px;font-family:'Bebas Neue',sans-serif;font-size:200px;color:rgba(0,229,255,0.025);pointer-events:none;letter-spacing:.04em;line-height:1;}
+.launch-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  background:var(--q);color:var(--void);
+  font-family:var(--f-mono);font-size:13px;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
+  border-radius:10px;padding:18px 40px;
+  transition:all .25s var(--smooth);
+  box-shadow:0 0 40px rgba(0,229,255,0.25);
+  position:relative;overflow:hidden;
 }
-.topbar-logo{display:flex;align-items:center;gap:9px;}
-.topbar-logo svg{width:28px;height:28px;}
-.topbar-logo-text{font-family:var(--display);font-size:16px;font-weight:800;letter-spacing:.06em;}
-.topbar-logo-text span{color:var(--cyan);}
-.topbar-center{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--white-30);}
-.topbar-pill{display:flex;align-items:center;gap:5px;padding:5px 11px;background:var(--green-bg);border:1px solid rgba(0,255,136,.18);border-radius:4px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--green);}
-.topbar-pill::before{content:'';width:5px;height:5px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
-@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,136,.4)}50%{opacity:.6;box-shadow:0 0 0 4px rgba(0,255,136,0)}}
-.topbar-right{display:flex;align-items:center;gap:10px;}
-.block-live{font-family:var(--mono);font-size:9px;color:var(--white-30);letter-spacing:.06em;}
-.block-live span{color:var(--cyan);}
-
-/* ── WALLET BAR ────────────────────────────── */
-.walletbar{
-  background:var(--surface);border-bottom:1px solid var(--border);
-  padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+.launch-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 55%);}
+.launch-btn:hover{background:#33eeff;transform:translateY(-3px);box-shadow:0 12px 48px rgba(0,229,255,0.5);}
+.launch-btn-pulse{
+  width:10px;height:10px;border-radius:50%;background:var(--void);
+  animation:pulse-dot 2s infinite;flex-shrink:0;
 }
-.wallet-addr{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:.04em;cursor:pointer;border:1px solid var(--border);padding:5px 12px;border-radius:6px;background:var(--cyan-glow);transition:border-color .2s;}
-.wallet-addr:hover{border-color:var(--cyan);}
-.wallet-bal{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--white);}
-.wallet-bal-label{font-size:10px;color:var(--white-30);}
-.wallet-sep{width:1px;height:20px;background:var(--border);}
-.qsafe-badge{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);background:var(--green-bg);border:1px solid rgba(0,255,136,.18);padding:5px 10px;border-radius:4px;}
-.qsafe-badge::before{content:'🛡';font-size:10px;}
-.btn-new-wallet{margin-left:auto;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--cyan);border:none;padding:7px 14px;border-radius:6px;cursor:pointer;transition:background .2s;}
-.btn-new-wallet:hover{background:#33ddff;}
 
-/* ── MAIN AREA ─────────────────────────────── */
-.main{flex:1;padding:24px;max-width:1400px;margin:0 auto;width:100%;}
-
-/* ── SECTION TITLE ─────────────────────────── */
-.section-title{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
-.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
-
-/* ── DASHBOARD GRID ────────────────────────── */
-.dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
-
-/* ── MODULE CARD ───────────────────────────── */
-.mod-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:var(--r-lg);padding:24px;
-  cursor:pointer;position:relative;overflow:hidden;
-  transition:transform .25s var(--ease),border-color .25s,box-shadow .25s;
-  user-select:none;
+/* ── APP PREVIEW FRAME ──────────────────────────────────── */
+.app-frame-wrap{
+  position:relative;border-radius:var(--r-xl);overflow:hidden;
+  border:1px solid var(--q-border);
+  box-shadow:0 40px 120px rgba(0,0,0,0.8),0 0 80px rgba(0,229,255,0.08);
+  margin:64px 0;
 }
-.mod-card:hover{
-  transform:translateY(-4px);
-  border-color:var(--border-bright);
-  box-shadow:0 16px 48px rgba(0,0,0,.5),0 0 32px rgba(0,212,255,.06);
-  background:var(--card-hover);
+.app-frame-bar{
+  background:#0b1525;padding:14px 20px;
+  display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--q-border);
 }
-.mod-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
-.mc-cyan::before{background:linear-gradient(90deg,var(--cyan),rgba(0,212,255,.2));}
-.mc-gold::before{background:linear-gradient(90deg,var(--gold),rgba(240,180,41,.2));}
-.mc-green::before{background:linear-gradient(90deg,var(--green),rgba(0,255,136,.2));}
-.mc-purple::before{background:linear-gradient(90deg,var(--purple),rgba(167,139,250,.2));}
-.mc-orange::before{background:linear-gradient(90deg,var(--orange),rgba(251,146,60,.2));}
-.mc-red::before{background:linear-gradient(90deg,var(--red),rgba(255,68,102,.2));}
-.mc-blue::before{background:linear-gradient(90deg,#60a5fa,rgba(96,165,250,.2));}
-
-.mod-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
-.mod-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;}
-.mi-cyan{background:var(--cyan-glow);border:1px solid var(--border);}
-.mi-gold{background:var(--gold-bg);border:1px solid rgba(240,180,41,.2);}
-.mi-green{background:var(--green-bg);border:1px solid rgba(0,255,136,.18);}
-.mi-purple{background:var(--purple-bg);border:1px solid rgba(167,139,250,.2);}
-.mi-orange{background:var(--orange-bg);border:1px solid rgba(251,146,60,.2);}
-.mi-red{background:var(--red-bg);border:1px solid rgba(255,68,102,.2);}
-.mi-blue{background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);}
-
-.mod-badge{font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:3px;}
-.mb-live{color:var(--green);background:var(--green-bg);border:1px solid rgba(0,255,136,.18);}
-.mb-ready{color:var(--cyan);background:var(--cyan-glow);border:1px solid var(--border);}
-.mb-beta{color:var(--gold);background:var(--gold-bg);border:1px solid rgba(240,180,41,.2);}
-
-.mod-title{font-family:var(--display);font-size:17px;font-weight:700;color:var(--white);margin-bottom:6px;}
-.mod-desc{font-size:13px;color:var(--white-60);line-height:1.6;margin-bottom:16px;}
-.mod-stats{display:flex;gap:16px;flex-wrap:wrap;}
-.mod-stat{display:flex;flex-direction:column;gap:2px;}
-.mod-stat-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--cyan);}
-.mod-stat-val.gold{color:var(--gold);}
-.mod-stat-val.green{color:var(--green);}
-.mod-stat-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30);}
-.mod-open-hint{position:absolute;bottom:16px;right:16px;font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30);transition:color .2s;}
-.mod-card:hover .mod-open-hint{color:var(--cyan);}
-
-/* ── EXPLORER STRIP ────────────────────────── */
-.explorer-strip{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:0;overflow:hidden;margin-bottom:24px;}
-.exp-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
-.exp-header-left{display:flex;align-items:center;gap:10px;}
-.exp-header-title{font-family:var(--display);font-size:14px;font-weight:700;}
-.exp-table{width:100%;border-collapse:collapse;}
-.exp-table th{padding:10px 16px;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);background:var(--surface);text-align:left;border-bottom:1px solid var(--border);}
-.exp-table td{padding:12px 16px;font-family:var(--mono);font-size:11px;border-bottom:1px solid rgba(0,212,255,.04);color:var(--white-60);}
-.exp-table tr:last-child td{border-bottom:none;}
-.exp-table tr:hover td{background:rgba(0,212,255,.03);}
-.exp-hash{color:var(--cyan);cursor:pointer;}
-.exp-hash:hover{text-decoration:underline;}
-.exp-txcount{color:var(--white);}
-.exp-size{color:var(--white-30);}
-.exp-time{color:var(--green);}
-
-/* ══════════════════════════════════════════
-   MODULE OVERLAYS
-══════════════════════════════════════════ */
-.overlay{
-  position:fixed;inset:0;z-index:300;
-  background:rgba(1,6,8,.85);backdrop-filter:blur(12px);
-  display:none;align-items:flex-start;justify-content:center;
-  padding:20px;overflow-y:auto;
+.app-frame-dots{display:flex;gap:7px;}
+.app-frame-dots span{width:12px;height:12px;border-radius:50%;}
+.app-frame-dots span:nth-child(1){background:#ff5f57;}
+.app-frame-dots span:nth-child(2){background:#febc2e;}
+.app-frame-dots span:nth-child(3){background:#28c840;}
+.app-frame-url{
+  flex:1;background:var(--depth);border:1px solid var(--q-border);
+  border-radius:7px;padding:7px 14px;
+  font-family:var(--f-mono);font-size:11px;color:var(--ink-45);
+  display:flex;align-items:center;gap:8px;
 }
-.overlay.open{display:flex;}
-.overlay-panel{
-  background:var(--card);border:1px solid var(--border-bright);
-  border-radius:20px;width:100%;max-width:900px;
-  position:relative;margin:auto;
-  box-shadow:0 40px 80px rgba(0,0,0,.7),0 0 60px rgba(0,212,255,.08);
-  animation:panelIn .35s var(--ease) forwards;
+.app-frame-url::before{content:'🔒';font-size:10px;}
+.app-frame-launch{
+  font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--void);background:var(--q);border:none;border-radius:7px;padding:7px 16px;
+  text-decoration:none;cursor:pointer;transition:background .2s;
 }
-@keyframes panelIn{from{opacity:0;transform:translateY(32px) scale(.97)}to{opacity:1;transform:none}}
-.panel-header{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:20px 28px;border-bottom:1px solid var(--border);
-}
-.panel-header-left{display:flex;align-items:center;gap:12px;}
-.panel-title{font-family:var(--display);font-size:20px;font-weight:700;}
-.panel-close{
-  width:36px;height:36px;background:var(--white-10);border:1px solid var(--border);
-  border-radius:8px;color:var(--white-60);font-size:18px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:background .2s,color .2s;
-}
-.panel-close:hover{background:var(--red-bg);color:var(--red);}
-.panel-body{padding:28px;}
+.app-frame-launch:hover{background:#33eeff;}
+.app-iframe{width:100%;height:620px;border:none;display:block;background:var(--void);}
 
-/* ── FORM ELEMENTS ──────────────────────────── */
-.form-row{margin-bottom:18px;}
-.form-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-60);margin-bottom:7px;display:block;}
-.form-input{
-  width:100%;background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--r);padding:12px 14px;
-  font-family:var(--mono);font-size:12.5px;color:var(--white);
-  outline:none;transition:border-color .2s,box-shadow .2s;
-}
-.form-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,212,255,.1);}
-.form-input::placeholder{color:var(--white-30);}
-.form-select{
-  width:100%;background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--r);padding:12px 14px;
-  font-family:var(--mono);font-size:12.5px;color:var(--white);
-  outline:none;cursor:pointer;appearance:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(0,212,255,.6)'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 14px center;
-  transition:border-color .2s;
-}
-.form-select:focus{border-color:var(--cyan);}
-.form-hint{font-family:var(--mono);font-size:9.5px;color:var(--white-30);margin-top:6px;line-height:1.5;}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+/* ── FEATURE GRID ───────────────────────────────────────── */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.feat-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:32px;position:relative;overflow:hidden;transition:transform .3s var(--smooth),border-color .3s,box-shadow .3s;cursor:pointer;text-decoration:none;display:block;}
+.feat-card:hover{transform:translateY(-6px);border-color:var(--q-border2);box-shadow:0 20px 56px rgba(0,0,0,0.5),0 0 40px rgba(0,229,255,0.07);}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;transition:opacity .3s;opacity:0;}
+.feat-card:hover::before{opacity:1;}
+.fc-1::before{background:linear-gradient(90deg,var(--q),transparent);}
+.fc-2::before{background:linear-gradient(90deg,var(--amber),transparent);}
+.fc-3::before{background:linear-gradient(90deg,var(--emerald),transparent);}
+.fc-4::before{background:linear-gradient(90deg,var(--violet),transparent);}
+.fc-5::before{background:linear-gradient(90deg,var(--crimson),transparent);}
+.fc-6::before{background:linear-gradient(90deg,#22d3ee,transparent);}
+.feat-num{font-family:var(--f-display);font-size:60px;color:rgba(0,229,255,0.05);position:absolute;top:10px;right:14px;line-height:1;pointer-events:none;}
+.feat-icon{width:48px;height:48px;border-radius:12px;background:var(--q-ghost);border:1px solid var(--q-border);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px;}
+.feat-mod{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-20);margin-bottom:6px;}
+.feat-title{font-family:var(--f-display);font-size:22px;color:var(--ink);margin-bottom:10px;letter-spacing:.01em;}
+.feat-desc{font-size:13.5px;color:var(--ink-45);line-height:1.7;margin-bottom:16px;}
+.feat-tags{display:flex;flex-wrap:wrap;gap:6px;}
 
-/* ── BUTTONS ───────────────────────────────── */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:none;border-radius:var(--r);padding:13px 22px;cursor:pointer;transition:all .2s var(--ease);white-space:nowrap;}
-.btn-cyan{color:var(--bg);background:var(--cyan);}
-.btn-cyan:hover{background:#33ddff;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,212,255,.3);}
-.btn-outline{color:var(--cyan);background:transparent;border:1px solid var(--border);}
-.btn-outline:hover{background:var(--cyan-glow);border-color:var(--cyan);}
-.btn-gold{color:var(--bg);background:var(--gold);}
-.btn-gold:hover{background:#f5c842;transform:translateY(-1px);}
-.btn-green{color:var(--bg);background:var(--green);}
-.btn-green:hover{background:#33ffa0;transform:translateY(-1px);}
-.btn-ghost{color:var(--white-60);background:var(--white-10);border:1px solid rgba(255,255,255,.08);}
-.btn-ghost:hover{color:var(--white);background:rgba(255,255,255,.1);}
-.btn-danger{color:var(--red);background:var(--red-bg);border:1px solid rgba(255,68,102,.2);}
-.btn-danger:hover{background:rgba(255,68,102,.15);}
-.btn-full{width:100%;}
-.btn-sm{padding:8px 14px;font-size:9.5px;}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none !important;}
+/* ── DISCLOSURE LAYERS ──────────────────────────────────── */
+.layer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border-radius:var(--r-xl);overflow:hidden;}
+.layer-cell{background:var(--depth);padding:40px 36px;position:relative;overflow:hidden;transition:background .3s;cursor:pointer;}
+.layer-cell:hover{background:rgba(0,229,255,0.04);}
+.layer-cell::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.lc-q::before{background:var(--q);}
+.lc-am::before{background:var(--amber);}
+.lc-em::before{background:var(--emerald);}
+.layer-word{font-family:var(--f-display);font-size:56px;line-height:1;margin-bottom:6px;}
+.layer-unlock{font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-20);margin-bottom:18px;}
+.layer-items{display:flex;flex-direction:column;gap:8px;}
+.layer-item{font-size:13px;color:var(--ink-45);display:flex;gap:8px;align-items:flex-start;line-height:1.55;}
+.layer-item::before{content:'→';color:var(--q);font-family:var(--f-mono);font-size:10px;flex-shrink:0;margin-top:2px;}
 
-/* ── STATUS / RESULT BOX ───────────────────── */
-.result-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-top:14px;font-family:var(--mono);font-size:11.5px;line-height:1.8;display:none;}
-.result-box.show{display:block;}
-.result-ok{color:var(--green);}
-.result-err{color:var(--red);}
-.result-info{color:var(--cyan);}
-.result-dim{color:var(--white-30);}
+/* ── SEGMENTS ───────────────────────────────────────────── */
+.seg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.seg-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:34px;transition:transform .25s var(--smooth),border-color .25s;cursor:pointer;}
+.seg-card:hover{transform:translateY(-4px);border-color:var(--q-border2);}
+.seg-icon{font-size:38px;margin-bottom:18px;display:block;}
+.seg-name{font-family:var(--f-display);font-size:22px;color:var(--ink);margin-bottom:4px;letter-spacing:.01em;}
+.seg-role{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--q);margin-bottom:14px;}
+.seg-desc{font-size:13.5px;color:var(--ink-45);line-height:1.7;margin-bottom:16px;}
+.seg-ul{display:flex;flex-direction:column;gap:7px;}
+.seg-li{font-size:12.5px;color:var(--ink-45);display:flex;gap:8px;}
+.seg-li::before{content:'✓';color:var(--emerald);font-size:11px;flex-shrink:0;margin-top:1px;}
 
-/* ── LOADING SPINNER ───────────────────────── */
-.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,212,255,.2);border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;}
-@keyframes spin{to{transform:rotate(360deg)}}
+/* ── STATS ──────────────────────────────────────────────── */
+.app-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
+.ast{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:22px;text-align:center;}
+.ast-num{font-family:var(--f-display);font-size:42px;line-height:1;margin-bottom:5px;}
+.ast-label{font-family:var(--f-mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);}
 
-/* ── TABS ──────────────────────────────────── */
-.tabs{display:flex;gap:4px;background:var(--surface);padding:4px;border-radius:var(--r);margin-bottom:20px;}
-.tab{flex:1;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;border-radius:7px;cursor:pointer;border:none;background:transparent;color:var(--white-30);transition:all .2s;text-align:center;}
-.tab.active{background:var(--card);color:var(--cyan);border:1px solid var(--border);}
-.tab-content{display:none;}
-.tab-content.active{display:block;}
+/* ── ROADMAP ────────────────────────────────────────────── */
+.rm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.rm-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:26px;}
+.rm-phase{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px;}
+.rm-title{font-family:var(--f-display);font-size:19px;margin-bottom:10px;letter-spacing:.01em;}
+.rm-items{display:flex;flex-direction:column;gap:7px;}
+.rm-item{font-size:12.5px;color:var(--ink-20);display:flex;gap:8px;line-height:1.55;}
+.rm-item::before{content:'·';color:var(--q);flex-shrink:0;}
+.rm-item.done{color:var(--ink-45);}
+.rm-item.done::before{content:'✓';color:var(--emerald);}
 
-/* ── INFO ROW ──────────────────────────────── */
-.info-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(0,212,255,.05);}
-.info-row:last-child{border-bottom:none;}
-.info-key{font-family:var(--mono);font-size:10.5px;color:var(--white-30);letter-spacing:.04em;}
-.info-val{font-family:var(--mono);font-size:11.5px;color:var(--white);text-align:right;}
-.info-val.cyan{color:var(--cyan);}
-.info-val.green{color:var(--green);}
-.info-val.gold{color:var(--gold);}
+/* ── NAME ORIGIN ────────────────────────────────────────── */
+.name-card{background:var(--depth);border:1px solid var(--am-border);border-radius:var(--r-xl);padding:56px;position:relative;overflow:hidden;}
+.name-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.name-bg{font-family:var(--f-display);font-size:clamp(80px,12vw,180px);color:rgba(255,184,0,0.04);position:absolute;bottom:-20px;right:-10px;pointer-events:none;letter-spacing:.04em;line-height:1;}
 
-/* ── PROGRESS BAR ──────────────────────────── */
-.prog-wrap{background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;height:6px;margin:8px 0;}
-.prog-fill{height:100%;border-radius:4px;transition:width 1.2s var(--ease);}
-.prog-cyan{background:linear-gradient(90deg,var(--cyan),rgba(0,212,255,.4));}
-.prog-green{background:linear-gradient(90deg,var(--green),rgba(0,255,136,.4));}
-.prog-gold{background:linear-gradient(90deg,var(--gold),rgba(240,180,41,.4));}
-
-/* ── PROOF BOX ─────────────────────────────── */
-.proof-box{background:#060e18;border:1px solid rgba(0,255,136,.15);border-radius:var(--r);padding:16px;margin-top:12px;font-family:var(--mono);font-size:10.5px;line-height:1.8;color:var(--white-60);word-break:break-all;}
-.proof-label{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--green);margin-bottom:8px;}
-.proof-hash{color:var(--cyan);}
-
-/* ── TIER SELECTOR ─────────────────────────── */
-.tier-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
-.tier-opt{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:border-color .2s,background .2s;}
-.tier-opt:hover{background:var(--card);border-color:var(--border-bright);}
-.tier-opt.selected{background:var(--cyan-glow);border-color:var(--cyan);}
-.tier-opt-left{display:flex;align-items:center;gap:10px;}
-.tier-dot{width:8px;height:8px;border-radius:50%;background:var(--border);}
-.tier-opt.selected .tier-dot{background:var(--cyan);}
-.tier-name{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--white);}
-.tier-sub{font-family:var(--mono);font-size:9.5px;color:var(--white-30);margin-top:2px;}
-.tier-lat{font-family:var(--mono);font-size:11px;color:var(--cyan);}
-
-/* ── PAT BUILDER ───────────────────────────── */
-.pat-preview{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-top:14px;}
-.pat-token-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--cyan-glow);border:2px solid var(--border-bright);margin-bottom:12px;}
-.pat-token-name{font-family:var(--display);font-size:18px;font-weight:700;margin-bottom:4px;}
-.pat-token-symbol{font-family:var(--mono);font-size:12px;color:var(--cyan);}
-
-/* ── GOVERNANCE ────────────────────────────── */
-.proposal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-bottom:12px;cursor:pointer;transition:border-color .2s;}
-.proposal-card:hover{border-color:var(--border-bright);}
-.prop-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
-.prop-num{font-family:var(--mono);font-size:9.5px;color:var(--white-30);}
-.prop-title{font-family:var(--display);font-size:15px;font-weight:700;color:var(--white);margin-bottom:6px;}
-.prop-desc{font-size:12.5px;color:var(--white-60);line-height:1.6;margin-bottom:14px;}
-.prop-meter{margin-bottom:8px;}
-.prop-meter-header{display:flex;justify-content:space-between;margin-bottom:5px;}
-.prop-meter-label{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30);}
-.prop-meter-val{font-family:var(--mono);font-size:9px;color:var(--green);}
-.prop-actions{display:flex;gap:8px;margin-top:14px;}
-
-/* ── EXPLORER PANEL ────────────────────────── */
-.block-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;margin-bottom:10px;cursor:pointer;transition:border-color .2s;}
-.block-card:hover{border-color:var(--border-bright);}
-.block-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
-.block-height-num{font-family:var(--display);font-size:22px;font-weight:800;color:var(--cyan);}
-.block-meta{display:flex;gap:16px;flex-wrap:wrap;}
-.block-meta-item{font-family:var(--mono);font-size:10px;color:var(--white-30);}
-.block-meta-item span{color:var(--white);}
-.block-pq-badge{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);background:var(--green-bg);border:1px solid rgba(0,255,136,.18);padding:3px 8px;border-radius:3px;}
-
-/* ── FAUCET ────────────────────────────────── */
-.faucet-display{text-align:center;padding:24px 0;}
-.faucet-amount{font-family:var(--display);font-size:64px;font-weight:800;color:var(--cyan);line-height:1;margin-bottom:6px;letter-spacing:-.03em;}
-.faucet-ticker{font-family:var(--mono);font-size:14px;color:var(--white-60);}
-.faucet-cooldown{font-family:var(--mono);font-size:10.5px;color:var(--white-30);margin-top:8px;}
-
-/* ── WALLET MODULE ─────────────────────────── */
-.wallet-keys{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-top:12px;}
-.key-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;}
-.key-row:last-child{margin-bottom:0;}
-.key-icon{width:32px;height:32px;border-radius:8px;background:var(--cyan-glow);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
-.key-info-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:3px;}
-.key-info-val{font-family:var(--mono);font-size:10.5px;color:var(--cyan);word-break:break-all;}
-
-/* ── SMART CONTRACT MODULE ─────────────────── */
-.contract-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
-.contract-opt{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;text-align:center;transition:all .2s;}
-.contract-opt:hover{border-color:var(--border-bright);background:var(--card);}
-.contract-opt.selected{border-color:var(--purple);background:var(--purple-bg);}
-.contract-opt-icon{font-size:22px;margin-bottom:8px;}
-.contract-opt-name{font-family:var(--display);font-size:13px;font-weight:700;color:var(--white);margin-bottom:3px;}
-.contract-opt-sub{font-family:var(--mono);font-size:9px;color:var(--white-30);}
-
-/* ── TOAST ─────────────────────────────────── */
-.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
-.toast{background:var(--card);border:1px solid var(--border-bright);border-radius:10px;padding:14px 18px;font-family:var(--mono);font-size:11.5px;color:var(--white);max-width:320px;opacity:0;transform:translateY(8px);transition:all .3s var(--ease);pointer-events:all;}
-.toast.show{opacity:1;transform:none;}
-.toast.toast-ok{border-color:rgba(0,255,136,.3);color:var(--green);}
-.toast.toast-err{border-color:rgba(255,68,102,.3);color:var(--red);}
-.toast.toast-info{border-color:var(--border-bright);color:var(--cyan);}
-
-/* ── RESPONSIVE ────────────────────────────── */
-@media(max-width:1024px){.dashboard{grid-template-columns:1fr 1fr;}}
-@media(max-width:768px){
-  .dashboard{grid-template-columns:1fr;}
-  .topbar-center{display:none;}
-  .walletbar{gap:10px;}
-  .form-grid{grid-template-columns:1fr;}
-  .panel-body{padding:18px;}
-  .overlay{padding:10px;}
-  .overlay-panel{border-radius:14px;}
-  .contract-selector{grid-template-columns:1fr;}
-}
+@media(max-width:1200px){.feat-grid{grid-template-columns:1fr 1fr;}.app-stats{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:1024px){.layer-grid{grid-template-columns:1fr;}.seg-grid{grid-template-columns:1fr 1fr;}.rm-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.feat-grid{grid-template-columns:1fr;}.seg-grid{grid-template-columns:1fr;}.app-stats{grid-template-columns:repeat(2,1fr);}.launch-card{padding:48px 28px;}.app-iframe{height:480px;}.rm-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
-<canvas id="qbg"></canvas>
-<div class="noise"></div>
+<div id="nav-inject"></div>
 
-<div class="app">
+<!-- ═══ HERO ═══════════════════════════════════════════════════ -->
+<section class="page-hero z">
+  <div class="wrap">
+    <div class="eyebrow eyebrow-center">
+      <span style="width:5px;height:5px;background:var(--q);border-radius:50%;animation:pulse-dot 2s infinite;"></span>
+      BLEEP Haven · Super App · Now Available
+    </div>
+    <h1 class="h1 mb-6">
+      The Safe Interface for a<br/>
+      <span class="q">Quantum-Threatened World.</span>
+    </h1>
+    <p class="body-lg mx tc mb-8" style="max-width:600px">
+      Six modules. Three disclosure layers. Every operation post-quantum secured —
+      invisibly, permanently. The only blockchain app with an unconditional
+      SPHINCS+ guarantee from the first keystroke.
+    </p>
 
-  <!-- ═══ TOP BAR ══════════════════════════════ -->
-  <div class="topbar">
-    <div class="topbar-logo">
-      <svg viewBox="0 0 28 28" fill="none">
-        <polygon points="14,1 27,7.5 27,20.5 14,27 1,20.5 1,7.5" fill="none" stroke="#00d4ff" stroke-width="1.3" opacity=".7"/>
-        <polygon points="14,6 22,10.5 22,17.5 14,22 6,17.5 6,10.5" fill="none" stroke="#00d4ff" stroke-width=".8" opacity=".35"/>
-        <circle cx="14" cy="14" r="3" fill="#00d4ff"/>
-      </svg>
-      <span class="topbar-logo-text">BLEEP<span>.</span></span>
-    </div>
-    <div class="topbar-center">
-      <span>Protocol v4</span>
-      <span style="color:rgba(0,212,255,.2)">·</span>
-      <span id="chainId">bleep-testnet-1</span>
-      <span style="color:rgba(0,212,255,.2)">·</span>
-      <span>10 Shards</span>
-    </div>
-    <div class="topbar-right">
-      <div class="block-live">Block <span id="topBlockHeight">14,892</span></div>
-      <div class="topbar-pill">TESTNET LIVE</div>
+    <!-- Launch card -->
+    <div class="launch-card reveal">
+      <div style="display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--emerald);background:var(--em-ghost);border:1px solid var(--em-border);padding:6px 14px;border-radius:5px;margin-bottom:28px;">
+        <span style="width:5px;height:5px;background:var(--emerald);border-radius:50%;animation:pulse-dot 2s infinite;"></span>
+        All 6 Modules Active · Protocol Version 5
+      </div>
+      <h2 class="h2 mb-6">Launch BLEEP Haven.<br/><span class="q">Right Now.</span></h2>
+      <p class="body mx tc mb-10" style="max-width:500px;position:relative;z-index:1">
+        Quantum Wallet · Bridge · Governance · Staking · PAT Studio · STARK Explorer.
+        Full progressive disclosure. No signup required for this demo.
+      </p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1">
+        <a href="haven-app.html" class="launch-btn">
+          <span class="launch-btn-pulse"></span>
+          ⚡ Launch Haven App
+        </a>
+        <a href="#preview" class="btn btn-outline">Preview Below</a>
+      </div>
+      <div style="display:flex;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap;position:relative;z-index:1">
+        <span class="badge badge-q">SPHINCS+ · FIPS 205</span>
+        <span class="badge badge-am">Kyber-1024 · FIPS 203</span>
+        <span class="badge badge-em">Winterfell STARK</span>
+        <span class="badge badge-q">Security Level 5</span>
+        <span class="badge badge-em">ZK Private Voting</span>
+      </div>
     </div>
   </div>
+</section>
 
-  <!-- ═══ WALLET BAR ════════════════════════════ -->
-  <div class="walletbar">
-    <div class="wallet-addr" id="walletAddrDisplay" onclick="copyAddr()" title="Click to copy">
-      BLEEP1test...5678
+<!-- ═══ APP PREVIEW IFRAME ══════════════════════════════════════ -->
+<section class="sec-sm z" id="preview">
+  <div class="wrap">
+    <div class="eyebrow reveal tc" style="justify-content:center">Live Preview</div>
+    <h2 class="h2 mb-4 reveal tc">Try It <span class="q">Right Here.</span></h2>
+    <p class="body mb-10 reveal tc mx" style="max-width:560px">
+      The full BLEEP Haven app runs embedded below. All six modules are active.
+      Use the disclosure layer switcher in the sidebar to unlock progressive features.
+    </p>
+
+    <div class="app-frame-wrap reveal">
+      <div class="app-frame-bar">
+        <div class="app-frame-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="app-frame-url">
+          bleepecosystem.com/haven-app.html
+        </div>
+        <a href="haven-app.html" target="_blank" class="app-frame-launch">Open Full Screen ↗</a>
+      </div>
+      <iframe
+        src="haven-app.html"
+        class="app-iframe"
+        title="BLEEP Haven App"
+        loading="lazy"
+        allow="fullscreen">
+      </iframe>
     </div>
-    <div class="wallet-sep"></div>
-    <div>
-      <div class="wallet-bal-label">Balance</div>
-      <div class="wallet-bal"><span id="walletBalance">10,000</span> BLEEP</div>
-    </div>
-    <div class="wallet-sep"></div>
-    <div>
-      <div class="wallet-bal-label">Staked</div>
-      <div class="wallet-bal" style="color:var(--gold)"><span id="walletStaked">0</span> BLEEP</div>
-    </div>
-    <div class="wallet-sep"></div>
-    <div class="qsafe-badge">Quantum Safe · SPHINCS+ · FIPS 205</div>
-    <button class="btn-new-wallet" onclick="openModule('faucet')">Get Testnet BLEEP</button>
+
+    <p class="mono tc mt-4" style="font-size:10px;color:var(--ink-20)">
+      Embedded preview · All modules fully functional · Click "Open Full Screen" for the best experience
+    </p>
   </div>
+</section>
 
-  <!-- ═══ MAIN ════════════════════════════════ -->
-  <div class="main">
+<hr class="rule z"/>
 
-    <!-- NETWORK STATS ROW -->
-    <div class="section-title">Live Network · bleep-testnet-1</div>
-    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:24px;">
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;">
-        <div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:6px;">Block</div>
-        <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--cyan)" id="netBlock">14,892</div>
-      </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;">
-        <div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:6px;">TPS</div>
-        <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--green)" id="netTps">8,421</div>
-      </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;">
-        <div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:6px;">Validators</div>
-        <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--white)">7</div>
-      </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;">
-        <div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:6px;">Shards</div>
-        <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--white)">10</div>
-      </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;">
-        <div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:6px;">Supply</div>
-        <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--gold)">25M</div>
-      </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;">
-        <div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:6px;">Signature</div>
-        <div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cyan)">SPHINCS+</div>
+<!-- ═══ APP STATS ════════════════════════════════════════════════ -->
+<section class="sec-sm z">
+  <div class="wrap">
+    <div class="app-stats">
+      <div class="ast reveal"><div class="ast-num q" data-count="6">0</div><div class="ast-label">Modules</div></div>
+      <div class="ast reveal delay-1"><div class="ast-num am" data-count="3">0</div><div class="ast-label">Disclosure Layers</div></div>
+      <div class="ast reveal delay-2"><div class="ast-num em" data-count="46">0</div><div class="ast-label">RPC Endpoints</div></div>
+      <div class="ast reveal delay-3"><div class="ast-num q" data-count="4">0</div><div class="ast-label">Bridge Tiers</div></div>
+      <div class="ast reveal delay-4"><div class="ast-num em" data-count="5">0</div><div class="ast-label">NIST Level</div></div>
+      <div class="ast reveal delay-5"><div class="ast-num am" data-count="19">0</div><div class="ast-label">Rust Crates</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ WHY HAVEN ════════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="name-card reveal">
+      <div class="name-bg">HAVEN</div>
+      <div class="eyebrow">Why "Haven"</div>
+      <h2 class="h2 mt-4 mb-6">The Name Carries<br/><span class="am">the Thesis.</span></h2>
+      <p class="body-lg" style="max-width:700px">
+        BLEEP's core claim is that it is the <strong style="color:var(--ink)">safe haven for digital decentralisation</strong> —
+        a protocol where no past transaction can be retroactively broken and no future upgrade can compromise the present.
+        BLEEP Haven embeds this thesis into every user interaction. When someone opens the app, they are in a haven.
+        The word functions as implicit positioning in every conversation, every screenshot, every app store listing.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
+        <span class="badge badge-am">Safe Haven for Digital Decentralisation</span>
+        <span class="badge badge-q">No Migration · No Legacy Paths</span>
+        <span class="badge badge-em">Quantum-Safe from Genesis</span>
       </div>
     </div>
+  </div>
+</section>
 
-    <!-- MODULE DASHBOARD -->
-    <div class="section-title">Test Every Claim · Click Any Module</div>
-    <div class="dashboard">
+<hr class="rule z"/>
 
-      <!-- FAUCET -->
-      <div class="mod-card mc-green" onclick="openModule('faucet')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-green">🚰</div>
-          <span class="mod-badge mb-live">Live</span>
+<!-- ═══ PROGRESSIVE DISCLOSURE ══════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="eyebrow reveal">Progressive Disclosure</div>
+    <h2 class="h2 mb-4 reveal">Complexity Unlocks<br/><span class="q">When You're Ready.</span></h2>
+    <p class="body mb-12 reveal" style="max-width:600px">
+      New users see a wallet. The full depth of seven VM layers, four bridge tiers, ZK voting,
+      and self-healing infrastructure is always present — never overwhelming until the user has earned it.
+    </p>
+    <div class="layer-grid reveal" style="border:1px solid var(--q-border);">
+      <div class="layer-cell lc-q" onclick="window.location='haven-app.html'">
+        <div class="layer-word q">CORE</div>
+        <div class="layer-unlock">Unlocked at signup</div>
+        <div class="layer-items">
+          <div class="layer-item">Quantum-safe wallet with SPHINCS+ signing</div>
+          <div class="layer-item">Portfolio dashboard — balances, history, P&amp;L</div>
+          <div class="layer-item">Send / Receive with address book</div>
+          <div class="layer-item">Fiat on-ramp integration</div>
+          <div class="layer-item">Transaction history with STARK proof status</div>
+          <div class="layer-item">Security status panel — quantum guarantee indicator</div>
         </div>
-        <div class="mod-title">Testnet Faucet</div>
-        <div class="mod-desc">Get 10 BLEEP every 24 hours. No registration. Tests the token distribution mechanism.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val green">10</div><div class="mod-stat-label">BLEEP/Day</div></div>
-          <div class="mod-stat"><div class="mod-stat-val green">24h</div><div class="mod-stat-label">Cooldown</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
       </div>
-
-      <!-- WALLET -->
-      <div class="mod-card mc-cyan" onclick="openModule('wallet')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-cyan">🔐</div>
-          <span class="mod-badge mb-live">Live</span>
+      <div class="layer-cell lc-am" onclick="window.location='haven-app.html'">
+        <div class="layer-word am">ACTIVE</div>
+        <div class="layer-unlock">Unlocked after 5 transactions</div>
+        <div class="layer-items">
+          <div class="layer-item">BLEEP Connect bridge — all 4 tiers</div>
+          <div class="layer-item">Staking — delegate to validators, view APR</div>
+          <div class="layer-item">PAT (Programmable Asset Token) creation</div>
+          <div class="layer-item">Governance proposal browser and voting UI</div>
+          <div class="layer-item">ZK-private EncryptedBallot submission</div>
+          <div class="layer-item">Epoch rewards dashboard</div>
         </div>
-        <div class="mod-title">Quantum Wallet</div>
-        <div class="mod-desc">Send BLEEP with SPHINCS+ signatures. View your keys and proof data. Test PQ signing in real time.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val">FIPS 205</div><div class="mod-stat-label">Signature</div></div>
-          <div class="mod-stat"><div class="mod-stat-val">7,856</div><div class="mod-stat-label">Sig bytes</div></div>
-          <div class="mod-stat"><div class="mod-stat-val">Level 5</div><div class="mod-stat-label">PQ Security</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
       </div>
-
-      <!-- BRIDGE -->
-      <div class="mod-card mc-purple" onclick="openModule('bridge')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-purple">⛓️</div>
-          <span class="mod-badge mb-live">Sepolia Live</span>
+      <div class="layer-cell lc-em" onclick="window.location='haven-app.html'">
+        <div class="layer-word em">ADVANCED</div>
+        <div class="layer-unlock">Power user — full access</div>
+        <div class="layer-items">
+          <div class="layer-item">Validator node operations panel</div>
+          <div class="layer-item">STARK proof explorer — verify block proofs</div>
+          <div class="layer-item">Developer tools — RPC console, tx simulator</div>
+          <div class="layer-item">SHA3-256 audit log browser</div>
+          <div class="layer-item">10-shard monitoring dashboard</div>
+          <div class="layer-item">DeterministicInferenceEngine advisory outputs</div>
         </div>
-        <div class="mod-title">BLEEP Connect</div>
-        <div class="mod-desc">Submit cross-chain intents to Ethereum Sepolia. Test the 4-tier bridge with auto-tier selection.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val" style="color:var(--purple)">200ms</div><div class="mod-stat-label">Tier 4 Speed</div></div>
-          <div class="mod-stat"><div class="mod-stat-val" style="color:var(--purple)">4</div><div class="mod-stat-label">Tiers</div></div>
-          <div class="mod-stat"><div class="mod-stat-val" style="color:var(--purple)">5</div><div class="mod-stat-label">Chains</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
       </div>
+    </div>
+    <div style="text-align:center;margin-top:28px">
+      <a href="haven-app.html" class="btn btn-primary">
+        ⚡ Switch Layers in the Live App
+      </a>
+    </div>
+  </div>
+</section>
 
-      <!-- GOVERNANCE -->
-      <div class="mod-card mc-gold" onclick="openModule('governance')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-gold">🏛️</div>
-          <span class="mod-badge mb-ready">Ready</span>
-        </div>
-        <div class="mod-title">Governance</div>
-        <div class="mod-desc">Cast ZK-private votes. Submit proposals. Test constitutional pre-validation. Tally verification.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val gold">3</div><div class="mod-stat-label">Active Props</div></div>
-          <div class="mod-stat"><div class="mod-stat-val gold">ZK</div><div class="mod-stat-label">Private Vote</div></div>
-          <div class="mod-stat"><div class="mod-stat-val gold">66.67%</div><div class="mod-stat-label">Pass Threshold</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
-      </div>
+<hr class="rule z"/>
 
-      <!-- PAT -->
-      <div class="mod-card mc-orange" onclick="openModule('pat')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-orange">🎨</div>
-          <span class="mod-badge mb-ready">Ready</span>
-        </div>
-        <div class="mod-title">Asset Studio (PAT)</div>
-        <div class="mod-desc">Create Programmable Asset Tokens with no code. Test the no-code asset builder end-to-end.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val" style="color:var(--orange)">No-Code</div><div class="mod-stat-label">Builder</div></div>
-          <div class="mod-stat"><div class="mod-stat-val" style="color:var(--orange)">11</div><div class="mod-stat-label">RPC Endpoints</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
-      </div>
+<!-- ═══ SIX MODULES ══════════════════════════════════════════════ -->
+<section class="sec z" id="modules">
+  <div class="wrap">
+    <div class="eyebrow reveal">Six Modules</div>
+    <h2 class="h2 mb-12 reveal">Every Interaction.<br/><span class="q">One App.</span></h2>
+    <div class="feat-grid">
 
-      <!-- SMART CONTRACTS -->
-      <div class="mod-card mc-blue" onclick="openModule('contracts')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-blue">⚙️</div>
-          <span class="mod-badge mb-beta">Beta</span>
-        </div>
-        <div class="mod-title">Smart Contracts</div>
-        <div class="mod-desc">Deploy EVM or WASM contracts. Test the 7-tier VM dispatch. Interact with bridge contracts.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val" style="color:#60a5fa">EVM</div><div class="mod-stat-label">SputnikVM</div></div>
-          <div class="mod-stat"><div class="mod-stat-val" style="color:#60a5fa">WASM</div><div class="mod-stat-label">Wasmi</div></div>
-          <div class="mod-stat"><div class="mod-stat-val" style="color:#60a5fa">STARK</div><div class="mod-stat-label">ZK Exec</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
-      </div>
+      <a href="haven-app.html" class="feat-card fc-1 reveal">
+        <div class="feat-num">01</div>
+        <div class="feat-icon">💎</div>
+        <div class="feat-mod">Module 01</div>
+        <div class="feat-title">Quantum Wallet</div>
+        <p class="feat-desc">The world's only consumer wallet with an unconditional post-quantum security guarantee. Every key generated at NIST Security Level 5. Every transaction SPHINCS+-signed.</p>
+        <div class="feat-tags"><span class="badge badge-q">FIPS 205</span><span class="badge badge-q">7,856-byte sig</span><span class="badge badge-em">Zeroize on lock</span></div>
+      </a>
 
-      <!-- STAKING -->
-      <div class="mod-card mc-cyan" onclick="openModule('staking')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-cyan">💎</div>
-          <span class="mod-badge mb-live">Live</span>
-        </div>
-        <div class="mod-title">Stake & Earn</div>
-        <div class="mod-desc">Delegate stake to validators. View epoch rewards broken down by type with computation hash.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val">12%</div><div class="mod-stat-label">Year 1 APR</div></div>
-          <div class="mod-stat"><div class="mod-stat-val">50%</div><div class="mod-stat-label">Fee Share</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
-      </div>
+      <a href="haven-app.html" class="feat-card fc-2 reveal delay-1">
+        <div class="feat-num">02</div>
+        <div class="feat-icon" style="background:var(--am-ghost);border-color:var(--am-border)">⛓</div>
+        <div class="feat-mod">Module 02</div>
+        <div class="feat-title">Bridge Interface</div>
+        <p class="feat-desc">Cross-chain to ETH, BSC, SOL, COSMOS, DOT. Automatic tier selection. No privileged operator. Tier 3 uses SPHINCS+-bound Winterfell STARK proofs.</p>
+        <div class="feat-tags"><span class="badge badge-am">4 Tiers</span><span class="badge badge-q">STARK Proofs</span><span class="badge badge-am">No Multisig</span></div>
+      </a>
 
-      <!-- EXPLORER -->
-      <div class="mod-card mc-green" onclick="openModule('explorer')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-green">🔍</div>
-          <span class="mod-badge mb-live">Live</span>
-        </div>
-        <div class="mod-title">Block Explorer</div>
-        <div class="mod-desc">Browse live blocks, transactions, and STARK proofs. Verify any block's post-quantum integrity.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val green" id="expBlock">14,892</div><div class="mod-stat-label">Latest Block</div></div>
-          <div class="mod-stat"><div class="mod-stat-val green">STARK</div><div class="mod-stat-label">Proof/Block</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
-      </div>
+      <a href="haven-app.html" class="feat-card fc-3 reveal delay-2">
+        <div class="feat-num">03</div>
+        <div class="feat-icon" style="background:var(--em-ghost);border-color:var(--em-border)">🏛️</div>
+        <div class="feat-mod">Module 03</div>
+        <div class="feat-title">Governance Studio</div>
+        <p class="feat-desc">Full governance with ZK-private EncryptedBallot voting. AIConstraintValidator pre-flight. Constitutional guard. Six-stage lifecycle from submit to record.</p>
+        <div class="feat-tags"><span class="badge badge-em">ZK Private</span><span class="badge badge-am">AI Pre-flight</span><span class="badge badge-q">6 Stages</span></div>
+      </a>
 
-      <!-- AI ADVISOR -->
-      <div class="mod-card mc-purple" onclick="openModule('ai')">
-        <div class="mod-card-head">
-          <div class="mod-icon mi-purple">🤖</div>
-          <span class="mod-badge mb-ready">Advisory</span>
-        </div>
-        <div class="mod-title">AI Advisor</div>
-        <div class="mod-desc">Query the deterministic AI with on-chain attestation. Every output includes model hash and epoch proof.</div>
-        <div class="mod-stats">
-          <div class="mod-stat"><div class="mod-stat-val" style="color:var(--purple)">SHA3-256</div><div class="mod-stat-label">Model Hash</div></div>
-          <div class="mod-stat"><div class="mod-stat-val" style="color:var(--purple)">Advisory</div><div class="mod-stat-label">Mode</div></div>
-        </div>
-        <span class="mod-open-hint">Open →</span>
-      </div>
+      <a href="haven-app.html" class="feat-card fc-4 reveal">
+        <div class="feat-num">04</div>
+        <div class="feat-icon" style="background:var(--vi-ghost);border-color:rgba(168,85,247,0.2)">📊</div>
+        <div class="feat-mod">Module 04</div>
+        <div class="feat-title">Staking Dashboard</div>
+        <p class="feat-desc">Delegate to validators, monitor APR and slashing risk, claim epoch rewards. Full validator detail — uptime, commission, slash history, SPHINCS+ key hash.</p>
+        <div class="feat-tags"><span class="badge badge-q">Epoch Rewards</span><span class="badge badge-em">Live APR</span><span class="badge badge-am">Slash Monitor</span></div>
+      </a>
+
+      <a href="haven-app.html" class="feat-card fc-5 reveal delay-1">
+        <div class="feat-num">05</div>
+        <div class="feat-icon" style="background:var(--cr-ghost);border-color:rgba(255,51,85,0.18)">🎨</div>
+        <div class="feat-mod">Module 05</div>
+        <div class="feat-title">PAT Studio</div>
+        <p class="feat-desc">Create, deploy, and manage Programmable Asset Tokens. Native, WASM (Wasmi), or EVM (SputnikVM) execution. BLAKE3 content-addressed on-chain metadata.</p>
+        <div class="feat-tags"><span class="badge badge-q">3 Engines</span><span class="badge badge-em">No-Code Deploy</span><span class="badge badge-am">Vesting</span></div>
+      </a>
+
+      <a href="haven-app.html" class="feat-card fc-6 reveal delay-2">
+        <div class="feat-num">06</div>
+        <div class="feat-icon" style="background:rgba(34,211,238,0.06);border-color:rgba(34,211,238,0.18)">🔍</div>
+        <div class="feat-mod">Module 06</div>
+        <div class="feat-title">STARK Explorer</div>
+        <p class="feat-desc">Block explorer with independent STARK proof verification, SHA3-256 audit log browser, and real-time 10-shard monitoring. Download and verify proofs yourself.</p>
+        <div class="feat-tags"><span class="badge badge-em">Verify Proofs</span><span class="badge badge-q">10 Shards</span><span class="badge badge-am">Audit Log</span></div>
+      </a>
 
     </div>
+  </div>
+</section>
 
-    <!-- LIVE BLOCK EXPLORER STRIP -->
-    <div class="section-title">Recent Blocks</div>
-    <div class="explorer-strip">
-      <div class="exp-header">
-        <div class="exp-header-left">
-          <span style="font-size:14px">📦</span>
-          <span class="exp-header-title">Live Chain · bleep-testnet-1</span>
-          <span class="mod-badge mb-live" style="font-size:8px">Auto-updating</span>
+<hr class="rule z"/>
+
+<!-- ═══ USER SEGMENTS ════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="eyebrow reveal">Three Audiences</div>
+    <h2 class="h2 mb-12 reveal">Built for Everyone.<br/><span class="q">From Beginner to Institution.</span></h2>
+    <div class="seg-grid">
+      <div class="seg-card reveal" onclick="window.location='haven-app.html'">
+        <span class="seg-icon">👤</span>
+        <div class="seg-name">Mainstream</div>
+        <div class="seg-role">Core Layer · On signup</div>
+        <p class="seg-desc">No blockchain knowledge required. The quantum-safe guarantee is invisible — it just works. Familiar UX patterns, biometric unlock, fiat amounts shown.</p>
+        <div class="seg-ul">
+          <div class="seg-li">Never sees "SPHINCS+" or "Kyber-1024"</div>
+          <div class="seg-li">Simple send/receive with contact book</div>
+          <div class="seg-li">Quantum Safe badge — no explanation needed</div>
+          <div class="seg-li">Fiat on-ramp without complexity</div>
         </div>
-        <button class="btn btn-sm btn-outline" onclick="openModule('explorer')">Full Explorer →</button>
       </div>
-      <table class="exp-table">
-        <thead>
-          <tr><th>Block</th><th>Proposer</th><th>Txns</th><th>Gas Used</th><th>SMT Root</th><th>STARK</th><th>Age</th></tr>
-        </thead>
-        <tbody id="blockTableBody"></tbody>
-      </table>
-    </div>
-
-  </div><!-- /main -->
-</div><!-- /app -->
-
-<!-- ════════════════════════════════════════════
-     MODULE OVERLAYS
-════════════════════════════════════════════ -->
-
-<!-- ── FAUCET ──────────────────────────────── -->
-<div class="overlay" id="mod-faucet">
-  <div class="overlay-panel">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-green" style="width:36px;height:36px;font-size:16px">🚰</div>
-        <span class="panel-title">Testnet Faucet</span>
-        <span class="mod-badge mb-live">Live</span>
+      <div class="seg-card reveal delay-1" onclick="window.location='haven-app.html'">
+        <span class="seg-icon">⚡</span>
+        <div class="seg-name">Crypto-Native</div>
+        <div class="seg-role">Active Layer · After 5 txns</div>
+        <p class="seg-desc">DeFi users, traders, and governance participants. Understands bridges, staking, and proposals. Wants full control without overwhelming depth.</p>
+        <div class="seg-ul">
+          <div class="seg-li">Full bridge UI with 4-tier selection</div>
+          <div class="seg-li">Validator delegation and APR comparison</div>
+          <div class="seg-li">ZK-private governance voting</div>
+          <div class="seg-li">PAT creation and management</div>
+        </div>
       </div>
-      <button class="panel-close" onclick="closeModule('faucet')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="faucet-display">
-        <div class="faucet-amount">10</div>
-        <div class="faucet-ticker">BLEEP per request</div>
-        <div class="faucet-cooldown">⏱ 24-hour cooldown per address</div>
-      </div>
-      <div class="form-row">
-        <label class="form-label">Recipient Address</label>
-        <input class="form-input" id="faucetAddr" placeholder="BLEEP1test..." value="BLEEP1test1234567890abcdef1234567890abcdef12345678"/>
-        <div class="form-hint">Your BLEEP testnet address. Auto-filled from your connected wallet.</div>
-      </div>
-      <button class="btn btn-green btn-full" onclick="runFaucet()" id="faucetBtn">
-        Request 10 BLEEP
-      </button>
-      <div class="result-box" id="faucetResult"></div>
-      <div class="proof-box" id="faucetProof" style="display:none">
-        <div class="proof-label">Transaction Proof</div>
-        <div class="info-row"><span class="info-key">Tx Hash</span><span class="info-val cyan" id="faucetTxHash">—</span></div>
-        <div class="info-row"><span class="info-key">Block Height</span><span class="info-val" id="faucetBlock">—</span></div>
-        <div class="info-row"><span class="info-key">Signature Type</span><span class="info-val green">SPHINCS+-SHAKE-256f · FIPS 205</span></div>
-        <div class="info-row"><span class="info-key">Sig Size</span><span class="info-val cyan">7,856 bytes</span></div>
-        <div class="info-row"><span class="info-key">SMT Root</span><span class="info-val cyan" id="faucetRoot">—</span></div>
-      </div>
-      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
-        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30);margin-bottom:8px">What this tests</div>
-        <div style="font-size:13px;color:var(--white-60);line-height:1.7">
-          ✅ Token distribution mechanism via <code style="font-family:var(--mono);color:var(--cyan)">POST /faucet/{address}</code><br/>
-          ✅ SPHINCS+ transaction signing end-to-end<br/>
-          ✅ Mempool admission → block inclusion → SMT state update<br/>
-          ✅ 24-hour rate limiting via per-identity token bucket
+      <div class="seg-card reveal delay-2" onclick="window.location='haven-app.html'">
+        <span class="seg-icon">🏦</span>
+        <div class="seg-name">Institutional</div>
+        <div class="seg-role">Advanced Layer · Power user</div>
+        <p class="seg-desc">Funds, custodians, and enterprises requiring FIPS compliance, audit trails, and direct cryptographic verification. Need provability, not trust.</p>
+        <div class="seg-ul">
+          <div class="seg-li">FIPS 203/205 compliance documentation</div>
+          <div class="seg-li">STARK proof download and independent verification</div>
+          <div class="seg-li">Full SHA3-256 audit log export</div>
+          <div class="seg-li">Multi-sig workflows and role-based access</div>
         </div>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ── WALLET ───────────────────────────────── -->
-<div class="overlay" id="mod-wallet">
-  <div class="overlay-panel">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-cyan" style="width:36px;height:36px;font-size:16px">🔐</div>
-        <span class="panel-title">Quantum Wallet</span>
-        <span class="mod-badge mb-live">Live</span>
-      </div>
-      <button class="panel-close" onclick="closeModule('wallet')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('wallet','send')">Send</button>
-        <button class="tab" onclick="switchTab('wallet','keys')">Keys & Proofs</button>
-        <button class="tab" onclick="switchTab('wallet','history')">History</button>
-      </div>
+<hr class="rule z"/>
 
-      <!-- SEND TAB -->
-      <div class="tab-content active" id="wallet-tab-send">
-        <div class="form-row">
-          <label class="form-label">Recipient Address</label>
-          <input class="form-input" id="sendTo" placeholder="BLEEP1..."/>
-        </div>
-        <div class="form-row">
-          <label class="form-label">Amount (BLEEP)</label>
-          <input class="form-input" id="sendAmt" placeholder="100" type="number"/>
-          <div class="form-hint">Available: <span id="sendAvail">10,000</span> BLEEP · Min base fee: 1,000 μBLEEP</div>
-        </div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:16px;">
-          <div class="info-row"><span class="info-key">Signature Algorithm</span><span class="info-val green">SPHINCS+-SHAKE-256f-simple</span></div>
-          <div class="info-row"><span class="info-key">Security Standard</span><span class="info-val cyan">FIPS 205 · Level 5</span></div>
-          <div class="info-row"><span class="info-key">Signature Size</span><span class="info-val">7,856 bytes</span></div>
-          <div class="info-row"><span class="info-key">Key Zeroized on Drop</span><span class="info-val green">Yes · Zeroizing&lt;Vec&lt;u8&gt;&gt;</span></div>
-        </div>
-        <button class="btn btn-cyan btn-full" onclick="runSend()">Sign & Send with SPHINCS+</button>
-        <div class="result-box" id="sendResult"></div>
-        <div class="proof-box" id="sendProof" style="display:none">
-          <div class="proof-label">SPHINCS+ Signature Proof</div>
-          <div class="info-row"><span class="info-key">Tx Hash</span><span class="info-val cyan" id="sendTxHash">—</span></div>
-          <div class="info-row"><span class="info-key">Block</span><span class="info-val" id="sendBlock">—</span></div>
-          <div class="info-row"><span class="info-key">Sig (first 32 bytes)</span><span class="info-val cyan" id="sendSigBytes">—</span></div>
-          <div class="info-row"><span class="info-key">PK Hash (SHA3-256)</span><span class="info-val cyan" id="sendPkHash">—</span></div>
-          <div class="info-row"><span class="info-key">New SMT Root</span><span class="info-val cyan" id="sendRoot">—</span></div>
-        </div>
-      </div>
-
-      <!-- KEYS TAB -->
-      <div class="tab-content" id="wallet-tab-keys">
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;margin-bottom:14px;">
-          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--white-30);margin-bottom:14px;">Post-Quantum Key Material</div>
-          <div class="key-row">
-            <div class="key-icon">🔑</div>
-            <div>
-              <div class="key-info-label">SPHINCS+ Public Key · 32 bytes</div>
-              <div class="key-info-val" id="walletSphincspk">1b7b75c735187c90e5fa60d4f4eaefad07fb8372e56d92e4fe9023c17d4f0ad4</div>
-            </div>
-          </div>
-          <div class="key-row">
-            <div class="key-icon">🔒</div>
-            <div>
-              <div class="key-info-label">Kyber-1024 Public Key · 1,568 bytes (truncated)</div>
-              <div class="key-info-val">1f60dbe3ff7e868e...a2b3c4d5 [1,568 bytes total · FIPS 203]</div>
-            </div>
-          </div>
-          <div class="key-row">
-            <div class="key-icon">🛡️</div>
-            <div>
-              <div class="key-info-label">Secret Key Status</div>
-              <div class="key-info-val" style="color:var(--green)">Held in Zeroizing&lt;Vec&lt;u8&gt;&gt; · Zeroed on drop · Never persisted</div>
-            </div>
-          </div>
-        </div>
-        <button class="btn btn-outline btn-full" onclick="generateNewKeys()">Generate New Testnet Keypair</button>
-        <div class="result-box" id="keysResult"></div>
-
-        <div style="margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;">
-          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--white-30);margin-bottom:12px;">SMT Identity Proof</div>
-          <button class="btn btn-outline" onclick="fetchProof()">Fetch Membership Proof</button>
-          <div class="proof-box" id="identityProof" style="display:none;margin-top:12px;">
-            <div class="proof-label">Sparse Merkle Trie Proof · 8,192 bytes fixed</div>
-            <div class="info-row"><span class="info-key">Proof Size</span><span class="info-val green">8,192 bytes (fixed regardless of account count)</span></div>
-            <div class="info-row"><span class="info-key">Hash Function</span><span class="info-val cyan">SHA3-256</span></div>
-            <div class="info-row"><span class="info-key">Trie Depth</span><span class="info-val">256 levels</span></div>
-            <div class="info-row"><span class="info-key">SMT Root</span><span class="info-val cyan" id="smtRootVal">—</span></div>
-            <div class="info-row"><span class="info-key">Membership</span><span class="info-val green">VERIFIED ✓</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- HISTORY TAB -->
-      <div class="tab-content" id="wallet-tab-history">
-        <div id="txHistory" style="display:flex;flex-direction:column;gap:8px;"></div>
+<!-- ═══ ROADMAP ══════════════════════════════════════════════════ -->
+<section class="sec z" id="roadmap">
+  <div class="wrap">
+    <div class="g2 mb-12">
+      <div class="reveal"><div class="eyebrow">App Roadmap</div><h2 class="h2">BLEEP Haven<br/><span class="q">Release Timeline.</span></h2></div>
+      <div class="reveal delay-2" style="display:flex;align-items:flex-end">
+        <p class="body-lg">App development tracks the protocol milestones. No production launch before mainnet. No shortcuts.</p>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- ── BRIDGE ───────────────────────────────── -->
-<div class="overlay" id="mod-bridge">
-  <div class="overlay-panel" style="max-width:800px">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-purple" style="width:36px;height:36px;font-size:16px">⛓️</div>
-        <span class="panel-title">BLEEP Connect</span>
-        <span class="mod-badge mb-live">Sepolia Live</span>
-      </div>
-      <button class="panel-close" onclick="closeModule('bridge')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('bridge','intent')">Submit Intent</button>
-        <button class="tab" onclick="switchTab('bridge','pending')">Pending Pool</button>
-        <button class="tab" onclick="switchTab('bridge','tiers')">Tier Details</button>
-      </div>
-
-      <!-- INTENT TAB -->
-      <div class="tab-content active" id="bridge-tab-intent">
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Source Chain</label>
-            <select class="form-select" id="bridgeSrc"><option value="bleep">BLEEP (Testnet)</option></select>
-          </div>
-          <div class="form-row">
-            <label class="form-label">Destination Chain</label>
-            <select class="form-select" id="bridgeDest">
-              <option value="ethereum">Ethereum (Sepolia)</option>
-              <option value="bsc">BSC (Testnet)</option>
-              <option value="solana">Solana (Devnet)</option>
-              <option value="cosmos">Cosmos (Testnet)</option>
-              <option value="polkadot">Polkadot (Westend)</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Amount (BLEEP)</label>
-            <input class="form-input" id="bridgeAmt" value="100" type="number" oninput="updateTierSelect()"/>
-          </div>
-          <div class="form-row">
-            <label class="form-label">Recipient Address</label>
-            <input class="form-input" id="bridgeRecipient" placeholder="0x742d35Cc..."/>
-          </div>
-        </div>
-        <div class="form-row">
-          <label class="form-label">Security Tier (Auto-Selected)</label>
-          <div class="tier-opts" id="tierOpts">
-            <div class="tier-opt selected" onclick="selectTier(4)" id="tier-4">
-              <div class="tier-opt-left">
-                <div class="tier-dot"></div>
-                <div>
-                  <div class="tier-name">Tier 4 — Instant</div>
-                  <div class="tier-sub">Executor auction · 30% bond · Economic security</div>
-                </div>
-              </div>
-              <div class="tier-lat">200ms–1s</div>
-            </div>
-            <div class="tier-opt" onclick="selectTier(3)" id="tier-3">
-              <div class="tier-opt-left">
-                <div class="tier-dot"></div>
-                <div>
-                  <div class="tier-name">Tier 3 — ZK Proof</div>
-                  <div class="tier-sub">SPHINCS+-bound STARK · Zero trusted operators</div>
-                </div>
-              </div>
-              <div class="tier-lat">10–30s</div>
-            </div>
-          </div>
-          <div class="form-hint" id="tierHint">Auto-selected Tier 4 for amounts ≤ 500 BLEEP. Change amount above 500 to trigger Tier 3.</div>
-        </div>
-        <button class="btn btn-full" style="background:var(--purple);color:var(--bg);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:none;border-radius:var(--r);padding:13px 22px;cursor:pointer;" onclick="submitIntent()">
-          Submit Cross-Chain Intent
-        </button>
-        <div class="result-box" id="bridgeResult"></div>
-        <div class="proof-box" id="bridgeProof" style="display:none">
-          <div class="proof-label">Intent Submitted to L4 Executor Auction</div>
-          <div class="info-row"><span class="info-key">Intent ID</span><span class="info-val cyan" id="bridgeIntentId">—</span></div>
-          <div class="info-row"><span class="info-key">Status</span><span class="info-val green" id="bridgeStatus">AuctionOpen</span></div>
-          <div class="info-row"><span class="info-key">Auction Window</span><span class="info-val">15 seconds</span></div>
-          <div class="info-row"><span class="info-key">Execution Deadline</span><span class="info-val" id="bridgeDeadline">—</span></div>
-          <div class="info-row"><span class="info-key">Executor Bond Slash</span><span class="info-val red">30% on timeout</span></div>
-          <div class="info-row"><span class="info-key">Sepolia Contract</span><span class="info-val cyan">0x4BleepFulfill...57</span></div>
+    <div class="rm-grid reveal">
+      <div class="rm-card" style="border-color:var(--em-border)">
+        <div class="rm-phase" style="color:var(--emerald)">Phase 1 — Complete</div>
+        <div class="rm-title" style="color:var(--ink)">Proposal &amp; Architecture</div>
+        <div class="rm-items">
+          <div class="rm-item done">Progressive disclosure architecture specified</div>
+          <div class="rm-item done">Six-module breakdown finalised</div>
+          <div class="rm-item done">BLEEP Haven name and positioning confirmed</div>
+          <div class="rm-item done">Full working demo app built</div>
         </div>
       </div>
-
-      <!-- PENDING TAB -->
-      <div class="tab-content" id="bridge-tab-pending">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30)">Active Intents · <span id="intentCount" style="color:var(--cyan)">0</span></div>
-          <button class="btn btn-sm btn-outline" onclick="refreshPending()">Refresh</button>
+      <div class="rm-card" style="border-color:var(--am-border)">
+        <div class="rm-phase" style="color:var(--amber)">Phase 2 — Active</div>
+        <div class="rm-title" style="color:var(--ink)">Core Development</div>
+        <div class="rm-items">
+          <div class="rm-item">React Native / Flutter cross-platform build</div>
+          <div class="rm-item">TypeScript SDK wrapping all 46 RPC endpoints</div>
+          <div class="rm-item">Hardware wallet integration (PQ bridge)</div>
+          <div class="rm-item">App Store / Play Store preparation</div>
         </div>
-        <div id="pendingIntents" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
-
-      <!-- TIERS TAB -->
-      <div class="tab-content" id="bridge-tab-tiers">
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div style="background:var(--surface);border:1px solid rgba(0,255,136,.18);border-radius:var(--r-lg);padding:18px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <div style="font-family:var(--display);font-size:15px;font-weight:700;">Tier 4 — Instant <span class="mod-badge mb-live" style="margin-left:8px">Sepolia Live</span></div>
-              <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--green)">200ms–1s</div>
-            </div>
-            <div class="info-row"><span class="info-key">Security</span><span class="info-val">Economic · 30% executor bond slashed on timeout</span></div>
-            <div class="info-row"><span class="info-key">Protocol Fee</span><span class="info-val cyan">10 bps (0.1%)</span></div>
-            <div class="info-row"><span class="info-key">Execution Timeout</span><span class="info-val">120 seconds</span></div>
-            <div class="info-row"><span class="info-key">Nullifier Store</span><span class="info-val green">GlobalNullifierSet · sync=true · double-spend proof</span></div>
-          </div>
-          <div style="background:var(--surface);border:1px solid rgba(0,255,136,.18);border-radius:var(--r-lg);padding:18px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <div style="font-family:var(--display);font-size:15px;font-weight:700;">Tier 3 — ZK Proof <span class="mod-badge mb-live" style="margin-left:8px">Sepolia Live</span></div>
-              <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--cyan)">10–30s</div>
-            </div>
-            <div class="info-row"><span class="info-key">Security</span><span class="info-val">Cryptographic · SPHINCS+-bound Winterfell STARK</span></div>
-            <div class="info-row"><span class="info-key">Trusted Setup</span><span class="info-val green">None — fully transparent</span></div>
-            <div class="info-row"><span class="info-key">Batch Size</span><span class="info-val">32 intents per proof bundle</span></div>
-            <div class="info-row"><span class="info-key">Gas on Ethereum</span><span class="info-val">~250,000 gas (BleepL3Bridge)</span></div>
-          </div>
+      <div class="rm-card">
+        <div class="rm-phase" style="color:var(--ink-20)">Phase 3 — Testnet</div>
+        <div class="rm-title" style="color:var(--ink-45)">Public Beta</div>
+        <div class="rm-items">
+          <div class="rm-item">Public beta alongside 50-validator testnet</div>
+          <div class="rm-item">All 6 modules live on testnet BLEEP</div>
+          <div class="rm-item">100,000 BLEEP bug bounty programme</div>
+          <div class="rm-item">iOS TestFlight + Android APK</div>
+        </div>
+      </div>
+      <div class="rm-card">
+        <div class="rm-phase" style="color:var(--ink-20)">Phase 4 — Mainnet</div>
+        <div class="rm-title" style="color:var(--ink-45)">Production Launch</div>
+        <div class="rm-items">
+          <div class="rm-item">iOS, Android, and web production release</div>
+          <div class="rm-item">Full institutional tier with compliance docs</div>
+          <div class="rm-item">App Store listing — "BLEEP Haven"</div>
+          <div class="rm-item">DeterministicInferenceEngine Phase 4 active</div>
         </div>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ── GOVERNANCE ────────────────────────────── -->
-<div class="overlay" id="mod-governance">
-  <div class="overlay-panel">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-gold" style="width:36px;height:36px;font-size:16px">🏛️</div>
-        <span class="panel-title">Governance</span>
-        <span class="mod-badge mb-ready">ZK Private</span>
-      </div>
-      <button class="panel-close" onclick="closeModule('governance')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('governance','proposals')">Active Proposals</button>
-        <button class="tab" onclick="switchTab('governance','submit')">Submit Proposal</button>
-        <button class="tab" onclick="switchTab('governance','constitution')">Constitution</button>
-      </div>
+<hr class="rule z"/>
 
-      <!-- PROPOSALS TAB -->
-      <div class="tab-content active" id="governance-tab-proposals">
-        <div id="proposalList"></div>
-        <div class="result-box" id="govVoteResult"></div>
-      </div>
-
-      <!-- SUBMIT TAB -->
-      <div class="tab-content" id="governance-tab-submit">
-        <div style="background:var(--gold-bg);border:1px solid rgba(240,180,41,.2);border-radius:var(--r);padding:14px;margin-bottom:16px;font-family:var(--mono);font-size:11px;color:var(--gold);line-height:1.6;">
-          ⚠ AIConstraintValidator will pre-flight your proposal. Constitutional violations are rejected before they reach the vote queue.
-        </div>
-        <div class="form-row">
-          <label class="form-label">Proposal Type</label>
-          <select class="form-select" id="propType" onchange="updatePropForm()">
-            <option value="fee">Fee Parameter Change</option>
-            <option value="inflation">Inflation Rate Change</option>
-            <option value="upgrade">Protocol Upgrade</option>
-            <option value="text">Text Proposal</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label class="form-label">Title</label>
-          <input class="form-input" id="propTitle" placeholder="Proposal title..."/>
-        </div>
-        <div class="form-row" id="propValueRow">
-          <label class="form-label">New Value (bps)</label>
-          <input class="form-input" id="propValue" placeholder="2000" type="number"/>
-          <div class="form-hint" id="propValueHint">Current: 2,500 bps · Constitutional max: 10,000 bps</div>
-        </div>
-        <div class="form-row">
-          <label class="form-label">Description</label>
-          <input class="form-input" id="propDesc" placeholder="Describe your proposal..."/>
-        </div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:16px;">
-          <div class="info-row"><span class="info-key">Required Deposit</span><span class="info-val gold">10,000 BLEEP</span></div>
-          <div class="info-row"><span class="info-key">Voting Period</span><span class="info-val">1,000 blocks (~50 min)</span></div>
-          <div class="info-row"><span class="info-key">Pass Threshold</span><span class="info-val">6,667 bps (66.67%)</span></div>
-        </div>
-        <button class="btn btn-gold btn-full" onclick="submitProposal()">Submit via AIConstraintValidator Pre-flight</button>
-        <div class="result-box" id="propSubmitResult"></div>
-      </div>
-
-      <!-- CONSTITUTION TAB -->
-      <div class="tab-content" id="governance-tab-constitution">
-        <div style="background:#0a0e14;border:1px solid rgba(240,180,41,.18);border-radius:var(--r-lg);padding:20px;font-family:var(--mono);font-size:12px;line-height:1.9;margin-bottom:16px;">
-          <div style="color:rgba(255,255,255,.3);">// These cannot be altered by governance — ever</div>
-          <div style="color:rgba(255,255,255,.3);">// A violation of these assertions fails to compile</div>
-          <br/>
-          <div><span style="color:var(--cyan)">const_assert!</span>(MAX_SUPPLY == <span style="color:var(--gold)">200_000_000</span> * 10u64.pow(8));</div>
-          <div><span style="color:var(--cyan)">const_assert!</span>(MAX_INFLATION_RATE_BPS &lt;= <span style="color:var(--gold)">500</span>);</div>
-          <div><span style="color:var(--cyan)">const_assert!</span>(FEE_BURN_BPS == <span style="color:var(--gold)">2_500</span>);</div>
-          <div><span style="color:var(--cyan)">const_assert!</span>(FEE_BURN + FEE_VALIDATOR + FEE_TREASURY == <span style="color:var(--gold)">10_000</span>);</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <div class="info-row"><span class="info-key">Max Supply</span><span class="info-val gold">200,000,000 BLEEP · Compile-time enforced</span></div>
-          <div class="info-row"><span class="info-key">Max Inflation/Epoch</span><span class="info-val gold">500 bps (5%) · Compile-time enforced</span></div>
-          <div class="info-row"><span class="info-key">Fee Burn Floor</span><span class="info-val gold">2,500 bps (25%) · Compile-time enforced</span></div>
-          <div class="info-row"><span class="info-key">Finality Threshold</span><span class="info-val gold">&gt;6,667 bps of staked supply</span></div>
-        </div>
-        <button class="btn btn-outline btn-full" style="margin-top:14px;" onclick="testConstitution()">Test Constitutional Violation (Will Reject)</button>
-        <div class="result-box" id="constResult"></div>
+<!-- ═══ FINAL CTA ════════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div style="background:linear-gradient(135deg,rgba(0,229,255,0.05) 0%,rgba(2,6,13,0.97) 100%);border:1px solid var(--q-border2);border-radius:var(--r-xl);padding:88px 80px;text-align:center;position:relative;overflow:hidden;" class="reveal">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent)"></div>
+      <div style="position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:500px;height:500px;background:radial-gradient(ellipse,rgba(0,229,255,0.07),transparent 70%);pointer-events:none"></div>
+      <div class="eyebrow eyebrow-center" style="margin-bottom:20px">Ready</div>
+      <h2 class="h2 mb-8">Open the App.<br/><span class="q">Stay Quantum Safe.</span></h2>
+      <p class="body-lg mx tc mb-12" style="max-width:500px">
+        Every transaction. Every bridge. Every vote. Every key.
+        Post-quantum secured — invisibly, permanently, from block zero.
+      </p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a href="haven-app.html" class="launch-btn">
+          <span class="launch-btn-pulse"></span>
+          ⚡ Launch BLEEP Haven
+        </a>
+        <a href="technology.html" class="btn btn-outline">Read the Architecture</a>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ── PAT STUDIO ────────────────────────────── -->
-<div class="overlay" id="mod-pat">
-  <div class="overlay-panel">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-orange" style="width:36px;height:36px;font-size:16px">🎨</div>
-        <span class="panel-title">Asset Studio · PAT Builder</span>
-        <span class="mod-badge mb-ready">No-Code</span>
-      </div>
-      <button class="panel-close" onclick="closeModule('pat')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('pat','builder')">Build Token</button>
-        <button class="tab" onclick="switchTab('pat','deployed')">Deployed PATs</button>
-        <button class="tab" onclick="switchTab('pat','interact')">Interact</button>
-      </div>
-
-      <!-- BUILDER TAB -->
-      <div class="tab-content active" id="pat-tab-builder">
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Token Name</label>
-            <input class="form-input" id="patName" placeholder="My Token" oninput="updatePatPreview()"/>
-          </div>
-          <div class="form-row">
-            <label class="form-label">Symbol</label>
-            <input class="form-input" id="patSymbol" placeholder="MYT" oninput="updatePatPreview()" maxlength="6"/>
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Supply Cap</label>
-            <input class="form-input" id="patSupply" value="1000000" type="number" oninput="updatePatPreview()"/>
-            <div class="form-hint">Maximum supply — constitutional-style cap on your token</div>
-          </div>
-          <div class="form-row">
-            <label class="form-label">Burn Rate (bps)</label>
-            <input class="form-input" id="patBurn" value="100" type="number" min="0" max="10000" oninput="updatePatPreview()"/>
-            <div class="form-hint">Basis points burned per transfer (0–10,000)</div>
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Transfer Rules</label>
-            <select class="form-select" id="patRules">
-              <option value="open">Open — anyone can transfer</option>
-              <option value="allowlist">Allowlist — approved addresses only</option>
-              <option value="locked">Locked — no transfers (governance token style)</option>
-            </select>
-          </div>
-          <div class="form-row">
-            <label class="form-label">Cross-Chain</label>
-            <select class="form-select" id="patCrossChain">
-              <option value="false">BLEEP only</option>
-              <option value="true">Enable via BLEEP Connect</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- PREVIEW -->
-        <div class="pat-preview">
-          <div class="pat-token-icon" id="patIcon">🪙</div>
-          <div class="pat-token-name" id="patPreviewName">My Token</div>
-          <div class="pat-token-symbol" id="patPreviewSymbol">MYT</div>
-          <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
-            <div style="text-align:center"><div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30);margin-bottom:4px;">Cap</div><div style="font-family:var(--mono);font-size:12px;color:var(--orange)" id="patPreviewSupply">1,000,000</div></div>
-            <div style="text-align:center"><div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30);margin-bottom:4px;">Burn</div><div style="font-family:var(--mono);font-size:12px;color:var(--orange)" id="patPreviewBurn">1%</div></div>
-            <div style="text-align:center"><div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30);margin-bottom:4px;">Standard</div><div style="font-family:var(--mono);font-size:12px;color:var(--orange)">PAT v2</div></div>
-          </div>
-        </div>
-
-        <button class="btn btn-full" style="background:var(--orange);color:var(--bg);margin-top:14px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:none;border-radius:var(--r);padding:13px 22px;cursor:pointer;" onclick="deployPAT()">
-          Deploy PAT via bleep-pat Engine
-        </button>
-        <div class="result-box" id="patResult"></div>
-        <div class="proof-box" id="patProof" style="display:none">
-          <div class="proof-label">PAT Deployment Receipt</div>
-          <div class="info-row"><span class="info-key">Contract Address</span><span class="info-val cyan" id="patAddress">—</span></div>
-          <div class="info-row"><span class="info-key">Tx Hash</span><span class="info-val cyan" id="patTxHash">—</span></div>
-          <div class="info-row"><span class="info-key">Block</span><span class="info-val" id="patBlock">—</span></div>
-          <div class="info-row"><span class="info-key">Execution Engine</span><span class="info-val">bleep-pat v2 · 6-layer intent-driven</span></div>
-          <div class="info-row"><span class="info-key">RPC Endpoint</span><span class="info-val cyan">POST /rpc/pat/create</span></div>
-        </div>
-      </div>
-
-      <!-- DEPLOYED TAB -->
-      <div class="tab-content" id="pat-tab-deployed">
-        <div id="deployedPATs" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-
-      <!-- INTERACT TAB -->
-      <div class="tab-content" id="pat-tab-interact">
-        <div class="form-row">
-          <label class="form-label">PAT Symbol</label>
-          <input class="form-input" id="patInteractSymbol" placeholder="MYT"/>
-        </div>
-        <div class="form-grid">
-          <button class="btn btn-outline" onclick="patMint()">Mint Tokens</button>
-          <button class="btn btn-outline" onclick="patTransfer()">Transfer Tokens</button>
-        </div>
-        <div class="result-box" id="patInteractResult"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ── SMART CONTRACTS ───────────────────────── -->
-<div class="overlay" id="mod-contracts">
-  <div class="overlay-panel">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-blue" style="width:36px;height:36px;font-size:16px">⚙️</div>
-        <span class="panel-title">Smart Contracts</span>
-        <span class="mod-badge mb-beta">Beta</span>
-      </div>
-      <button class="panel-close" onclick="closeModule('contracts')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('contracts','deploy')">Deploy</button>
-        <button class="tab" onclick="switchTab('contracts','interact')">Interact</button>
-        <button class="tab" onclick="switchTab('contracts','engines')">VM Engines</button>
-      </div>
-
-      <!-- DEPLOY TAB -->
-      <div class="tab-content active" id="contracts-tab-deploy">
-        <div style="font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white-30);margin-bottom:12px;">Select Contract Template</div>
-        <div class="contract-selector">
-          <div class="contract-opt selected" onclick="selectContract('erc20')" id="ct-erc20">
-            <div class="contract-opt-icon">🪙</div>
-            <div class="contract-opt-name">ERC-20 Token</div>
-            <div class="contract-opt-sub">EVM · SputnikVM</div>
-          </div>
-          <div class="contract-opt" onclick="selectContract('erc721')" id="ct-erc721">
-            <div class="contract-opt-icon">🖼️</div>
-            <div class="contract-opt-name">ERC-721 NFT</div>
-            <div class="contract-opt-sub">EVM · SputnikVM</div>
-          </div>
-          <div class="contract-opt" onclick="selectContract('wasm')" id="ct-wasm">
-            <div class="contract-opt-icon">⚡</div>
-            <div class="contract-opt-name">WASM Contract</div>
-            <div class="contract-opt-sub">Wasmi · Fuel metering</div>
-          </div>
-          <div class="contract-opt" onclick="selectContract('vesting')" id="ct-vesting">
-            <div class="contract-opt-icon">🔒</div>
-            <div class="contract-opt-name">Vesting Schedule</div>
-            <div class="contract-opt-sub">LinearVestingSchedule · Live</div>
-          </div>
-        </div>
-        <div class="form-row">
-          <label class="form-label">Constructor Parameters</label>
-          <input class="form-input" id="contractParams" placeholder='{"name":"TestToken","symbol":"TEST","supply":"1000000"}'/>
-        </div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:14px;">
-          <div class="info-row"><span class="info-key">Execution Engine</span><span class="info-val cyan" id="deployEngine">Tier 3 — EVM (SputnikVM)</span></div>
-          <div class="info-row"><span class="info-key">Gas Semantics</span><span class="info-val" id="deployGas">Ethereum gas semantics</span></div>
-          <div class="info-row"><span class="info-key">Transaction Signature</span><span class="info-val green">SPHINCS+ · FIPS 205 · Level 5</span></div>
-        </div>
-        <button class="btn btn-full" style="background:#60a5fa;color:var(--bg);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:none;border-radius:var(--r);padding:13px 22px;cursor:pointer;" onclick="deployContract()">
-          Deploy Contract
-        </button>
-        <div class="result-box" id="contractResult"></div>
-        <div class="proof-box" id="contractProof" style="display:none">
-          <div class="proof-label">Contract Deployment Receipt</div>
-          <div class="info-row"><span class="info-key">Contract Address</span><span class="info-val cyan" id="contractAddress">—</span></div>
-          <div class="info-row"><span class="info-key">Tx Hash</span><span class="info-val cyan" id="contractTxHash">—</span></div>
-          <div class="info-row"><span class="info-key">Gas Used</span><span class="info-val" id="contractGas">—</span></div>
-          <div class="info-row"><span class="info-key">Block</span><span class="info-val" id="contractBlock">—</span></div>
-        </div>
-      </div>
-
-      <!-- INTERACT TAB -->
-      <div class="tab-content" id="contracts-tab-interact">
-        <div class="form-row">
-          <label class="form-label">Contract Address</label>
-          <input class="form-input" id="interactAddr" placeholder="BLEEP1contract..."/>
-        </div>
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Function Name</label>
-            <input class="form-input" id="interactFn" placeholder="transfer"/>
-          </div>
-          <div class="form-row">
-            <label class="form-label">Arguments (JSON)</label>
-            <input class="form-input" id="interactArgs" placeholder='["0xAddr",100]'/>
-          </div>
-        </div>
-        <div class="flex" style="display:flex;gap:10px;">
-          <button class="btn btn-outline" style="flex:1" onclick="callContract('read')">Read (View)</button>
-          <button class="btn" style="flex:1;background:#60a5fa;color:var(--bg);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:none;border-radius:var(--r);padding:13px 22px;cursor:pointer;" onclick="callContract('write')">Write (Tx)</button>
-        </div>
-        <div class="result-box" id="interactResult"></div>
-      </div>
-
-      <!-- ENGINES TAB -->
-      <div class="tab-content" id="contracts-tab-engines">
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div class="info-row" style="background:var(--surface);padding:12px 16px;border-radius:var(--r);border:1px solid var(--border)"><span class="info-key" style="font-family:var(--mono);color:var(--cyan)">T1 · Native</span><span class="info-val" style="color:var(--white-60)">Transfer, Stake, Governance · No gas</span></div>
-          <div class="info-row" style="background:var(--surface);padding:12px 16px;border-radius:var(--r);border:1px solid var(--border)"><span class="info-key" style="font-family:var(--mono);color:var(--cyan)">T2 · Router</span><span class="info-val" style="color:var(--white-60)">Dispatch, gas validation, circuit breakers</span></div>
-          <div class="info-row" style="background:var(--surface);padding:12px 16px;border-radius:var(--r);border:1px solid var(--border)"><span class="info-key" style="font-family:var(--mono);color:var(--cyan)">T3 · EVM</span><span class="info-val" style="color:var(--white-60)">SputnikVM · Ethereum-compatible · ETH gas</span></div>
-          <div class="info-row" style="background:var(--surface);padding:12px 16px;border-radius:var(--r);border:1px solid var(--border)"><span class="info-key" style="font-family:var(--mono);color:var(--cyan)">T4 · WASM</span><span class="info-val" style="color:var(--white-60)">Wasmi · Configurable fuel metering</span></div>
-          <div class="info-row" style="background:var(--surface);padding:12px 16px;border-radius:var(--r);border:1px solid var(--border)"><span class="info-key" style="font-family:var(--mono);color:var(--cyan)">T5 · STARK</span><span class="info-val" style="color:var(--white-60)">Winterfell · ZK execution · Public input verification</span></div>
-          <div class="info-row" style="background:var(--surface);padding:12px 16px;border-radius:var(--r);border:1px solid var(--border)"><span class="info-key" style="font-family:var(--mono);color:var(--cyan)">T6 · AI</span><span class="info-val" style="color:var(--white-60)">DeterministicInferenceEngine · Advisory only</span></div>
-          <div class="info-row" style="background:var(--surface);padding:12px 16px;border-radius:var(--r);border:1px solid var(--border)"><span class="info-key" style="font-family:var(--mono);color:var(--cyan)">T7 · Cross-Chain</span><span class="info-val" style="color:var(--white-60)">BLEEP Connect · Intent dispatch · 10 bps</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ── STAKING ────────────────────────────────── -->
-<div class="overlay" id="mod-staking">
-  <div class="overlay-panel" style="max-width:700px">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-cyan" style="width:36px;height:36px;font-size:16px">💎</div>
-        <span class="panel-title">Stake & Earn</span>
-        <span class="mod-badge mb-live">Live</span>
-      </div>
-      <button class="panel-close" onclick="closeModule('staking')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('staking','stake')">Delegate</button>
-        <button class="tab" onclick="switchTab('staking','rewards')">Rewards</button>
-        <button class="tab" onclick="switchTab('staking','validators')">Validators</button>
-      </div>
-
-      <!-- STAKE TAB -->
-      <div class="tab-content active" id="staking-tab-stake">
-        <div class="form-row">
-          <label class="form-label">Validator</label>
-          <select class="form-select" id="stakeValidator">
-            <option value="val-0">val-0 · 1f60dbe3... · 99.8% uptime · Nigeria</option>
-            <option value="val-1">val-1 · 2a71ecf4... · 99.5% uptime · Germany</option>
-            <option value="val-2">val-2 · 3b82fda5... · 99.7% uptime · Singapore</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label class="form-label">Amount to Stake</label>
-          <input class="form-input" id="stakeAmt" value="1000" type="number"/>
-          <div class="form-hint">Min: 100 BLEEP · Available: <span id="stakeAvail">10,000</span> BLEEP · Unbonding period: 21 days</div>
-        </div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:14px;">
-          <div class="info-row"><span class="info-key">Year 1 Emission Rate</span><span class="info-val gold">12% → 7,200,000 BLEEP pool</span></div>
-          <div class="info-row"><span class="info-key">Validator Fee Share</span><span class="info-val gold">50% of all collected fees</span></div>
-          <div class="info-row"><span class="info-key">Double-sign Slash</span><span class="info-val red">33% + tombstone</span></div>
-          <div class="info-row"><span class="info-key">Downtime Slash</span><span class="info-val red">0.1% per consecutive missed block</span></div>
-        </div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn btn-cyan" style="flex:1" onclick="doStake()">Delegate Stake</button>
-          <button class="btn btn-danger" style="flex:1" onclick="doUnstake()">Undelegate</button>
-        </div>
-        <div class="result-box" id="stakeResult"></div>
-      </div>
-
-      <!-- REWARDS TAB -->
-      <div class="tab-content" id="staking-tab-rewards">
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;margin-bottom:14px;">
-          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--white-30);margin-bottom:12px;">Epoch 147 Reward Breakdown</div>
-          <div class="info-row"><span class="info-key">Block Proposals</span><span class="info-val gold">+42.5 BLEEP</span></div>
-          <div class="info-row"><span class="info-key">Participation (votes)</span><span class="info-val gold">+18.2 BLEEP</span></div>
-          <div class="info-row"><span class="info-key">Healing Contribution</span><span class="info-val gold">+8.1 BLEEP</span></div>
-          <div class="info-row"><span class="info-key">Cross-Shard Coord</span><span class="info-val gold">+5.7 BLEEP</span></div>
-          <div class="info-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;"><span class="info-key">Total Epoch 147</span><span class="info-val" style="font-size:16px;color:var(--gold);font-weight:700">+74.5 BLEEP</span></div>
-        </div>
-        <div class="proof-box">
-          <div class="proof-label">Computation Hash · Independent Verification</div>
-          <div style="color:var(--white-60);font-size:10.5px;">SHA256(reward_inputs || epoch_id || validator_pk)</div>
-          <div class="proof-hash" style="margin-top:6px;">a3f7b2c9d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1</div>
-        </div>
-        <button class="btn btn-gold btn-full" style="margin-top:14px;" onclick="claimRewards()">Claim Epoch Rewards</button>
-        <div class="result-box" id="rewardsResult"></div>
-      </div>
-
-      <!-- VALIDATORS TAB -->
-      <div class="tab-content" id="staking-tab-validators">
-        <div id="validatorList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ── EXPLORER ────────────────────────────────── -->
-<div class="overlay" id="mod-explorer">
-  <div class="overlay-panel" style="max-width:960px">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-green" style="width:36px;height:36px;font-size:16px">🔍</div>
-        <span class="panel-title">Block Explorer</span>
-        <span class="mod-badge mb-live">Live</span>
-      </div>
-      <button class="panel-close" onclick="closeModule('explorer')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="form-row" style="display:flex;gap:10px;align-items:flex-end;">
-        <div style="flex:1">
-          <label class="form-label">Search Block / Transaction / Address</label>
-          <input class="form-input" id="searchQuery" placeholder="Block height, tx hash, or address..."/>
-        </div>
-        <button class="btn btn-cyan" onclick="doSearch()">Search</button>
-      </div>
-
-      <div id="searchResult" style="display:none;margin-bottom:16px;"></div>
-
-      <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--white-30);margin-bottom:10px;">Latest Blocks · Auto-updating</div>
-      <div id="explorerBlocks" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ── AI ADVISOR ─────────────────────────────── -->
-<div class="overlay" id="mod-ai">
-  <div class="overlay-panel" style="max-width:700px">
-    <div class="panel-header">
-      <div class="panel-header-left">
-        <div class="mod-icon mi-purple" style="width:36px;height:36px;font-size:16px">🤖</div>
-        <span class="panel-title">AI Advisor</span>
-        <span class="mod-badge mb-ready">Advisory Only</span>
-      </div>
-      <button class="panel-close" onclick="closeModule('ai')">✕</button>
-    </div>
-    <div class="panel-body">
-      <div style="background:var(--purple-bg);border:1px solid rgba(167,139,250,.2);border-radius:var(--r);padding:12px;margin-bottom:16px;font-family:var(--mono);font-size:10.5px;color:var(--purple);line-height:1.7;">
-        🔒 Advisory only · No write access to chain state · Every output attested with model hash + epoch
-      </div>
-      <div class="form-row">
-        <label class="form-label">Query Type</label>
-        <select class="form-select" id="aiQueryType">
-          <option value="governance">Governance Proposal Analysis</option>
-          <option value="validator">Validator Risk Assessment</option>
-          <option value="bridge">Bridge Tier Recommendation</option>
-          <option value="supply">Supply State Verification</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label class="form-label">Input</label>
-        <input class="form-input" id="aiInput" placeholder="Describe your governance proposal or query..."/>
-      </div>
-      <button class="btn btn-full" style="background:var(--purple);color:var(--bg);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:none;border-radius:var(--r);padding:13px 22px;cursor:pointer;" onclick="queryAI()">
-        Run AI Advisory Query
-      </button>
-      <div class="result-box" id="aiResult"></div>
-      <div class="proof-box" id="aiAttestation" style="display:none">
-        <div class="proof-label">AI Output Attestation · On-chain Verifiable</div>
-        <div class="info-row"><span class="info-key">Model Hash (SHA3-256)</span><span class="info-val cyan" id="aiModelHash">—</span></div>
-        <div class="info-row"><span class="info-key">Inputs Hash</span><span class="info-val cyan" id="aiInputHash">—</span></div>
-        <div class="info-row"><span class="info-key">Output Hash</span><span class="info-val cyan" id="aiOutputHash">—</span></div>
-        <div class="info-row"><span class="info-key">Epoch</span><span class="info-val" id="aiEpoch">—</span></div>
-        <div class="info-row"><span class="info-key">Execution</span><span class="info-val green">CPU-only · Deterministic · ONNX runtime</span></div>
-        <div class="info-row"><span class="info-key">Chain State Access</span><span class="info-val red">None — advisory output only</span></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ── TOAST CONTAINER ───────────────────────── -->
-<div class="toast-wrap" id="toastWrap"></div>
-
-<!-- ════════════════════════════════════════════
-     JAVASCRIPT — SIMULATION ENGINE
-════════════════════════════════════════════ -->
-<script>
-'use strict';
-
-/* ─── SIMULATION STATE ──────────────────────── */
-const STATE = {
-  address: 'BLEEP1test1234567890abcdef1234567890abcdef12345678',
-  balance: 10000,
-  staked: 0,
-  blockHeight: 14892,
-  tps: 8421,
-  epoch: 147,
-  intents: [],
-  deployedPATs: [],
-  txHistory: [],
-  selectedTier: 4,
-  selectedContract: 'erc20',
-  cooldowns: {},
-};
-
-/* ─── HELPERS ───────────────────────────────── */
-const rand = (min,max) => Math.floor(Math.random()*(max-min+1))+min;
-const hex = (n=32) => Array.from({length:n},()=>Math.floor(Math.random()*16).toString(16)).join('');
-const sleep = ms => new Promise(r=>setTimeout(r,ms));
-const $ = id => document.getElementById(id);
-const fmt = n => Number(n).toLocaleString();
-
-function showResult(id, html, type='info'){
-  const el=$(id); el.innerHTML=html; el.className=`result-box show result-${type}`;
-}
-function hideResult(id){ const el=$(id); el.className='result-box'; }
-
-function toast(msg, type='info'){
-  const wrap=$('toastWrap');
-  const t=document.createElement('div');
-  t.className=`toast toast-${type}`;
-  t.textContent=msg;
-  wrap.appendChild(t);
-  setTimeout(()=>t.classList.add('show'),10);
-  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},3500);
-}
-
-async function simDelay(min=800,max=2000){
-  await sleep(rand(min,max));
-}
-
-function setLoading(btnId, loading, text){
-  const btn=$(btnId);
-  if(!btn) return;
-  if(loading){
-    btn.disabled=true;
-    btn.innerHTML=`<span class="spinner"></span> ${text||'Processing...'}`;
-  } else {
-    btn.disabled=false;
-    btn.textContent=btn.dataset.origText||text||'Done';
-  }
-}
-
-/* ─── QUANTUM CANVAS ────────────────────────── */
-(function(){
-  const c=document.getElementById('qbg');
-  const ctx=c.getContext('2d');
-  let W,H,pts=[];
-  const N=55;
-  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
-  resize(); window.addEventListener('resize',resize);
-  for(let i=0;i<N;i++) pts.push({x:Math.random()*1920,y:Math.random()*1080,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.2+.3,p:Math.random()*Math.PI*2});
-  function draw(){
-    ctx.clearRect(0,0,W,H);
-    pts.forEach(p=>{
-      p.x+=p.vx; p.y+=p.vy; p.p+=.016;
-      if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      ctx.fillStyle=`rgba(0,212,255,${p.r*.12*(0.6+0.4*Math.sin(p.p))})`;
-      ctx.fill();
-    });
-    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
-      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
-      if(d<100){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(0,212,255,${(1-d/100)*.08})`;ctx.lineWidth=.5;ctx.stroke();}
-    }
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ─── LIVE METRICS ──────────────────────────── */
-function updateMetrics(){
-  STATE.blockHeight += Math.random()>.65 ? 1 : 0;
-  STATE.tps = rand(7200, 10800);
-  const bh = fmt(STATE.blockHeight);
-  ['netBlock','expBlock','topBlockHeight'].forEach(id=>{ const el=$(id); if(el) el.textContent=bh; });
-  $('netTps').textContent = fmt(STATE.tps);
-  refreshBlockTable();
-}
-setInterval(updateMetrics, 3000);
-
-/* ─── BLOCK TABLE ───────────────────────────── */
-function makeBlocks(count=6){
-  const rows=[];
-  for(let i=0;i<count;i++){
-    const h=STATE.blockHeight-i;
-    const txns=rand(800,4096);
-    const gas=rand(5000,8400);
-    const age=i===0?'just now':`${rand(3,18)*i}s ago`;
-    const validators=['val-0','val-1','val-2','val-3','val-4','val-5','val-6'];
-    rows.push({h,txns,gas,age,proposer:validators[rand(0,6)],root:hex(8)});
-  }
-  return rows;
-}
-
-function refreshBlockTable(){
-  const tbody=$('blockTableBody');
-  if(!tbody) return;
-  const blocks=makeBlocks(6);
-  tbody.innerHTML = blocks.map(b=>`
-    <tr>
-      <td class="exp-hash" onclick="openModule('explorer')">#${fmt(b.h)}</td>
-      <td style="color:var(--white-60)">${b.proposer}</td>
-      <td class="exp-txcount">${fmt(b.txns)}</td>
-      <td class="exp-size">${b.gas.toLocaleString()}</td>
-      <td class="exp-hash" style="font-size:10px">${b.root}...</td>
-      <td><span style="color:var(--green);font-size:9.5px;letter-spacing:.06em">✓ STARK</span></td>
-      <td class="exp-time">${b.age}</td>
-    </tr>`).join('');
-}
-refreshBlockTable();
-
-/* ─── MODULE OPEN/CLOSE ─────────────────────── */
-function openModule(id){
-  const el=document.getElementById(`mod-${id}`);
-  if(!el) return;
-  el.classList.add('open');
-  document.body.style.overflow='hidden';
-  // Init module-specific data
-  if(id==='explorer') initExplorer();
-  if(id==='governance') initProposals();
-  if(id==='staking') initValidators();
-  if(id==='pat') initDeployedPATs();
-  if(id==='bridge') initPending();
-  if(id==='wallet') initTxHistory();
-}
-function closeModule(id){
-  const el=document.getElementById(`mod-${id}`);
-  if(!el) return;
-  el.classList.remove('open');
-  document.body.style.overflow='';
-}
-// Close on overlay background click
-document.querySelectorAll('.overlay').forEach(ov=>{
-  ov.addEventListener('click',e=>{ if(e.target===ov){ const id=ov.id.replace('mod-',''); closeModule(id); } });
-});
-// ESC key
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(ov=>{ ov.classList.remove('open'); document.body.style.overflow=''; }); });
-
-/* ─── TABS ──────────────────────────────────── */
-function switchTab(module, tab){
-  const panel=document.getElementById(`mod-${module}`);
-  if(!panel) return;
-  panel.querySelectorAll('.tab').forEach((t,i)=>{
-    const tabs=panel.querySelectorAll('.tab');
-    const contents=panel.querySelectorAll('.tab-content');
-    const targetTab=panel.querySelector(`.tab[onclick*="'${tab}'"]`);
-    if(t===targetTab){ t.classList.add('active'); } else { t.classList.remove('active'); }
-  });
-  panel.querySelectorAll('.tab-content').forEach(tc=>{
-    tc.classList.remove('active');
-    if(tc.id===`${module}-tab-${tab}`) tc.classList.add('active');
-  });
-}
-
-/* ─── WALLET ADDRESS ────────────────────────── */
-function copyAddr(){
-  navigator.clipboard?.writeText(STATE.address);
-  toast('Address copied to clipboard', 'ok');
-}
-
-/* ─── FAUCET ─────────────────────────────────── */
-async function runFaucet(){
-  const addr = $('faucetAddr').value.trim();
-  if(!addr){ toast('Enter an address', 'err'); return; }
-  const key = `faucet_${addr}`;
-  const last = STATE.cooldowns[key];
-  if(last && Date.now()-last < 60000){
-    showResult('faucetResult', '⏱ Cooldown active — you can request again in a few moments (24h on mainnet)', 'err');
-    return;
-  }
-  const btn=$('faucetBtn');
-  const orig=btn.textContent;
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Processing...';
-  showResult('faucetResult','<span class="result-info">→ Submitting to /faucet/{address}...<br>→ SPHINCS+ signing transaction...<br>→ Waiting for mempool admission...</span>');
-  await simDelay(1200,2200);
-  STATE.cooldowns[key]=Date.now();
-  STATE.balance+=10;
-  $('walletBalance').textContent=fmt(STATE.balance);
-  $('sendAvail').textContent=fmt(STATE.balance);
-  $('stakeAvail').textContent=fmt(STATE.balance);
-  const txHash=hex(32);
-  const root=hex(8);
-  showResult('faucetResult','<span class="result-ok">✅ 10 BLEEP sent successfully</span><br><span class="result-dim">Block included · SPHINCS+ signature verified</span>','ok');
-  const pf=$('faucetProof');
-  pf.style.display='block';
-  $('faucetTxHash').textContent=txHash;
-  $('faucetBlock').textContent=fmt(STATE.blockHeight);
-  $('faucetRoot').textContent=root+'...';
-  STATE.txHistory.unshift({type:'Faucet',amount:'+10',hash:txHash,block:STATE.blockHeight,time:'just now'});
-  btn.disabled=false; btn.textContent=orig;
-  toast('10 BLEEP received from faucet ✓', 'ok');
-}
-
-/* ─── SEND ───────────────────────────────────── */
-async function runSend(){
-  const to=$('sendTo').value.trim();
-  const amt=parseFloat($('sendAmt').value)||0;
-  if(!to){ toast('Enter recipient address','err'); return; }
-  if(amt<=0||amt>STATE.balance){ toast('Invalid amount','err'); return; }
-  showResult('sendResult','<span class="result-info">→ Building transaction payload...<br>→ Signing with SPHINCS+-SHAKE-256f-simple (FIPS 205)...<br>→ Signature: 7,856 bytes generated<br>→ Submitting to mempool...</span>');
-  await simDelay(1500,2500);
-  STATE.balance-=amt;
-  $('walletBalance').textContent=fmt(STATE.balance);
-  $('sendAvail').textContent=fmt(STATE.balance);
-  const txHash=hex(32);
-  const root=hex(8);
-  const sigBytes=hex(16);
-  const pkHash=hex(32);
-  showResult('sendResult',`<span class="result-ok">✅ ${amt} BLEEP sent successfully</span><br><span class="result-dim">SPHINCS+ signature verified · Block #${fmt(STATE.blockHeight)}</span>`,'ok');
-  const pf=$('sendProof');
-  pf.style.display='block';
-  $('sendTxHash').textContent=txHash;
-  $('sendBlock').textContent=fmt(STATE.blockHeight);
-  $('sendSigBytes').textContent=sigBytes+'... (7,856 bytes total)';
-  $('sendPkHash').textContent=pkHash;
-  $('sendRoot').textContent=root+'...';
-  STATE.txHistory.unshift({type:'Send',amount:`-${amt}`,hash:txHash,block:STATE.blockHeight,time:'just now'});
-  toast(`${amt} BLEEP sent ✓`,'ok');
-}
-
-/* ─── WALLET: KEYS ─────────────────────────── */
-async function generateNewKeys(){
-  showResult('keysResult','<span class="result-info">→ Generating SPHINCS+-SHAKE-256f-simple keypair...<br>→ Generating Kyber-1024 keypair...<br>→ Deriving BIP-39 mnemonic seed...</span>');
-  await simDelay(1000,1800);
-  const newPk=hex(32);
-  $('walletSphincspk').textContent=newPk;
-  STATE.address='BLEEP1'+hex(20);
-  $('walletAddrDisplay').textContent=STATE.address.substring(0,20)+'...';
-  showResult('keysResult','<span class="result-ok">✅ New post-quantum keypair generated<br>SPHINCS+ PK: 32 bytes · SK: 64 bytes (Zeroizing on drop)<br>Kyber-1024 PK: 1,568 bytes · SK: 3,168 bytes (Zeroizing on drop)</span>','ok');
-  toast('New keypair generated','ok');
-}
-
-async function fetchProof(){
-  const pf=$('identityProof');
-  pf.style.display='block';
-  $('smtRootVal').textContent='Fetching...';
-  await simDelay(600,1200);
-  $('smtRootVal').textContent=hex(8)+'...';
-  toast('SMT membership proof fetched — 8,192 bytes','ok');
-}
-
-/* ─── TX HISTORY ────────────────────────────── */
-function initTxHistory(){
-  if(STATE.txHistory.length===0){
-    STATE.txHistory=[
-      {type:'Faucet',amount:'+10',hash:hex(32),block:STATE.blockHeight-3,time:'2m ago'},
-      {type:'Governance Vote',amount:'0',hash:hex(32),block:STATE.blockHeight-8,time:'5m ago'},
-      {type:'Stake',amount:'-500',hash:hex(32),block:STATE.blockHeight-15,time:'12m ago'},
-    ];
-  }
-  const container=$('txHistory');
-  container.innerHTML=STATE.txHistory.map(tx=>`
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-family:var(--mono);font-size:11px;color:var(--white)">${tx.type}</div>
-        <div style="font-family:var(--mono);font-size:9px;color:var(--white-30);margin-top:2px">${tx.hash.substring(0,20)}... · Block #${fmt(tx.block)}</div>
-        <div style="font-family:var(--mono);font-size:8.5px;color:var(--green);margin-top:2px">SPHINCS+ verified ✓</div>
-      </div>
-      <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:${tx.amount.startsWith('+')?'var(--green)':tx.amount==='0'?'var(--cyan)':'var(--white-60)'}">${tx.amount} BLEEP</div>
-    </div>`).join('');
-}
-
-/* ─── BRIDGE ────────────────────────────────── */
-let selectedTierNum=4;
-function selectTier(n){
-  selectedTierNum=n;
-  [4,3].forEach(t=>{
-    const el=document.getElementById(`tier-${t}`);
-    if(el) el.classList.toggle('selected',t===n);
-  });
-}
-function updateTierSelect(){
-  const amt=parseFloat($('bridgeAmt')?.value)||0;
-  if(amt>500){ selectTier(3); $('tierHint').textContent='Tier 3 auto-selected for amounts > 500 BLEEP. Cryptographic security via SPHINCS+-bound STARK.'; }
-  else { selectTier(4); $('tierHint').textContent='Tier 4 auto-selected for amounts ≤ 500 BLEEP. Economic security via executor bond.'; }
-}
-async function submitIntent(){
-  const amt=parseFloat($('bridgeAmt').value)||0;
-  const dest=$('bridgeDest').value;
-  const recipient=$('bridgeRecipient').value||'0x742d35Cc6634C0532925a3b844Bc454e4438f44e';
-  if(amt<=0||amt>STATE.balance){ toast('Invalid amount','err'); return; }
-  showResult('bridgeResult',`<span class="result-info">→ Building cross-chain intent (BLEEP → ${dest})...<br>→ Computing min_dest_amount with 10% slippage tolerance...<br>→ Signing intent with SPHINCS+...<br>→ Submitting to L${selectedTierNum} executor auction...</span>`);
-  await simDelay(1200,2000);
-  const intentId=hex(32);
-  const deadline=new Date(Date.now()+120000).toLocaleTimeString();
-  STATE.intents.push({intentId,source:'bleep',dest,amount:amt,recipient:recipient.substring(0,12)+'...',status:'AuctionOpen',tier:selectedTierNum,time:'just now'});
-  showResult('bridgeResult',`<span class="result-ok">✅ Intent submitted · Status: AuctionOpen<br><span class="result-dim">Executor auction open · 15-second window</span></span>`,'ok');
-  const pf=$('bridgeProof');
-  pf.style.display='block';
-  $('bridgeIntentId').textContent=intentId;
-  $('bridgeStatus').textContent='AuctionOpen';
-  $('bridgeDeadline').textContent=deadline;
-  $('intentCount').textContent=STATE.intents.length;
-  STATE.balance-=amt;
-  $('walletBalance').textContent=fmt(STATE.balance);
-  toast('Cross-chain intent submitted ✓','ok');
-  setTimeout(()=>{ STATE.intents.find(i=>i.intentId===intentId)&&(STATE.intents.find(i=>i.intentId===intentId).status='Fulfilled'); }, rand(8000,15000));
-}
-function initPending(){
-  refreshPending();
-}
-function refreshPending(){
-  const el=$('pendingIntents');
-  if(!el) return;
-  $('intentCount').textContent=STATE.intents.length;
-  if(STATE.intents.length===0){
-    el.innerHTML='<div style="font-family:var(--mono);font-size:11px;color:var(--white-30);text-align:center;padding:24px;">No pending intents · Submit one to see it here</div>';
-    return;
-  }
-  el.innerHTML=STATE.intents.map(i=>`
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div style="font-family:var(--mono);font-size:10px;color:var(--white-30)">${i.intentId.substring(0,24)}...</div>
-        <span style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:3px;${i.status==='Fulfilled'?'color:var(--green);background:var(--green-bg);border:1px solid rgba(0,255,136,.18)':'color:var(--cyan);background:var(--cyan-glow);border:1px solid var(--border)'}">${i.status}</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
-        <div><div style="font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30)">From</div><div style="font-family:var(--mono);font-size:11px;color:var(--white)">${i.source}</div></div>
-        <div><div style="font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30)">To</div><div style="font-family:var(--mono);font-size:11px;color:var(--white)">${i.dest}</div></div>
-        <div><div style="font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30)">Amount</div><div style="font-family:var(--mono);font-size:11px;color:var(--cyan)">${fmt(i.amount)} BLEEP</div></div>
-        <div><div style="font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--white-30)">Tier</div><div style="font-family:var(--mono);font-size:11px;color:var(--purple)">L${i.tier}</div></div>
-      </div>
-    </div>`).join('');
-}
-
-/* ─── GOVERNANCE ─────────────────────────────── */
-const PROPOSALS=[
-  {id:'#042',title:'Reduce FeeBurnBps from 2,500 to 2,000',desc:'Proposal to reduce the fee burn percentage to incentivise more on-chain activity during the testnet phase.',yes:72,no:18,abstain:10,status:'Active',days:3,constitutional:true},
-  {id:'#041',title:'Add Avalanche chain adapter to BLEEP Connect',desc:'Enable AVAX as a supported destination chain in the interoperability layer.',yes:81,no:9,abstain:10,status:'Active',days:5,constitutional:true},
-  {id:'#040',title:'Increase validator set from 7 to 21 for mainnet',desc:'Expands the active validator set for public testnet to approach mainnet configuration.',yes:94,no:3,abstain:3,status:'Active',days:1,constitutional:true},
-];
-function initProposals(){
-  const list=$('proposalList');
-  if(!list) return;
-  list.innerHTML=PROPOSALS.map(p=>`
-    <div class="proposal-card">
-      <div class="prop-header">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div class="prop-num">Proposal ${p.id}</div>
-          <span style="font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:3px;color:var(--gold);background:var(--gold-bg);border:1px solid rgba(240,180,41,.2)">${p.status}</span>
-          <span style="font-family:var(--mono);font-size:8px;color:var(--white-30)">${p.days} days left</span>
-        </div>
-        <span style="font-family:var(--mono);font-size:8.5px;color:var(--green)">ZK Private</span>
-      </div>
-      <div class="prop-title">${p.title}</div>
-      <div class="prop-desc">${p.desc}</div>
-      <div class="prop-meter">
-        <div class="prop-meter-header">
-          <span class="prop-meter-label">Yes Votes</span>
-          <span class="prop-meter-val">${p.yes}%</span>
-        </div>
-        <div class="prog-wrap"><div class="prog-fill prog-green" style="width:${p.yes}%"></div></div>
-      </div>
-      <div class="prop-meter">
-        <div class="prop-meter-header">
-          <span class="prop-meter-label">No Votes</span>
-          <span style="font-family:var(--mono);font-size:9px;color:var(--red)">${p.no}%</span>
-        </div>
-        <div class="prog-wrap"><div class="prog-fill" style="width:${p.no}%;background:linear-gradient(90deg,var(--red),rgba(255,68,102,.3))"></div></div>
-      </div>
-      <div class="prop-actions">
-        <button class="btn btn-green btn-sm" onclick="castVote('${p.id}','yes')">✓ Vote Yes (ZK Private)</button>
-        <button class="btn btn-danger btn-sm" onclick="castVote('${p.id}','no')">✗ Vote No</button>
-        <button class="btn btn-ghost btn-sm" onclick="castVote('${p.id}','abstain')">Abstain</button>
-      </div>
-    </div>`).join('');
-}
-async function castVote(propId, choice){
-  showResult('govVoteResult',`<span class="result-info">→ Generating EncryptedBallot struct...<br>→ Computing EligibilityProof (1.0× Validator weight)...<br>→ Encrypting vote: ${choice.toUpperCase()}...<br>→ Submitting to ZK voting engine...</span>`);
-  await simDelay(1400,2200);
-  const ballotHash=hex(32);
-  showResult('govVoteResult',`<span class="result-ok">✅ ZK-private vote cast: ${choice.toUpperCase()} on ${propId}<br><span class="result-dim">Identity never revealed · TallyProof independently verifiable<br>Ballot hash: ${ballotHash.substring(0,24)}...</span></span>`,'ok');
-  STATE.txHistory.unshift({type:`Gov Vote (${choice})`,amount:'0',hash:ballotHash,block:STATE.blockHeight,time:'just now'});
-  toast(`ZK vote cast: ${choice} on ${propId}`,'ok');
-}
-async function submitProposal(){
-  const title=$('propTitle').value.trim();
-  const val=parseInt($('propValue').value)||0;
-  const type=$('propType').value;
-  if(!title){ toast('Enter proposal title','err'); return; }
-  if(type==='inflation' && val>500){
-    showResult('propSubmitResult','<span class="result-err">❌ AIConstraintValidator REJECTED<br>→ MAX_INFLATION_RATE_BPS = 500 (constitutional limit)<br>→ Proposed value ' +val+' bps exceeds constitutional maximum<br>→ Proposal will not reach vote queue</span>','err');
-    toast('Constitutional violation rejected ✗','err');
-    return;
-  }
-  if(STATE.balance<10000){ showResult('propSubmitResult','<span class="result-err">❌ Insufficient deposit: need 10,000 BLEEP</span>','err'); return; }
-  showResult('propSubmitResult','<span class="result-info">→ Running AIConstraintValidator pre-flight...<br>→ Checking constitutional invariants...<br>→ Proposal passes constitutional validation<br>→ Charging 10,000 BLEEP deposit...</span>');
-  await simDelay(1500,2400);
-  STATE.balance-=10000;
-  $('walletBalance').textContent=fmt(STATE.balance);
-  const propId=`#0${rand(43,99)}`;
-  showResult('propSubmitResult',`<span class="result-ok">✅ Proposal ${propId} submitted<br>Status: Active · Voting opens in 10 blocks (~30 seconds)<br>Deposit: 10,000 BLEEP locked · Returned if quorum met</span>`,'ok');
-  toast(`Proposal ${propId} submitted ✓`,'ok');
-}
-async function testConstitution(){
-  showResult('constResult','<span class="result-info">→ Attempting to propose MAX_SUPPLY = 300,000,000 BLEEP...<br>→ AIConstraintValidator running pre-flight check...</span>');
-  await simDelay(800,1400);
-  showResult('constResult','<span class="result-err">❌ REJECTED by AIConstraintValidator<br>→ Violation: MAX_SUPPLY const_assert would fail at compile time<br>→ Proposed: 300,000,000 BLEEP<br>→ Constitutional max: 200,000,000 BLEEP<br>→ This proposal cannot be compiled, deployed, or executed</span>','err');
-  toast('Constitutional violation correctly rejected ✗','info');
-}
-function updatePropForm(){
-  const type=$('propType').value;
-  const hints={fee:'Current: 2,500 bps · Constitutional: cannot exceed 10,000 bps',inflation:'Current: 300 bps · CONSTITUTIONAL MAX: 500 bps — exceeding this will be rejected',upgrade:'Version hash (must be monotonically increasing)',text:'No value required for text proposals'};
-  const row=$('propValueRow');
-  if(type==='text'){ row.style.display='none'; } else { row.style.display='block'; }
-  $('propValueHint').textContent=hints[type]||'';
-}
-
-/* ─── PAT BUILDER ────────────────────────────── */
-function updatePatPreview(){
-  const name=$('patName').value||'My Token';
-  const symbol=$('patSymbol').value||'MYT';
-  const supply=parseInt($('patSupply').value)||1000000;
-  const burn=parseInt($('patBurn').value)||100;
-  $('patPreviewName').textContent=name;
-  $('patPreviewSymbol').textContent=symbol;
-  $('patPreviewSupply').textContent=fmt(supply);
-  $('patPreviewBurn').textContent=(burn/100).toFixed(2)+'%';
-  $('patIcon').textContent=symbol.charAt(0)==='B'?'🟦':symbol.charAt(0)==='G'?'🟩':symbol.charAt(0)==='R'?'🟥':'🪙';
-}
-async function deployPAT(){
-  const name=$('patName').value.trim()||'TestToken';
-  const symbol=$('patSymbol').value.trim()||'TEST';
-  const supply=parseInt($('patSupply').value)||1000000;
-  if(!symbol){ toast('Enter a symbol','err'); return; }
-  showResult('patResult',`<span class="result-info">→ Preparing PAT parameters...<br>→ Running AIConstraintValidator on supply cap...<br>→ Deploying via bleep-pat v2 engine...<br>→ Submitting to Tier 1 (Native) execution...</span>`);
-  await simDelay(1500,2400);
-  const addr='BLEEP1pat'+hex(20);
-  const txHash=hex(32);
-  STATE.deployedPATs.push({name,symbol,supply,addr,txHash,block:STATE.blockHeight});
-  showResult('patResult',`<span class="result-ok">✅ PAT deployed: ${name} (${symbol})<br>No Solidity · No deployment scripts · POST /rpc/pat/create</span>`,'ok');
-  const pf=$('patProof');
-  pf.style.display='block';
-  $('patAddress').textContent=addr;
-  $('patTxHash').textContent=txHash;
-  $('patBlock').textContent=fmt(STATE.blockHeight);
-  toast(`${symbol} PAT deployed ✓`,'ok');
-}
-function initDeployedPATs(){
-  const el=$('deployedPATs');
-  if(!el) return;
-  if(STATE.deployedPATs.length===0){
-    el.innerHTML='<div style="font-family:var(--mono);font-size:11px;color:var(--white-30);text-align:center;padding:24px;">No PATs deployed yet · Build one in the Builder tab</div>';
-    return;
-  }
-  el.innerHTML=STATE.deployedPATs.map(p=>`
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div style="width:36px;height:36px;border-radius:50%;background:var(--orange-bg);border:1px solid rgba(251,146,60,.2);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:14px;font-weight:800;color:var(--orange)">${p.symbol.charAt(0)}</div>
-        <div>
-          <div style="font-family:var(--display);font-size:14px;font-weight:700">${p.name}</div>
-          <div style="font-family:var(--mono);font-size:9.5px;color:var(--orange)">${p.symbol} · Cap: ${fmt(p.supply)}</div>
-        </div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-family:var(--mono);font-size:9.5px;color:var(--white-30)">Block #${fmt(p.block)}</div>
-        <div style="font-family:var(--mono);font-size:9px;color:var(--cyan)">${p.addr.substring(0,16)}...</div>
-      </div>
-    </div>`).join('');
-}
-async function patMint(){
-  showResult('patInteractResult','<span class="result-info">→ Minting tokens via POST /rpc/pat/mint...</span>');
-  await simDelay(800,1500);
-  showResult('patInteractResult','<span class="result-ok">✅ Tokens minted successfully · SPHINCS+ signed · Block included</span>','ok');
-}
-async function patTransfer(){
-  showResult('patInteractResult','<span class="result-info">→ Transfer via POST /rpc/pat/transfer · Checking transfer rules...</span>');
-  await simDelay(800,1500);
-  showResult('patInteractResult','<span class="result-ok">✅ PAT transferred · Burn rate applied · Nullifier stored</span>','ok');
-}
-
-/* ─── SMART CONTRACTS ─────────────────────────── */
-function selectContract(type){
-  document.querySelectorAll('.contract-opt').forEach(opt=>opt.classList.remove('selected'));
-  document.getElementById(`ct-${type}`)?.classList.add('selected');
-  STATE.selectedContract=type;
-  const engines={erc20:'Tier 3 — EVM (SputnikVM)',erc721:'Tier 3 — EVM (SputnikVM)',wasm:'Tier 4 — WASM (Wasmi)',vesting:'Tier 1 — Native (LinearVestingSchedule)'};
-  const gas={erc20:'Ethereum gas semantics',erc721:'Ethereum gas semantics',wasm:'Configurable fuel metering',vesting:'None — native execution'};
-  const params={erc20:'{"name":"TestToken","symbol":"TEST","supply":"1000000"}',erc721:'{"name":"TestNFT","symbol":"TNFT","baseURI":"https://"}',wasm:'{"init_msg":"{}"}',vesting:'{"beneficiary":"BLEEP1...","amount":"10000","cliffBlocks":100}'};
-  $('deployEngine').textContent=engines[type]||'';
-  $('deployGas').textContent=gas[type]||'';
-  $('contractParams').value=params[type]||'{}';
-}
-async function deployContract(){
-  showResult('contractResult',`<span class="result-info">→ Compiling ${STATE.selectedContract} contract...<br>→ Dispatching to ${$('deployEngine').textContent}...<br>→ Signing deployment tx with SPHINCS+...<br>→ Awaiting block inclusion...</span>`);
-  await simDelay(1800,3000);
-  const addr='BLEEP1ct'+hex(20);
-  const txHash=hex(32);
-  const gasUsed=rand(45000,250000);
-  showResult('contractResult',`<span class="result-ok">✅ Contract deployed at ${addr.substring(0,20)}...</span>`,'ok');
-  const pf=$('contractProof');
-  pf.style.display='block';
-  $('contractAddress').textContent=addr;
-  $('contractTxHash').textContent=txHash;
-  $('contractGas').textContent=fmt(gasUsed);
-  $('contractBlock').textContent=fmt(STATE.blockHeight);
-  toast('Contract deployed ✓','ok');
-}
-async function callContract(mode){
-  const fn=$('interactFn').value||'balanceOf';
-  showResult('interactResult',`<span class="result-info">→ Calling ${fn}() · Mode: ${mode}...<br>→ Routing through VM dispatcher...</span>`);
-  await simDelay(600,1200);
-  if(mode==='read'){
-    showResult('interactResult',`<span class="result-ok">✅ ${fn}() returned: ${rand(1,10000)}</span>`,'ok');
-  } else {
-    showResult('interactResult',`<span class="result-ok">✅ ${fn}() executed · Tx: ${hex(16)}... · Gas: ${rand(21000,80000)}</span>`,'ok');
-  }
-}
-
-/* ─── STAKING ────────────────────────────────── */
-async function doStake(){
-  const amt=parseFloat($('stakeAmt').value)||0;
-  if(amt<=0||amt>STATE.balance){ toast('Invalid amount','err'); return; }
-  showResult('stakeResult','<span class="result-info">→ Delegating stake via POST /rpc/validator/stake...<br>→ Binding to Kyber-1024 validator key...</span>');
-  await simDelay(1000,1800);
-  STATE.balance-=amt; STATE.staked+=amt;
-  $('walletBalance').textContent=fmt(STATE.balance);
-  $('walletStaked').textContent=fmt(STATE.staked);
-  $('stakeAvail').textContent=fmt(STATE.balance);
-  showResult('stakeResult',`<span class="result-ok">✅ ${fmt(amt)} BLEEP delegated · Earning from next epoch</span>`,'ok');
-  toast(`${fmt(amt)} BLEEP staked ✓`,'ok');
-}
-async function doUnstake(){
-  if(STATE.staked<=0){ toast('No stake to undelegate','err'); return; }
-  showResult('stakeResult','<span class="result-info">→ Undelegating... · 21-day unbonding period begins</span>');
-  await simDelay(800,1400);
-  showResult('stakeResult','<span class="result-ok">✅ Undelegation initiated · Funds available after unbonding period</span>','ok');
-  toast('Undelegation initiated','ok');
-}
-async function claimRewards(){
-  showResult('rewardsResult','<span class="result-info">→ Claiming epoch rewards · Verifying computation hash...</span>');
-  await simDelay(800,1600);
-  const reward=74.5;
-  STATE.balance+=reward;
-  $('walletBalance').textContent=fmt(STATE.balance);
-  showResult('rewardsResult',`<span class="result-ok">✅ +${reward} BLEEP claimed · Computation hash verified</span>`,'ok');
-  toast(`+${reward} BLEEP rewards claimed ✓`,'ok');
-}
-function initValidators(){
-  const list=$('validatorList');
-  if(!list) return;
-  const vals=[
-    {id:'val-0',pk:'1f60dbe3...',stake:'8,500,000',uptime:'99.8%',location:'🇳🇬 Nigeria',status:'Active'},
-    {id:'val-1',pk:'2a71ecf4...',stake:'7,200,000',uptime:'99.5%',location:'🇩🇪 Germany',status:'Active'},
-    {id:'val-2',pk:'3b82fda5...',stake:'6,800,000',uptime:'99.7%',location:'🇸🇬 Singapore',status:'Active'},
-    {id:'val-3',pk:'4c93geb6...',stake:'5,900,000',uptime:'98.9%',location:'🇺🇸 USA',status:'Active'},
-    {id:'val-4',pk:'5da4hfc7...',stake:'5,100,000',uptime:'99.1%',location:'🇬🇧 UK',status:'Active'},
-    {id:'val-5',pk:'6eb5igd8...',stake:'4,800,000',uptime:'99.3%',location:'🇧🇷 Brazil',status:'Active'},
-    {id:'val-6',pk:'7fc6jhe9...',stake:'4,200,000',uptime:'99.6%',location:'🇯🇵 Japan',status:'Active'},
-  ];
-  list.innerHTML=vals.map(v=>`
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;display:grid;grid-template-columns:120px 1fr 100px 80px 80px;gap:12px;align-items:center;">
-      <div style="font-family:var(--mono);font-size:11px;color:var(--cyan)">${v.id}</div>
-      <div style="font-family:var(--mono);font-size:9.5px;color:var(--white-60)">${v.pk} · ${v.location}</div>
-      <div style="font-family:var(--mono);font-size:11px;color:var(--white)">${v.stake}</div>
-      <div style="font-family:var(--mono);font-size:11px;color:var(--green)">${v.uptime}</div>
-      <button class="btn btn-sm btn-outline" onclick="$('stakeValidator').value='${v.id}';switchTab('staking','stake')">Delegate</button>
-    </div>`).join('');
-}
-
-/* ─── EXPLORER ───────────────────────────────── */
-function initExplorer(){
-  const el=$('explorerBlocks');
-  if(!el) return;
-  const blocks=makeBlocks(10);
-  el.innerHTML=blocks.map(b=>`
-    <div class="block-card">
-      <div class="block-card-header">
-        <div class="block-height-num">#${fmt(b.h)}</div>
-        <div class="block-pq-badge">SPHINCS+ · STARK Verified ✓</div>
-      </div>
-      <div class="block-meta">
-        <div class="block-meta-item">Proposer: <span>${b.proposer}</span></div>
-        <div class="block-meta-item">Txns: <span>${fmt(b.txns)}</span></div>
-        <div class="block-meta-item">Gas: <span>${fmt(b.gas)}</span></div>
-        <div class="block-meta-item">SMT Root: <span>${b.root}...</span></div>
-        <div class="block-meta-item">Time: <span>${b.age}</span></div>
-      </div>
-    </div>`).join('');
-}
-async function doSearch(){
-  const q=$('searchQuery').value.trim();
-  if(!q){ toast('Enter a search query','err'); return; }
-  const sr=$('searchResult');
-  sr.style.display='block';
-  sr.innerHTML='<div style="font-family:var(--mono);font-size:11px;color:var(--cyan)"><span class="spinner"></span> Searching...</div>';
-  await simDelay(600,1200);
-  const isBlock=/^\d+$/.test(q);
-  const isHash=q.startsWith('0x')||q.length===64;
-  const isAddr=q.startsWith('BLEEP');
-  if(isBlock){
-    sr.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;font-family:var(--mono);font-size:11px;">
-      <div style="color:var(--cyan);font-size:13px;font-weight:700;margin-bottom:10px">Block #${fmt(parseInt(q))}</div>
-      <div class="info-row"><span class="info-key">Height</span><span class="info-val">${fmt(parseInt(q))}</span></div>
-      <div class="info-row"><span class="info-key">Proposer</span><span class="info-val cyan">val-${rand(0,6)}</span></div>
-      <div class="info-row"><span class="info-key">Transactions</span><span class="info-val">${fmt(rand(800,4096))}</span></div>
-      <div class="info-row"><span class="info-key">SMT Root</span><span class="info-val cyan">${hex(8)}...</span></div>
-      <div class="info-row"><span class="info-key">STARK Proof</span><span class="info-val green">Verified ✓ · Winterfell · No trusted setup</span></div>
-      <div class="info-row"><span class="info-key">Block Signature</span><span class="info-val green">SPHINCS+ FIPS 205 Level 5 ✓</span></div>
-    </div>`;
-  } else if(isHash){
-    sr.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;font-family:var(--mono);font-size:11px;">
-      <div style="color:var(--cyan);font-size:13px;font-weight:700;margin-bottom:10px">Transaction ${q.substring(0,16)}...</div>
-      <div class="info-row"><span class="info-key">Status</span><span class="info-val green">Confirmed · Block #${fmt(STATE.blockHeight-rand(1,20))}</span></div>
-      <div class="info-row"><span class="info-key">From</span><span class="info-val cyan">${STATE.address.substring(0,20)}...</span></div>
-      <div class="info-row"><span class="info-key">Signature</span><span class="info-val green">SPHINCS+ · 7,856 bytes · FIPS 205 ✓</span></div>
-      <div class="info-row"><span class="info-key">Gas Used</span><span class="info-val">${fmt(rand(21000,80000))}</span></div>
-    </div>`;
-  } else if(isAddr){
-    sr.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;font-family:var(--mono);font-size:11px;">
-      <div style="color:var(--cyan);font-size:13px;font-weight:700;margin-bottom:10px">Address ${q.substring(0,20)}...</div>
-      <div class="info-row"><span class="info-key">Balance</span><span class="info-val gold">${fmt(rand(100,50000))} BLEEP</span></div>
-      <div class="info-row"><span class="info-key">Nonce</span><span class="info-val">${rand(1,500)}</span></div>
-      <div class="info-row"><span class="info-key">Key Type</span><span class="info-val green">SPHINCS+ · FIPS 205 · Level 5</span></div>
-      <div class="info-row"><span class="info-key">SMT Membership</span><span class="info-val green">Verified · 8,192-byte proof ✓</span></div>
-    </div>`;
-  } else {
-    sr.innerHTML=`<div style="font-family:var(--mono);font-size:11px;color:var(--red)">No results found for "${q}"</div>`;
-  }
-}
-
-/* ─── AI ADVISOR ─────────────────────────────── */
-const AI_RESPONSES={
-  governance:'Based on the governance proposal analysis: The proposed change is within constitutional bounds. Constitutional invariants checked: ✓ MAX_SUPPLY not affected ✓ MAX_INFLATION not affected ✓ FEE_BURN_BPS not affected. Recommendation: ADVISORY — proceed to vote queue. Note: This is an advisory output only. Governance vote is required for any state change.',
-  validator:'Validator risk assessment: Current validator set shows 7 active validators with f < S/3 Byzantine fault tolerance maintained. Geographic distribution covers 7 jurisdictions. Uptime metrics indicate healthy consensus participation. ADVISORY recommendation: Current configuration supports safe mainnet expansion to 21 validators.',
-  bridge:'Bridge tier recommendation: For the specified transfer parameters, Tier 4 (Instant) is recommended for amounts below 500 BLEEP. For larger amounts or higher security requirements, Tier 3 (ZK Proof) provides cryptographic guarantees with no trusted operators. ADVISORY output — user retains final decision authority.',
-  supply:'Supply state verification: Current circulating supply is within constitutional bounds. MAX_SUPPLY = 200,000,000 BLEEP (compile-time enforced). Current supply does not approach the constitutional cap. Inflation rate for current epoch: 287 bps — within MAX_INFLATION_RATE_BPS = 500. SAFETY CRITICAL check: PASSED.',
-};
-async function queryAI(){
-  const type=$('aiQueryType').value;
-  const input=$('aiInput').value.trim()||'General query';
-  showResult('aiResult','<span class="result-info">→ Verifying SHA3-256 model hash...<br>→ Normalising inputs deterministically...<br>→ Running ONNX inference (CPU-only)...<br>→ Computing output hash...<br>→ Writing AIAttestationRecord to audit log...</span>');
-  await simDelay(1500,2500);
-  const modelHash=hex(32);
-  const inputHash=hex(32);
-  const outputHash=hex(32);
-  showResult('aiResult',`<span class="result-ok">✅ AI Advisory Output:</span><br><br><span class="result-dim">${AI_RESPONSES[type]||AI_RESPONSES.governance}</span>`,'ok');
-  const att=$('aiAttestation');
-  att.style.display='block';
-  $('aiModelHash').textContent=modelHash;
-  $('aiInputHash').textContent=inputHash;
-  $('aiOutputHash').textContent=outputHash;
-  $('aiEpoch').textContent=STATE.epoch;
-  toast('AI attestation recorded on-chain','ok');
-}
-
-/* ─── INITIAL STATE ──────────────────────────── */
-window.addEventListener('load',()=>{
-  updatePatPreview();
-  updatePropForm();
-  refreshBlockTable();
-});
-</script>
+<div id="footer-inject"></div>
+<script src="js/layout.js"></script>
+<script src="js/global.js"></script>
 </body>
 </html>
