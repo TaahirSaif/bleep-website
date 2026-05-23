@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════
-   BLEEP v2 — SHARED LAYOUT
+   BLEEP v2 — SHARED LAYOUT  (updated with Haven App)
 ═══════════════════════════════════════════════════ */
 
 const NAV_HTML = `
@@ -16,7 +16,7 @@ const NAV_HTML = `
   <ul class="nav-links">
     <li><a href="index.html">Home</a></li>
     <li><a href="technology.html">Technology</a></li>
-    <li><a href="superapp.html">Haven App</a></li>
+    <li><a href="superapp.html">Haven</a></li>
     <li><a href="bridge.html">Bridge</a></li>
     <li><a href="ecosystem.html">Ecosystem</a></li>
     <li><a href="developers.html">Developers</a></li>
@@ -29,8 +29,13 @@ const NAV_HTML = `
       <span class="nav-status-dot"></span>
       Testnet Live
     </div>
+    <a href="haven-app.html" class="btn-nav" style="background:linear-gradient(135deg,#00e5ff,#00b8d9);">
+      ⚡ Launch App
+    </a>
     <a href="https://drive.google.com/file/d/1Uu4pGVgU3CxtcZViEPpWF8UKeBt1I5tb/view"
-       target="_blank" class="btn-nav">Whitepaper</a>
+       target="_blank" class="btn-nav" style="background:transparent;color:#00e5ff;border:1px solid rgba(0,229,255,0.3);">
+      Whitepaper
+    </a>
   </div>
 
   <button class="nav-hamburger" aria-label="Menu">
@@ -47,6 +52,7 @@ const NAV_HTML = `
   <a href="developers.html">Developers</a>
   <a href="team.html">Team</a>
   <a href="blog.html">Blog</a>
+  <a href="haven-app.html" style="color:#00e5ff;font-weight:500;">⚡ Launch App</a>
   <a href="https://drive.google.com/file/d/1Uu4pGVgU3CxtcZViEPpWF8UKeBt1I5tb/view" target="_blank">Whitepaper ↗</a>
 </div>
 `;
@@ -69,6 +75,17 @@ const FOOTER_HTML = `
           <span class="badge badge-am">Security Level 5</span>
           <span class="badge badge-em">Audit Complete</span>
         </div>
+        <div style="margin-top:20px">
+          <a href="haven-app.html"
+             style="display:inline-flex;align-items:center;gap:8px;background:#00e5ff;color:#000408;
+                    padding:11px 22px;border-radius:8px;font-family:inherit;font-size:10px;
+                    font-weight:500;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
+                    transition:all .2s;"
+             onmouseover="this.style.background='#33eeff'"
+             onmouseout="this.style.background='#00e5ff'">
+            ⚡ Launch BLEEP Haven App
+          </a>
+        </div>
       </div>
       <div class="footer-col">
         <h5>Protocol</h5>
@@ -83,7 +100,8 @@ const FOOTER_HTML = `
       <div class="footer-col">
         <h5>Product</h5>
         <ul>
-          <li><a href="superapp.html">BLEEP Haven</a></li>
+          <li><a href="haven-app.html">⚡ Launch Haven App</a></li>
+          <li><a href="superapp.html">About Haven</a></li>
           <li><a href="superapp.html#modules">6 Modules</a></li>
           <li><a href="superapp.html#roadmap">Roadmap</a></li>
           <li><a href="developers.html">Developers</a></li>
@@ -106,6 +124,7 @@ const FOOTER_HTML = `
       <div class="footer-badges">
         <span class="badge badge-q">99.4% Rust</span>
         <span class="badge badge-em badge-live">Testnet Live</span>
+        <span class="badge badge-q">Haven App Live</span>
       </div>
     </div>
   </div>
@@ -119,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const ftTarget = document.getElementById('footer-inject');
   if (ftTarget) ftTarget.innerHTML = FOOTER_HTML;
 
-  // Active nav
+  // Active nav highlight
   setTimeout(() => {
     const path = window.location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.nav-links a, .mobile-menu a').forEach(a => {
@@ -130,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, 10);
 
-  // Nav scroll
+  // Nav scroll shadow
   const mainNav = document.getElementById('main-nav');
   if (mainNav) {
     window.addEventListener('scroll', () => {
@@ -138,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
-  // Mobile menu
+  // Mobile menu toggle
   setTimeout(() => {
     const ham = document.querySelector('.nav-hamburger');
     const mob = document.querySelector('.mobile-menu');
