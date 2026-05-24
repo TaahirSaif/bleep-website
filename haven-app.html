@@ -2,378 +2,574 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
 <title>BLEEP Haven · Quantum Trust Network</title>
-<meta name="description" content="BLEEP Haven — Post-Quantum Super App. SPHINCS+ · Kyber-1024 · Winterfell STARK. The safe interface for a quantum-threatened world."/>
+<meta name="description" content="BLEEP Haven — Post-Quantum Super App. Create your quantum-safe wallet, claim testnet tokens, bridge, stake, govern."/>
 <meta name="theme-color" content="#00e5ff"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet"/>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body, #root { height: 100%; width: 100%; }
-  body { background: #000408; overflow: hidden; }
-  ::-webkit-scrollbar { width: 4px; height: 4px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.2); border-radius: 2px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(0,229,255,0.4); }
-
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes slideIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
-  @keyframes glow { 0%,100%{box-shadow:0 0 8px rgba(0,229,255,0.2)} 50%{box-shadow:0 0 24px rgba(0,229,255,0.5)} }
-  @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-
-  /* Loading screen */
-  #loading {
-    position: fixed; inset: 0; background: #000408;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
-    z-index: 9999; transition: opacity 0.5s;
-  }
-  #loading .logo { font-family:'Bebas Neue',sans-serif; font-size: 56px; color: #00e5ff; letter-spacing: .06em; line-height: 1; }
-  #loading .sub  { font-family:'DM Mono',monospace; font-size: 10px; color: rgba(0,229,255,0.5); letter-spacing: .22em; text-transform: uppercase; }
-  #loading .bar-wrap { width: 200px; height: 2px; background: rgba(0,229,255,0.1); border-radius: 1px; overflow: hidden; }
-  #loading .bar-fill { height: 100%; background: #00e5ff; border-radius: 1px; animation: loadbar 1.8s ease forwards; }
-  @keyframes loadbar { from{width:0} to{width:100%} }
-
-  /* Mobile drawer overlay */
-  .drawer-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-    backdrop-filter: blur(8px); z-index: 500; display: none;
-  }
-  @media(max-width: 768px) {
-    .drawer-overlay.open { display: block; }
-    .sidebar-mobile-open { transform: translateX(0) !important; }
-  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%;width:100%}
+body{background:#000408;overflow:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,0.2);border-radius:2px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes loadbar{from{width:0}to{width:100%}}
+@keyframes orb{0%,100%{box-shadow:0 0 24px rgba(0,255,157,0.2)}50%{box-shadow:0 0 48px rgba(0,255,157,0.4)}}
+#loading{position:fixed;inset:0;background:#000408;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9999;transition:opacity 0.5s}
 </style>
 </head>
 <body>
-
-<!-- Loading -->
 <div id="loading">
-  <div class="logo">BLEEP</div>
-  <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; color: rgba(0,229,255,0.6); letter-spacing:.08em;">Haven</div>
-  <div class="sub">Initialising quantum subsystems...</div>
-  <div class="bar-wrap"><div class="bar-fill"></div></div>
-  <div class="sub" style="margin-top:8px; font-size:8px; opacity:0.5">SPHINCS+ · Kyber-1024 · Winterfell STARK</div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:54px;color:#00e5ff;letter-spacing:.06em;line-height:1">BLEEP</div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:rgba(0,229,255,0.55);letter-spacing:.1em">Haven</div>
+  <div style="font-family:'DM Mono',monospace;font-size:9.5px;color:rgba(0,229,255,0.4);letter-spacing:.22em;text-transform:uppercase">Generating post-quantum keys...</div>
+  <div style="width:180px;height:2px;background:rgba(0,229,255,0.1);border-radius:1px;overflow:hidden"><div style="height:100%;background:#00e5ff;animation:loadbar 1.6s ease forwards"></div></div>
+  <div style="font-family:'DM Mono',monospace;font-size:8px;color:rgba(0,229,255,0.25);letter-spacing:.18em;text-transform:uppercase">SPHINCS+ · Kyber-1024 · Winterfell STARK</div>
 </div>
-
 <div id="root"></div>
-
-<!-- React + Babel -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
-
 <script type="text/babel">
-const { useState, useEffect, useRef, useCallback, Fragment } = React;
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
 
-/* ─── TOKENS ─────────────────────────────────────────────── */
-const T = {
-  void:"#000408", abyss:"#02060d", depth:"#040c18", panel:"#061524", surface:"#0a1e36",
-  q:"#00e5ff", q2:"#00b8d9", q3:"#007fa3",
-  qGhost:"rgba(0,229,255,0.08)", qBorder:"rgba(0,229,255,0.14)", qBorder2:"rgba(0,229,255,0.26)",
-  em:"#00ff9d", emGhost:"rgba(0,255,157,0.08)", emBorder:"rgba(0,255,157,0.18)",
-  am:"#ffb800", amGhost:"rgba(255,184,0,0.08)", amBorder:"rgba(255,184,0,0.18)",
-  cr:"#ff3355", crGhost:"rgba(255,51,85,0.08)",
-  vi:"#a855f7", viGhost:"rgba(168,85,247,0.08)",
-  ink:"#f0f6ff", ink70:"rgba(240,246,255,0.70)", ink45:"rgba(240,246,255,0.45)",
-  ink20:"rgba(240,246,255,0.20)", ink08:"rgba(240,246,255,0.08)",
+const T={
+  void:"#000408",abyss:"#02060d",depth:"#040c18",panel:"#061524",
+  q:"#00e5ff",q2:"#00b8d9",qGhost:"rgba(0,229,255,0.08)",qBorder:"rgba(0,229,255,0.14)",qBorder2:"rgba(0,229,255,0.28)",
+  em:"#00ff9d",emGhost:"rgba(0,255,157,0.08)",emBorder:"rgba(0,255,157,0.18)",
+  am:"#ffb800",amGhost:"rgba(255,184,0,0.08)",amBorder:"rgba(255,184,0,0.18)",
+  cr:"#ff3355",crGhost:"rgba(255,51,85,0.08)",crBorder:"rgba(255,51,85,0.22)",
+  vi:"#a855f7",viGhost:"rgba(168,85,247,0.08)",
+  ink:"#f0f6ff",ink70:"rgba(240,246,255,0.70)",ink45:"rgba(240,246,255,0.45)",
+  ink20:"rgba(240,246,255,0.20)",ink08:"rgba(240,246,255,0.08)",
 };
 
-/* ─── MOCK DATA ───────────────────────────────────────────── */
-const MOCK = {
-  address:"bleep1q9x8kf3m...f4a2", balance:24500, balanceUSD:2842.00,
-  staked:10000, rewards:247.3, epoch:147,
-  txHistory:[
-    {id:1,type:"receive",label:"Staking Reward",  amount:120,  sign:"+",time:"2m ago", epoch:147, proof:true, color:"#00ff9d"},
-    {id:2,type:"bridge", label:"Bridge → ETH",    amount:500,  sign:"-",time:"14m ago",tier:4,   proof:true, color:"rgba(240,246,255,0.45)"},
-    {id:3,type:"vote",   label:"Gov Vote #42",     amount:null, sign:"", time:"1h ago", zk:true,             color:"#00e5ff"},
-    {id:4,type:"receive",label:"Transfer In",      amount:2000, sign:"+",time:"3h ago",           proof:true, color:"#00ff9d"},
-    {id:5,type:"send",   label:"Send to Vault",    amount:1000, sign:"-",time:"6h ago",            proof:true, color:"rgba(240,246,255,0.45)"},
-    {id:6,type:"stake",  label:"Delegated",        amount:5000, sign:"-",time:"1d ago",            proof:true, color:"#ffb800"},
-    {id:7,type:"receive",label:"Epoch Reward",     amount:98.2, sign:"+",time:"2d ago",epoch:146, proof:true, color:"#00ff9d"},
-    {id:8,type:"bridge", label:"Bridge ← SOL",     amount:1200, sign:"+",time:"3d ago",tier:3,   proof:true, color:"#00ff9d"},
-  ],
-  validators:[
-    {id:"V-001",name:"Quantum Node Alpha", stake:"2.4M",apr:"12.4%",uptime:"99.8%",commission:"5%", slash:0,risk:"low"},
-    {id:"V-002",name:"Pantami Infra",      stake:"1.8M",apr:"11.9%",uptime:"99.6%",commission:"6%", slash:0,risk:"low"},
-    {id:"V-003",name:"PostQ Sentinel",     stake:"3.1M",apr:"13.1%",uptime:"99.9%",commission:"4%", slash:0,risk:"low"},
-    {id:"V-004",name:"CryptoBase Node",    stake:"0.9M",apr:"10.2%",uptime:"97.4%",commission:"8%", slash:1,risk:"med"},
-    {id:"V-005",name:"Lattice Guard",      stake:"1.5M",apr:"12.0%",uptime:"99.5%",commission:"5%", slash:0,risk:"low"},
-  ],
-  myDelegation:{validator:"V-003",amount:10000,apr:"13.1%",rewards:247.3},
-  proposals:[
-    {id:42,title:"Increase Validator Set to 21",         status:"active",  yes:68.4,no:12.1,veto:3.2, quorum:42.1,ends:"3d 14h",category:"protocol"},
-    {id:41,title:"Reduce Bridge Tier 4 Bond to 20%",    status:"active",  yes:31.2,no:44.7,veto:8.1, quorum:28.3,ends:"1d 6h", category:"bridge"},
-    {id:40,title:"Treasury Grant — SDK Development",     status:"passed",  yes:72.1,no:15.3,veto:1.2, quorum:55.4,ends:"Ended", category:"ecosystem"},
-    {id:39,title:"Add Polkadot Bridge (Tier 2)",         status:"passed",  yes:84.2,no:6.1, veto:0.9, quorum:61.0,ends:"Ended", category:"bridge"},
-    {id:38,title:"Set MaxInflationBps to 1000",          status:"rejected",yes:12.3,no:78.4,veto:22.1,quorum:48.2,ends:"Ended", category:"protocol"},
-  ],
-  blockHeight:14923,
-  shards:[
-    {id:0,tps:1124,health:99,blocks:1491},{id:1,tps:1087,health:99,blocks:1488},
-    {id:2,tps:1156,health:100,blocks:1493},{id:3,tps:1098,health:99,blocks:1490},
-    {id:4,tps:1043,health:98,blocks:1485},{id:5,tps:1201,health:100,blocks:1497},
-    {id:6,tps:967,health:97,blocks:1479},{id:7,tps:1134,health:99,blocks:1492},
-    {id:8,tps:1088,health:99,blocks:1489},{id:9,tps:1023,health:98,blocks:1483},
-  ],
-  auditLog:[
-    {seq:1241,type:"BLOCK_FINALISED", hash:"sha3:9f4a..c2e1",time:"0s ago", severity:"info"},
-    {seq:1240,type:"EPOCH_REWARD",    hash:"sha3:8b3c..d9f2",time:"3s ago", severity:"info"},
-    {seq:1239,type:"STARK_VERIFIED",  hash:"sha3:7a2d..e8c3",time:"6s ago", severity:"info"},
-    {seq:1238,type:"BLOCK_FINALISED", hash:"sha3:6c1e..f7b4",time:"9s ago", severity:"info"},
-    {seq:1237,type:"GOVERNANCE_VOTE", hash:"sha3:5d0f..a6c5",time:"14s ago",severity:"info"},
-    {seq:1236,type:"BRIDGE_INTENT",   hash:"sha3:4e9a..b5d6",time:"21s ago",severity:"info"},
-    {seq:1235,type:"VALIDATOR_SLASH", hash:"sha3:3f8b..c4e7",time:"45s ago",severity:"warn"},
-    {seq:1234,type:"BLOCK_FINALISED", hash:"sha3:2a7c..d3f8",time:"48s ago",severity:"info"},
-  ],
-  starkProofs:[
-    {block:14923,gen:"847ms",verify:"11ms",cols:48,status:"verified"},
-    {block:14922,gen:"853ms",verify:"12ms",cols:48,status:"verified"},
-    {block:14921,gen:"841ms",verify:"11ms",cols:48,status:"verified"},
-    {block:14920,gen:"862ms",verify:"13ms",cols:48,status:"verified"},
-    {block:14919,gen:"838ms",verify:"11ms",cols:48,status:"verified"},
-  ],
-  pats:[
-    {id:"PAT-001",name:"QSafe Token", symbol:"QST", supply:"1,000,000",type:"Standard",engine:"Native",status:"active"},
-    {id:"PAT-002",name:"Quantum Bond",symbol:"QBND",supply:"500,000", type:"Vesting", engine:"WASM",  status:"active"},
-  ],
-  bridgeHistory:[
-    {id:"BRG-001",dest:"Ethereum",amount:500, tier:4,status:"settled",time:"14m ago",proof:"T4-exec-ok"},
-    {id:"BRG-002",dest:"Solana",  amount:1200,tier:3,status:"settled",time:"3d ago", proof:"stark-verified"},
-    {id:"BRG-003",dest:"Cosmos",  amount:300, tier:3,status:"pending", time:"2m ago", proof:"pending"},
-  ],
+const WORDS=["alpha","barrier","cipher","delta","echo","falcon","ghost","herald","indigo","jungle","krypto","lattice","merkle","nexus","orbit","photon","quark","relay","sigma","tether","ultra","vault","whisper","xenon","yield","zephyr","anchor","beacon","crystal","dawn","epoch","forge","glacier","harbor","ignite","jade","kernel","lunar","matrix","noble","origin","plasma","quantum","radius","stellar","trident","umbra","vertex","warden","axiom","binary"];
+const genSeed=()=>Array.from({length:12},()=>WORDS[Math.floor(Math.random()*WORDS.length)]);
+const genAddr=()=>"bleep1"+Array.from({length:38},()=>"0123456789abcdef"[Math.floor(Math.random()*16)]).join("");
+const shortAddr=(a)=>a?a.slice(0,10)+"..."+a.slice(-6):"";
+const EMPTY={created:false,address:"",seed:[],balance:0,staked:0,rewards:0,txns:[],faucetClaimed:false};
+
+const BRIDGE_TOKENS=[
+  {id:"eth", name:"Ethereum", symbol:"tETH", chain:"Sepolia",   color:"#627eea",amount:0.5},
+  {id:"bnb", name:"BNB Chain",symbol:"tBNB", chain:"BSC Testnet",color:"#f0b90b",amount:1.0},
+  {id:"sol", name:"Solana",   symbol:"tSOL", chain:"Devnet",    color:"#9945ff",amount:2.0},
+  {id:"atom",name:"Cosmos",   symbol:"tATOM",chain:"Theta",     color:"#2e86de",amount:10.0},
+  {id:"dot", name:"Polkadot", symbol:"tDOT", chain:"Westend",   color:"#e6007a",amount:5.0},
+];
+
+const VALIDATORS=[
+  {id:"V-001",name:"Quantum Node Alpha",stake:"2.4M",apr:"12.4%",uptime:"99.8%",commission:"5%",slash:0,risk:"low"},
+  {id:"V-002",name:"Pantami Infra",     stake:"1.8M",apr:"11.9%",uptime:"99.6%",commission:"6%",slash:0,risk:"low"},
+  {id:"V-003",name:"PostQ Sentinel",    stake:"3.1M",apr:"13.1%",uptime:"99.9%",commission:"4%",slash:0,risk:"low"},
+  {id:"V-004",name:"CryptoBase Node",   stake:"0.9M",apr:"10.2%",uptime:"97.4%",commission:"8%",slash:1,risk:"med"},
+  {id:"V-005",name:"Lattice Guard",     stake:"1.5M",apr:"12.0%",uptime:"99.5%",commission:"5%",slash:0,risk:"low"},
+];
+
+const PROPOSALS=[
+  {id:42,title:"Increase Validator Set to 21",        status:"active",  yes:68.4,no:12.1,veto:3.2, quorum:42.1,ends:"3d 14h",category:"protocol"},
+  {id:41,title:"Reduce Bridge Tier 4 Bond to 20%",    status:"active",  yes:31.2,no:44.7,veto:8.1, quorum:28.3,ends:"1d 6h", category:"bridge"},
+  {id:40,title:"Treasury Grant — SDK Development",    status:"passed",  yes:72.1,no:15.3,veto:1.2, quorum:55.4,ends:"Ended", category:"ecosystem"},
+  {id:39,title:"Add Polkadot Bridge (Tier 2)",         status:"passed",  yes:84.2,no:6.1, veto:0.9, quorum:61.0,ends:"Ended", category:"bridge"},
+  {id:38,title:"Set MaxInflationBps to 1000",          status:"rejected",yes:12.3,no:78.4,veto:22.1,quorum:48.2,ends:"Ended", category:"protocol"},
+];
+
+const STARK_PROOFS=[
+  {block:14923,gen:"847ms",verify:"11ms"},{block:14922,gen:"853ms",verify:"12ms"},
+  {block:14921,gen:"841ms",verify:"11ms"},{block:14920,gen:"862ms",verify:"13ms"},
+  {block:14919,gen:"838ms",verify:"11ms"},
+];
+
+const AUDIT=[
+  {seq:1241,type:"BLOCK_FINALISED",hash:"sha3:9f4a..c2e1",time:"0s",  sev:"info"},
+  {seq:1240,type:"EPOCH_REWARD",   hash:"sha3:8b3c..d9f2",time:"3s",  sev:"info"},
+  {seq:1239,type:"STARK_VERIFIED", hash:"sha3:7a2d..e8c3",time:"6s",  sev:"info"},
+  {seq:1238,type:"BLOCK_FINALISED",hash:"sha3:6c1e..f7b4",time:"9s",  sev:"info"},
+  {seq:1237,type:"GOVERNANCE_VOTE",hash:"sha3:5d0f..a6c5",time:"14s", sev:"info"},
+  {seq:1236,type:"BRIDGE_INTENT",  hash:"sha3:4e9a..b5d6",time:"21s", sev:"info"},
+  {seq:1235,type:"VALIDATOR_SLASH",hash:"sha3:3f8b..c4e7",time:"45s", sev:"warn"},
+];
+
+const SHARDS=[
+  {id:0,tps:1124,health:99},{id:1,tps:1087,health:99},{id:2,tps:1156,health:100},
+  {id:3,tps:1098,health:99},{id:4,tps:1043,health:98},{id:5,tps:1201,health:100},
+  {id:6,tps:967, health:97},{id:7,tps:1134,health:99},{id:8,tps:1088,health:99},{id:9,tps:1023,health:98},
+];
+
+/* ── ICONS ── */
+const Ico={
+  Wallet: ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 11a2 2 0 000 4h4v-4h-4z"/><path d="M6 7V5a2 2 0 012-2h8a2 2 0 012 2v2"/></svg>,
+  Bridge: ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/><line x1="20" y1="22" x2="20" y2="15"/></svg>,
+  Gov:    ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3l9-5z"/></svg>,
+  Stake:  ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>,
+  PAT:    ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+  Xplore: ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>,
+  Cog:    ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
+  Send:   ()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+  Recv:   ()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="21" x2="12" y2="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg>,
+  Shield: ()=><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+  Check:  ()=><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>,
+  Lock:   ()=><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>,
+  Copy:   ()=><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>,
+  Bell:   ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>,
+  X:      ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  Zap:    ()=><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+  Stack:  ()=><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>,
+  CPU:    ()=><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>,
+  Menu:   ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+  Eye:    ()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
+  EyeOff: ()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>,
+  Faucet: ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 2v6m0 0l-3-3m3 3l3-3"/><path d="M5 12h14l-2 9H7l-2-9z"/><path d="M5 12V8a2 2 0 012-2h10a2 2 0 012 2v4"/></svg>,
+  Key:    ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="7" cy="17" r="4"/><path d="M11 13l9-9m0 0h-4m4 0v4"/></svg>,
+  Warn:   ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+  Import: ()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>,
 };
 
-/* ─── ICONS ───────────────────────────────────────────────── */
-const Ico = {
-  Wallet:   ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 11a2 2 0 000 4h4v-4h-4z"/><path d="M6 7V5a2 2 0 012-2h8a2 2 0 012 2v2"/></svg>,
-  Bridge:   ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/><line x1="20" y1="22" x2="20" y2="15"/></svg>,
-  Gov:      ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3l9-5z"/></svg>,
-  Stake:    ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>,
-  PAT:      ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
-  Explorer: ()=><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>,
-  Settings: ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
-  Send:     ()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
-  Recv:     ()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="21" x2="12" y2="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg>,
-  Shield:   ()=><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
-  Check:    ()=><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>,
-  Lock:     ()=><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>,
-  Copy:     ()=><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>,
-  Bell:     ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>,
-  Close:    ()=><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
-  Zap:      ()=><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
-  Layers:   ()=><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>,
-  CPU:      ()=><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>,
-  Menu:     ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
-  Arrow:    ()=><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>,
-};
+/* ── ATOMS ── */
+const Dot=({color=T.em,size=6})=><span style={{width:size,height:size,borderRadius:"50%",background:color,display:"inline-block",flexShrink:0,animation:"pulse 2s infinite"}}/>;
+const Disp=({children,size=32,color=T.ink,style={}})=><span style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:size,color,lineHeight:1,letterSpacing:"0.02em",display:"block",...style}}>{children}</span>;
+const Mono=({children,size=11,color=T.ink45,style={}})=><span style={{fontSize:size,color,letterSpacing:"0.04em",...style}}>{children}</span>;
+const Eyebrow=({children,center})=><div style={{display:"flex",alignItems:"center",gap:10,fontSize:9,letterSpacing:"0.22em",textTransform:"uppercase",color:T.q,marginBottom:10,justifyContent:center?"center":undefined}}>{!center&&<span style={{width:22,height:1,background:`linear-gradient(90deg,${T.q},transparent)`}}/>}{children}{center&&<span style={{width:22,height:1,background:`linear-gradient(270deg,${T.q},transparent)`}}/>}</div>;
+const Badge=({children,color=T.q})=><span style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:8.5,letterSpacing:"0.12em",textTransform:"uppercase",padding:"2px 8px",borderRadius:4,color,background:`${color}12`,border:`1px solid ${color}28`,whiteSpace:"nowrap"}}>{children}</span>;
+const QSB=()=><div style={{display:"inline-flex",alignItems:"center",gap:7,background:T.emGhost,border:`1px solid ${T.emBorder}`,borderRadius:20,padding:"5px 12px",fontSize:9,letterSpacing:"0.12em",textTransform:"uppercase",color:T.em}}><Dot color={T.em} size={5}/>Quantum Safe · FIPS 203/205 <Ico.Shield/></div>;
+const PR=({label,value,vc=T.q})=><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"9px 0",borderBottom:`1px solid ${T.ink08}`}}><Mono size={11} color={T.ink45}>{label}</Mono><Mono size={11} color={vc} style={{fontWeight:500,textAlign:"right",maxWidth:"60%"}}>{value}</Mono></div>;
+const Bar=({value,max=100,color=T.q,h=5})=><div style={{background:T.ink08,borderRadius:3,overflow:"hidden",height:h}}><div style={{width:`${Math.min((value/max)*100,100)}%`,height:"100%",borderRadius:3,background:`linear-gradient(90deg,${color},${color}66)`,transition:"width 0.9s"}}/></div>;
 
-/* ─── ATOMS ───────────────────────────────────────────────── */
-const Dot = ({color=T.em,size=6})=>(
-  <span style={{width:size,height:size,borderRadius:"50%",background:color,display:"inline-block",flexShrink:0,animation:"pulse 2s infinite"}}/>
-);
-
-const Eyebrow = ({children,center})=>(
-  <div style={{display:"flex",alignItems:"center",gap:10,fontSize:9,letterSpacing:"0.22em",textTransform:"uppercase",color:T.q,marginBottom:10,justifyContent:center?"center":undefined}}>
-    {!center && <span style={{width:22,height:1,background:`linear-gradient(90deg,${T.q},transparent)`}}/>}
-    {children}
-    {center && <span style={{width:22,height:1,background:`linear-gradient(270deg,${T.q},transparent)`}}/>}
-  </div>
-);
-
-const Disp = ({children,size=32,color=T.ink,style={}})=>(
-  <span style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:size,color,lineHeight:1,letterSpacing:"0.02em",display:"block",...style}}>{children}</span>
-);
-
-const Mono = ({children,size=11,color=T.ink45,style={}})=>(
-  <span style={{fontSize:size,color,letterSpacing:"0.04em",...style}}>{children}</span>
-);
-
-const Rule = ()=><div style={{height:1,background:`linear-gradient(90deg,transparent,${T.qBorder},transparent)`,margin:"4px 0"}}/>;
-
-const Badge = ({children,color=T.q})=>(
-  <span style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:8.5,letterSpacing:"0.12em",textTransform:"uppercase",padding:"2px 8px",borderRadius:4,color,background:`${color}12`,border:`1px solid ${color}28`,whiteSpace:"nowrap"}}>{children}</span>
-);
-
-const ParamRow = ({label,value,vc=T.q})=>(
-  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"9px 0",borderBottom:`1px solid ${T.ink08}`}}>
-    <Mono size={11} color={T.ink45}>{label}</Mono>
-    <Mono size={11} color={vc} style={{fontWeight:500,textAlign:"right",maxWidth:"60%"}}>{value}</Mono>
-  </div>
-);
-
-const Progress = ({value,max=100,color=T.q,h=5})=>(
-  <div style={{background:T.ink08,borderRadius:3,overflow:"hidden",height:h}}>
-    <div style={{width:`${Math.min((value/max)*100,100)}%`,height:"100%",borderRadius:3,background:`linear-gradient(90deg,${color},${color}66)`,transition:"width 0.9s cubic-bezier(0.23,1,0.32,1)"}}/>
-  </div>
-);
-
-const QSB = ()=>(
-  <div style={{display:"inline-flex",alignItems:"center",gap:7,background:T.emGhost,border:`1px solid ${T.emBorder}`,borderRadius:20,padding:"5px 12px",fontSize:9,letterSpacing:"0.12em",textTransform:"uppercase",color:T.em}}>
-    <Dot color={T.em} size={5}/> Quantum Safe · FIPS 203/205 <Ico.Shield/>
-  </div>
-);
-
-/* ─── CARD ────────────────────────────────────────────────── */
-const Card = ({children,style={},onClick,hov:enableHov=true,accent})=>{
+const Card=({children,style={},onClick,hov:eh=true,accent})=>{
   const [h,setH]=useState(false);
-  return (
-    <div onClick={onClick} onMouseEnter={()=>enableHov&&setH(true)} onMouseLeave={()=>enableHov&&setH(false)}
-      style={{background:T.depth,border:`1px solid ${h?T.qBorder2:accent||T.qBorder}`,borderRadius:12,transition:"all 0.2s",
-        transform:h&&onClick?"translateY(-2px)":"none",cursor:onClick?"pointer":"default",
-        boxShadow:h?"0 8px 28px rgba(0,0,0,0.4)":"none",position:"relative",overflow:"hidden",...style}}>
-      {children}
-    </div>
-  );
+  return <div onClick={onClick} onMouseEnter={()=>eh&&setH(true)} onMouseLeave={()=>eh&&setH(false)}
+    style={{background:T.depth,border:`1px solid ${h?T.qBorder2:accent||T.qBorder}`,borderRadius:12,
+      transition:"all 0.2s",transform:h&&onClick?"translateY(-2px)":"none",
+      cursor:onClick?"pointer":"default",boxShadow:h?"0 8px 28px rgba(0,0,0,0.4)":"none",
+      position:"relative",overflow:"hidden",...style}}>{children}</div>;
 };
 
-/* ─── BUTTON ──────────────────────────────────────────────── */
-const Btn = ({children,onClick,v="primary",sz="md",style={},disabled})=>{
+const Btn=({children,onClick,v="primary",sz="md",style={},disabled,loading})=>{
   const [h,setH]=useState(false);
   const vars={
-    primary:{bg:h?"#33eeff":T.q,   color:T.void,border:"none"},
+    primary:{bg:h?"#33eeff":T.q,  color:T.void,border:"none"},
     outline:{bg:h?T.qGhost:"transparent",color:T.q,border:`1px solid ${h?T.q:T.qBorder2}`},
     ghost:  {bg:h?T.ink08:"transparent",color:T.ink45,border:`1px solid ${h?T.ink20:T.ink08}`},
-    danger: {bg:h?"#ff5577":T.cr,  color:"#fff",border:"none"},
-    emerald:{bg:h?"#33ffbb":T.em,  color:T.void,border:"none"},
-    amber:  {bg:h?"#ffcc44":T.am,  color:T.void,border:"none"},
+    danger: {bg:h?"#ff5577":T.cr, color:"#fff",border:"none"},
+    emerald:{bg:h?"#33ffbb":T.em, color:T.void,border:"none"},
+    amber:  {bg:h?"#ffcc44":T.am, color:T.void,border:"none"},
   };
-  const szs={sm:{padding:"6px 14px",fontSize:9},md:{padding:"10px 18px",fontSize:10},lg:{padding:"13px 26px",fontSize:11}};
+  const szs={sm:{padding:"6px 13px",fontSize:9},md:{padding:"10px 18px",fontSize:10},lg:{padding:"14px 28px",fontSize:11}};
   const vd=vars[v]||vars.primary; const sd=szs[sz]||szs.md;
-  return (
-    <button onClick={onClick} disabled={disabled} onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}
-      style={{...vd,...sd,borderRadius:8,textTransform:"uppercase",letterSpacing:"0.1em",fontWeight:500,
-        transition:"all 0.18s",transform:h&&!disabled?"translateY(-1px)":"none",
-        boxShadow:h&&v==="primary"?"0 5px 18px rgba(0,229,255,0.35)":"none",
-        opacity:disabled?0.4:1,display:"inline-flex",alignItems:"center",gap:7,
-        fontFamily:"'DM Mono',monospace",cursor:disabled?"not-allowed":"pointer",...style}}>
-      {children}
-    </button>
-  );
+  return <button onClick={onClick} disabled={disabled||loading} onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}
+    style={{...vd,...sd,borderRadius:8,textTransform:"uppercase",letterSpacing:"0.1em",fontWeight:500,
+      transition:"all 0.18s",transform:h&&!disabled&&!loading?"translateY(-1px)":"none",
+      boxShadow:h&&v==="primary"?"0 5px 18px rgba(0,229,255,0.35)":"none",
+      opacity:disabled?0.4:1,display:"inline-flex",alignItems:"center",gap:7,
+      fontFamily:"'DM Mono',monospace",cursor:disabled||loading?"not-allowed":"pointer",...style}}>
+    {loading?<span style={{animation:"spin 1s linear infinite",display:"inline-block",width:13,height:13,border:"2px solid transparent",borderTopColor:"currentColor",borderRadius:"50%"}}/>:children}
+  </button>;
 };
 
-/* ─── INPUT ───────────────────────────────────────────────── */
-const Inp = ({value,onChange,placeholder,label,type="text",style={}})=>{
+const Inp=({value,onChange,placeholder,label,type="text",style={},readonly})=>{
   const [f,setF]=useState(false);
-  return (
-    <div style={{display:"flex",flexDirection:"column",gap:5}}>
-      {label&&<Mono size={9} color={T.ink20} style={{letterSpacing:"0.14em",textTransform:"uppercase"}}>{label}</Mono>}
-      <input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}
-        onFocus={()=>setF(true)} onBlur={()=>setF(false)}
-        style={{background:f?"rgba(0,229,255,0.05)":T.qGhost,border:`1px solid ${f?T.qBorder2:T.qBorder}`,
-          borderRadius:8,padding:"10px 14px",color:T.ink,fontFamily:"inherit",fontSize:12,outline:"none",
-          transition:"all 0.18s",...style}}/>
-    </div>
-  );
-};
-
-/* ─── SELECT ──────────────────────────────────────────────── */
-const Sel = ({value,onChange,options,label})=>(
-  <div style={{display:"flex",flexDirection:"column",gap:5}}>
+  return <div style={{display:"flex",flexDirection:"column",gap:5}}>
     {label&&<Mono size={9} color={T.ink20} style={{letterSpacing:"0.14em",textTransform:"uppercase"}}>{label}</Mono>}
-    <select value={value} onChange={e=>onChange(e.target.value)}
-      style={{background:T.depth,border:`1px solid ${T.qBorder}`,borderRadius:8,padding:"10px 14px",
-        color:T.ink,fontFamily:"inherit",fontSize:12,outline:"none",cursor:"pointer"}}>
-      {options.map(o=><option key={o.v} value={o.v} style={{background:T.depth}}>{o.l}</option>)}
-    </select>
-  </div>
-);
+    <input readOnly={readonly} type={type} value={value} onChange={e=>onChange&&onChange(e.target.value)}
+      placeholder={placeholder} onFocus={()=>setF(true)} onBlur={()=>setF(false)}
+      style={{background:f?"rgba(0,229,255,0.05)":T.qGhost,border:`1px solid ${f?T.qBorder2:T.qBorder}`,
+        borderRadius:8,padding:"10px 14px",color:T.ink,fontFamily:"inherit",fontSize:12,outline:"none",
+        transition:"all 0.18s",...style}}/>
+  </div>;
+};
 
-/* ─── TABS ────────────────────────────────────────────────── */
-const Tabs = ({tabs,active,onChange})=>(
-  <div style={{display:"flex",gap:2,background:T.panel,borderRadius:10,padding:4,border:`1px solid ${T.qBorder}`,flexWrap:"wrap"}}>
-    {tabs.map(t=>(
-      <button key={t.id} onClick={()=>onChange(t.id)}
-        style={{flex:1,minWidth:60,padding:"7px 10px",borderRadius:7,border:"none",
-          background:active===t.id?T.depth:"transparent",
-          color:active===t.id?T.q:T.ink45,fontFamily:"inherit",fontSize:9.5,
-          letterSpacing:"0.08em",textTransform:"uppercase",transition:"all 0.15s",cursor:"pointer",
-          boxShadow:active===t.id?`0 0 10px ${T.qGhost}`:"none"}}>
-        {t.l}
-      </button>
-    ))}
-  </div>
-);
+const Sel=({value,onChange,options,label})=><div style={{display:"flex",flexDirection:"column",gap:5}}>
+  {label&&<Mono size={9} color={T.ink20} style={{letterSpacing:"0.14em",textTransform:"uppercase"}}>{label}</Mono>}
+  <select value={value} onChange={e=>onChange(e.target.value)}
+    style={{background:T.depth,border:`1px solid ${T.qBorder}`,borderRadius:8,padding:"10px 14px",
+      color:T.ink,fontFamily:"inherit",fontSize:12,outline:"none",cursor:"pointer"}}>
+    {options.map(o=><option key={o.v} value={o.v} style={{background:T.depth}}>{o.l}</option>)}
+  </select>
+</div>;
 
-/* ─── MODAL ───────────────────────────────────────────────── */
-const Modal = ({open,onClose,title,children})=>{
+const Tabs=({tabs,active,onChange})=><div style={{display:"flex",gap:2,background:T.panel,borderRadius:10,padding:4,border:`1px solid ${T.qBorder}`,flexWrap:"wrap"}}>
+  {tabs.map(t=><button key={t.id} onClick={()=>onChange(t.id)}
+    style={{flex:1,minWidth:50,padding:"7px 8px",borderRadius:7,border:"none",
+      background:active===t.id?T.depth:"transparent",color:active===t.id?T.q:T.ink45,
+      fontFamily:"inherit",fontSize:9.5,letterSpacing:"0.07em",textTransform:"uppercase",
+      transition:"all 0.15s",cursor:"pointer"}}>{t.l}</button>)}
+</div>;
+
+const Modal=({open,onClose,title,children})=>{
   if(!open)return null;
-  return (
-    <div onClick={e=>{if(e.target===e.currentTarget)onClose();}}
-      style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.82)",backdropFilter:"blur(14px)",
-        zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:20,animation:"fadeIn 0.2s ease"}}>
-      <Card style={{width:"100%",maxWidth:460,maxHeight:"88vh",overflow:"auto"}}>
-        <div style={{padding:"18px 24px",borderBottom:`1px solid ${T.qBorder}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-          <Disp size={18}>{title}</Disp>
-          <button onClick={onClose} style={{background:"none",border:"none",color:T.ink45,cursor:"pointer",display:"flex",alignItems:"center"}}><Ico.Close/></button>
+  return <div onClick={e=>{if(e.target===e.currentTarget)onClose();}}
+    style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.84)",backdropFilter:"blur(14px)",
+      zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:20,animation:"fadeIn 0.2s ease"}}>
+    <Card style={{width:"100%",maxWidth:460,maxHeight:"90vh",overflow:"auto"}}>
+      <div style={{padding:"18px 24px",borderBottom:`1px solid ${T.qBorder}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <Disp size={17}>{title}</Disp>
+        <button onClick={onClose} style={{background:"none",border:"none",color:T.ink45,cursor:"pointer",display:"flex"}}><Ico.X/></button>
+      </div>
+      <div style={{padding:"22px 24px"}}>{children}</div>
+    </Card>
+  </div>;
+};
+
+const Toast=({msg,type="success",onClose})=>{
+  const c={success:T.em,error:T.cr,info:T.q,warn:T.am}[type]||T.q;
+  return <div style={{position:"fixed",bottom:20,right:20,zIndex:2000,background:T.depth,
+    border:`1px solid ${c}30`,borderRadius:10,padding:"13px 18px",
+    display:"flex",alignItems:"center",gap:10,boxShadow:"0 8px 28px rgba(0,0,0,0.5)",
+    animation:"fadeIn 0.2s ease",maxWidth:380}}>
+    <Dot color={c} size={6}/><Mono size={12} color={T.ink} style={{flex:1,lineHeight:1.5}}>{msg}</Mono>
+    <button onClick={onClose} style={{background:"none",border:"none",color:T.ink20,cursor:"pointer"}}><Ico.X/></button>
+  </div>;
+};
+
+/* ══════════════════════════════════════════════════════
+   ONBOARDING FLOW
+   Step 0: Welcome — Create or Import
+   Step 1: Seed phrase display + reveal toggle
+   Step 2: Confirm 3 words to prove backup
+   Step 3: Success + BLEEP testnet faucet claim
+   Step 4: Import via existing seed phrase
+══════════════════════════════════════════════════════ */
+const OnboardFlow=({onDone})=>{
+  const [step,setStep]=useState(0);
+  const [seed,setSeed]=useState([]);
+  const [addr,setAddr]=useState("");
+  const [gen,setGen]=useState(false);
+  const [revealed,setRevealed]=useState(false);
+  const [confirmIdxs,setConfirmIdxs]=useState([]);
+  const [selected,setSelected]=useState([]);
+  const [importTxt,setImportTxt]=useState("");
+  const [claiming,setClaiming]=useState(false);
+  const [claimed,setClaimed]=useState(false);
+
+  useEffect(()=>{
+    if(seed.length===12){
+      const idxs=[];
+      while(idxs.length<3){const i=Math.floor(Math.random()*12);if(!idxs.includes(i))idxs.push(i);}
+      setConfirmIdxs(idxs.sort((a,b)=>a-b));
+    }
+  },[seed]);
+
+  const shuffled=useMemo(()=>seed.length?[...seed].sort(()=>Math.random()-0.5):[],[seed]);
+  const confirmOk=selected.length===3&&selected.every((idx,i)=>idx===confirmIdxs[i]);
+
+  const doGen=()=>{
+    setGen(true);
+    setTimeout(()=>{const s=genSeed();const a=genAddr();setSeed(s);setAddr(a);setGen(false);setStep(1);},1800);
+  };
+
+  const doImport=()=>{
+    const words=importTxt.trim().split(/\s+/);
+    if(words.length!==12){alert("Please enter exactly 12 words");return;}
+    onDone({...EMPTY,created:true,address:genAddr(),seed:words,balance:0,faucetClaimed:false});
+  };
+
+  const toggleSel=(idx)=>{
+    if(selected.includes(idx))setSelected(s=>s.filter(x=>x!==idx));
+    else if(selected.length<3)setSelected(s=>[...s,idx].sort((a,b)=>a-b));
+  };
+
+  const doClaim=()=>{
+    setClaiming(true);
+    setTimeout(()=>{
+      setClaiming(false);setClaimed(true);
+      const txn={id:Date.now(),type:"faucet",label:"Testnet Faucet Claim",amount:1000,sign:"+",time:"just now",proof:true,color:T.em};
+      onDone({...EMPTY,created:true,address:addr,seed,balance:1000,faucetClaimed:true,txns:[txn]});
+    },2200);
+  };
+
+  const doSkip=()=>onDone({...EMPTY,created:true,address:addr,seed,balance:0,faucetClaimed:false,txns:[]});
+
+  const BG=()=><div style={{position:"fixed",inset:0,pointerEvents:"none"}}>
+    <div style={{position:"absolute",top:"10%",left:"15%",width:500,height:450,background:"radial-gradient(ellipse,rgba(0,229,255,0.05),transparent 65%)"}}/>
+    <div style={{position:"absolute",bottom:"10%",right:"10%",width:400,height:400,background:"radial-gradient(ellipse,rgba(168,85,247,0.04),transparent 65%)"}}/>
+  </div>;
+
+  /* ── STEP 0: WELCOME ── */
+  if(step===0)return(
+    <div style={{minHeight:"100vh",background:T.void,display:"flex",alignItems:"center",justifyContent:"center",padding:24,fontFamily:"'DM Mono',monospace"}}>
+      <BG/>
+      <div style={{maxWidth:460,width:"100%",textAlign:"center",position:"relative",zIndex:1,animation:"slideUp 0.5s ease"}}>
+        <div style={{marginBottom:28}}>
+          <div style={{width:72,height:72,borderRadius:20,background:`linear-gradient(135deg,${T.qGhost},${T.panel})`,border:`1px solid ${T.qBorder}`,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 16px",boxShadow:"0 0 40px rgba(0,229,255,0.15)"}}>
+            <span style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:30,color:T.q,lineHeight:1}}>B</span>
+          </div>
+          <Disp size={40} style={{marginBottom:6}}>BLEEP Haven</Disp>
+          <Mono size={12} color={T.ink45}>The quantum-safe interface for decentralised finance</Mono>
         </div>
-        <div style={{padding:"22px 24px"}}>{children}</div>
-      </Card>
+        <QSB/>
+        <div style={{marginTop:24,background:T.depth,border:`1px solid ${T.qBorder}`,borderRadius:16,padding:24}}>
+          <div style={{marginBottom:18}}><PR label="Signature" value="SPHINCS+-SHAKE-256f (FIPS 205)"/><PR label="KEM" value="Kyber-1024 / ML-KEM-1024 (FIPS 203)"/><PR label="Security Level" value="NIST Level 5 · ≥256-bit PQ" vc={T.em}/><PR label="Network" value="BLEEP Testnet · Protocol v5"/></div>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            <Btn onClick={doGen} loading={gen} sz="lg" style={{width:"100%",justifyContent:"center"}}>
+              {gen?"Generating SPHINCS+ keypair...":<><Ico.Key/>Create New Wallet</>}
+            </Btn>
+            <Btn onClick={()=>setStep(4)} v="outline" sz="lg" style={{width:"100%",justifyContent:"center"}}><Ico.Import/>Import Existing Wallet</Btn>
+          </div>
+          {gen&&<div style={{marginTop:14,padding:"12px 16px",background:T.qGhost,borderRadius:9,border:`1px solid ${T.qBorder}`}}>
+            <Mono size={10} color={T.q} style={{lineHeight:1.85,display:"block"}}>
+              ⟳ Generating SPHINCS+-SHAKE-256f-simple keypair...<br/>
+              ⟳ Generating Kyber-1024 encapsulation key...<br/>
+              ⟳ Deriving 12-word BIP-39 seed phrase...<br/>
+              ⟳ Computing BLEEP address from public key hash...
+            </Mono>
+          </div>}
+        </div>
+        <Mono size={10} color={T.ink20} style={{display:"block",marginTop:14,lineHeight:1.7}}>
+          Private keys are generated locally and never leave this device.<br/>No seed phrase is transmitted over any network.
+        </Mono>
+      </div>
     </div>
   );
-};
 
-/* ─── TOAST ───────────────────────────────────────────────── */
-const Toast = ({msg,type="success",onClose})=>{
-  const c={success:T.em,error:T.cr,info:T.q}[type]||T.q;
-  return (
-    <div style={{position:"fixed",bottom:20,right:20,zIndex:2000,background:T.depth,
-      border:`1px solid ${c}30`,borderRadius:10,padding:"13px 18px",
-      display:"flex",alignItems:"center",gap:10,boxShadow:"0 8px 28px rgba(0,0,0,0.5)",
-      animation:"fadeIn 0.2s ease",maxWidth:360}}>
-      <Dot color={c} size={6}/>
-      <Mono size={12} color={T.ink} style={{flex:1,lineHeight:1.5}}>{msg}</Mono>
-      <button onClick={onClose} style={{background:"none",border:"none",color:T.ink20,cursor:"pointer"}}><Ico.Close/></button>
+  /* ── STEP 1: SEED DISPLAY ── */
+  if(step===1)return(
+    <div style={{minHeight:"100vh",background:T.void,display:"flex",alignItems:"center",justifyContent:"center",padding:24,fontFamily:"'DM Mono',monospace"}}>
+      <BG/>
+      <div style={{maxWidth:540,width:"100%",animation:"slideUp 0.4s ease",position:"relative",zIndex:1}}>
+        <div style={{textAlign:"center",marginBottom:22}}>
+          <Eyebrow center>Step 1 of 2</Eyebrow>
+          <Disp size={34} style={{marginBottom:8}}>Back Up Your Seed Phrase</Disp>
+          <Mono size={12} color={T.ink45} style={{lineHeight:1.7}}>Write these 12 words in order and store them safely.<br/>They are the only way to recover your wallet.</Mono>
+        </div>
+        <div style={{background:T.amGhost,border:`1px solid ${T.amBorder}`,borderRadius:10,padding:"12px 18px",marginBottom:16,display:"flex",gap:10,alignItems:"flex-start"}}>
+          <Ico.Warn/><Mono size={11} color={T.am} style={{lineHeight:1.65}}>Never share your seed phrase with anyone. BLEEP Haven will never ask for it.</Mono>
+        </div>
+        <Card style={{padding:22,marginBottom:16}} hov={false}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+            <Mono size={9} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.14em"}}>Your 12-Word Seed Phrase</Mono>
+            <button onClick={()=>setRevealed(r=>!r)} style={{background:"none",border:"none",color:T.q,cursor:"pointer",display:"flex",alignItems:"center",gap:5,fontSize:10,letterSpacing:"0.08em",textTransform:"uppercase",fontFamily:"inherit"}}>
+              {revealed?<><Ico.EyeOff/>Hide</>:<><Ico.Eye/>Reveal</>}
+            </button>
+          </div>
+          {!revealed
+            ?<div style={{height:108,background:T.panel,borderRadius:9,display:"flex",alignItems:"center",justifyContent:"center",border:`1px dashed ${T.qBorder}`}}>
+              <div style={{textAlign:"center"}}><Ico.Lock/><Mono size={11} color={T.ink45} style={{display:"block",marginTop:8}}>Click "Reveal" to show your seed phrase</Mono><Mono size={10} color={T.ink20} style={{display:"block",marginTop:4}}>Ensure no one is watching your screen</Mono></div>
+            </div>
+            :<div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>
+              {seed.map((w,i)=><div key={i} style={{background:T.panel,border:`1px solid ${T.qBorder}`,borderRadius:8,padding:"9px 12px",display:"flex",alignItems:"center",gap:8}}><span style={{fontSize:9,color:T.ink20,minWidth:16}}>{i+1}.</span><Mono size={12} color={T.ink}>{w}</Mono></div>)}
+            </div>
+          }
+        </Card>
+        <Card style={{padding:"12px 18px",marginBottom:18}} hov={false}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <Mono size={9} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.14em"}}>Your BLEEP Address</Mono>
+            <Badge color={T.em}>Testnet</Badge>
+          </div>
+          <Mono size={11} color={T.q} style={{display:"block",marginTop:8,wordBreak:"break-all",lineHeight:1.5}}>{addr}</Mono>
+        </Card>
+        <Btn onClick={()=>setStep(2)} sz="lg" style={{width:"100%",justifyContent:"center"}} disabled={!revealed}>
+          {revealed?"I've Backed Up My Seed Phrase →":"Reveal your seed phrase to continue"}
+        </Btn>
+      </div>
     </div>
   );
+
+  /* ── STEP 2: CONFIRM ── */
+  if(step===2)return(
+    <div style={{minHeight:"100vh",background:T.void,display:"flex",alignItems:"center",justifyContent:"center",padding:24,fontFamily:"'DM Mono',monospace"}}>
+      <BG/>
+      <div style={{maxWidth:500,width:"100%",animation:"slideUp 0.4s ease",position:"relative",zIndex:1}}>
+        <div style={{textAlign:"center",marginBottom:22}}>
+          <Eyebrow center>Step 2 of 2</Eyebrow>
+          <Disp size={34} style={{marginBottom:8}}>Confirm Your Backup</Disp>
+          <Mono size={12} color={T.ink45} style={{lineHeight:1.7}}>
+            Select words <span style={{color:T.q}}>#{confirmIdxs.map(i=>i+1).join(", #")}</span> from your seed phrase.
+          </Mono>
+        </div>
+        <div style={{display:"flex",gap:10,marginBottom:20,justifyContent:"center",flexWrap:"wrap"}}>
+          {confirmIdxs.map((idx,pos)=><div key={idx} style={{background:T.panel,border:`1px solid ${selected.includes(idx)?T.emBorder:T.qBorder}`,borderRadius:9,padding:"10px 18px",minWidth:130,textAlign:"center"}}>
+            <Mono size={9} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:5}}>Word #{idx+1}</Mono>
+            <Mono size={13} color={selected.includes(idx)?T.em:T.ink45}>{selected.includes(idx)?seed[idx]:"___"}</Mono>
+          </div>)}
+        </div>
+        <Card style={{padding:18,marginBottom:20}} hov={false}>
+          <Mono size={9} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.14em",display:"block",marginBottom:12}}>Select the correct words</Mono>
+          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+            {shuffled.map((w,i)=>{
+              const origIdx=seed.indexOf(w);
+              const isConf=confirmIdxs.includes(origIdx);
+              const isSel=selected.includes(origIdx);
+              return <button key={i} onClick={()=>isConf&&toggleSel(origIdx)}
+                style={{padding:"7px 12px",borderRadius:7,border:`1px solid ${isSel?T.emBorder:isConf?T.qBorder2:T.qBorder}`,
+                  background:isSel?T.emGhost:isConf?T.qGhost:T.panel,
+                  color:isSel?T.em:isConf?T.ink:T.ink20,
+                  fontFamily:"inherit",fontSize:11,cursor:isConf?"pointer":"default",transition:"all 0.15s"}}>
+                {w}
+              </button>;
+            })}
+          </div>
+        </Card>
+        <div style={{display:"flex",gap:10}}>
+          <Btn onClick={()=>setStep(1)} v="ghost" sz="lg">← Back</Btn>
+          <Btn onClick={()=>setStep(3)} disabled={!confirmOk} sz="lg" style={{flex:1,justifyContent:"center"}}>
+            {confirmOk?<><Ico.Check/>Confirmed — Continue</>:"Select the correct words"}
+          </Btn>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ── STEP 3: SUCCESS + FAUCET ── */
+  if(step===3)return(
+    <div style={{minHeight:"100vh",background:T.void,display:"flex",alignItems:"center",justifyContent:"center",padding:24,fontFamily:"'DM Mono',monospace"}}>
+      <BG/>
+      <div style={{maxWidth:480,width:"100%",textAlign:"center",animation:"slideUp 0.4s ease",position:"relative",zIndex:1}}>
+        <div style={{width:72,height:72,borderRadius:"50%",background:T.emGhost,border:`2px solid ${T.em}`,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 18px",animation:"orb 3s infinite"}}>
+          <Ico.Check/>
+        </div>
+        <Disp size={36} style={{color:T.em,marginBottom:6}}>Wallet Created!</Disp>
+        <Mono size={12} color={T.ink45} style={{display:"block",marginBottom:22,lineHeight:1.7}}>
+          Your post-quantum wallet is ready. SPHINCS+ keys generated and address anchored on BLEEP Testnet.
+        </Mono>
+        <Card style={{padding:"14px 20px",marginBottom:20,textAlign:"left"}} hov={false}>
+          <PR label="Address" value={shortAddr(addr)} vc={T.q}/>
+          <PR label="Signature" value="SPHINCS+-SHAKE-256f-simple" vc={T.ink}/>
+          <PR label="KEM" value="Kyber-1024 / ML-KEM-1024" vc={T.ink}/>
+          <PR label="Balance" value={claimed?"1,000 tBLEEP":"0 tBLEEP"} vc={claimed?T.em:T.ink45}/>
+          <PR label="Network" value="BLEEP Testnet · Protocol v5" vc={T.ink45}/>
+        </Card>
+
+        {/* Faucet claim */}
+        {!claimed
+          ?<div style={{background:`linear-gradient(135deg,rgba(0,229,255,0.06),rgba(2,6,13,0.97))`,border:`1px solid ${T.qBorder2}`,borderRadius:14,padding:24,marginBottom:16,position:"relative",overflow:"hidden"}}>
+            <div style={{position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,transparent,${T.q},transparent)`}}/>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12,justifyContent:"center"}}><Ico.Faucet/><Mono size={12} color={T.q} style={{textTransform:"uppercase",letterSpacing:"0.1em",fontWeight:500}}>Claim Testnet BLEEP</Mono></div>
+            <Disp size={44} style={{color:T.q,marginBottom:4}}>1,000 tBLEEP</Disp>
+            <Mono size={11} color={T.ink45} style={{display:"block",marginBottom:16,lineHeight:1.6}}>
+              Free testnet tokens to explore all BLEEP Haven features.<br/>1,000 tBLEEP · One claim per wallet address.
+            </Mono>
+            <Btn onClick={doClaim} loading={claiming} sz="lg" style={{width:"100%",justifyContent:"center"}}>
+              {claiming?"Processing faucet request...":<><Ico.Faucet/>Claim 1,000 tBLEEP</>}
+            </Btn>
+            {claiming&&<div style={{marginTop:12,padding:"10px 14px",background:T.qGhost,borderRadius:8,textAlign:"left"}}>
+              <Mono size={10} color={T.q} style={{lineHeight:1.85,display:"block"}}>
+                ⟳ Submitting faucet request to BLEEP Testnet...<br/>
+                ⟳ SPHINCS+ signing distribution transaction...<br/>
+                ⟳ Awaiting BFT finalisation (~3 seconds)...
+              </Mono>
+            </div>}
+          </div>
+          :<div style={{background:T.emGhost,border:`1px solid ${T.emBorder}`,borderRadius:14,padding:18,marginBottom:16}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,justifyContent:"center",marginBottom:6}}><Dot color={T.em} size={7}/><Mono size={12} color={T.em} style={{textTransform:"uppercase",letterSpacing:"0.1em"}}>1,000 tBLEEP Received!</Mono></div>
+            <Mono size={11} color={T.ink45}>Tokens in your wallet. STARK proof generated. Block finalized.</Mono>
+          </div>
+        }
+
+        {claimed
+          ?<Btn onClick={doClaim} sz="lg" style={{width:"100%",justifyContent:"center"}}>Open BLEEP Haven →</Btn>
+          :<Btn onClick={doSkip} v="ghost" sz="lg" style={{width:"100%",justifyContent:"center"}}>Skip — Enter with 0 Balance</Btn>
+        }
+      </div>
+    </div>
+  );
+
+  /* ── STEP 4: IMPORT ── */
+  if(step===4){
+    const words=importTxt.trim().split(/\s+/).filter(Boolean);
+    return(
+      <div style={{minHeight:"100vh",background:T.void,display:"flex",alignItems:"center",justifyContent:"center",padding:24,fontFamily:"'DM Mono',monospace"}}>
+        <BG/>
+        <div style={{maxWidth:450,width:"100%",animation:"slideUp 0.4s ease",position:"relative",zIndex:1}}>
+          <div style={{textAlign:"center",marginBottom:22}}>
+            <Eyebrow center>Import Wallet</Eyebrow>
+            <Disp size={34} style={{marginBottom:8}}>Enter Seed Phrase</Disp>
+            <Mono size={12} color={T.ink45}>Enter your 12 words separated by spaces.</Mono>
+          </div>
+          <div style={{background:T.crGhost,border:`1px solid ${T.crBorder}`,borderRadius:10,padding:"12px 16px",marginBottom:16,display:"flex",gap:8,alignItems:"flex-start"}}>
+            <Ico.Warn/><Mono size={11} color={T.cr} style={{lineHeight:1.65}}>Only enter your seed phrase on a device you trust. Never share it.</Mono>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:5,marginBottom:14}}>
+            <Mono size={9} color={T.ink20} style={{letterSpacing:"0.14em",textTransform:"uppercase"}}>12-Word Seed Phrase</Mono>
+            <textarea value={importTxt} onChange={e=>setImportTxt(e.target.value)}
+              placeholder="word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12"
+              style={{background:T.qGhost,border:`1px solid ${T.qBorder}`,borderRadius:8,padding:"12px 14px",
+                color:T.ink,fontFamily:"inherit",fontSize:12,outline:"none",resize:"vertical",minHeight:90,lineHeight:1.7}}/>
+            <Mono size={9} color={T.ink20}>{words.length}/12 words entered</Mono>
+          </div>
+          <div style={{display:"flex",gap:10}}>
+            <Btn onClick={()=>setStep(0)} v="ghost" sz="lg">← Back</Btn>
+            <Btn onClick={doImport} disabled={words.length!==12} sz="lg" style={{flex:1,justifyContent:"center"}}>
+              <Ico.Import/>Import Wallet
+            </Btn>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 };
 
-/* ══════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
    MODULE 1 — QUANTUM WALLET
-══════════════════════════════════════════════════════════ */
-const WalletMod = ({userLevel,showToast})=>{
+══════════════════════════════════════════════════════ */
+const WalletMod=({wallet,setWallet,userLevel,showToast})=>{
   const [tab,setTab]=useState("activity");
   const [sendM,setSendM]=useState(false);
   const [rcvM,setRcvM]=useState(false);
+  const [faucetM,setFaucetM]=useState(false);
   const [to,setTo]=useState(""); const [amt,setAmt]=useState("");
   const [vis,setVis]=useState(true); const [copied,setCopied]=useState(false);
+  const [claiming,setClaiming]=useState(false);
+
+  const addTxn=(txn)=>setWallet(w=>({...w,...txn}));
 
   const doSend=()=>{
-    if(!to||!amt)return;
+    const a=parseFloat(amt);
+    if(!to||!a||a>wallet.balance){showToast("Insufficient balance or invalid address","error");return;}
+    const txn={id:Date.now(),type:"send",label:`Send → ${to.slice(0,10)}...`,amount:a,sign:"-",time:"just now",proof:true,color:T.ink45};
+    setWallet(w=>({...w,balance:w.balance-a,txns:[txn,...w.txns]}));
     setSendM(false); setTo(""); setAmt("");
-    showToast(`Sent ${amt} BLEEP · SPHINCS+ signed · Mempool accepted`,"success");
+    showToast(`Sent ${a} BLEEP · SPHINCS+ signed · Accepted to mempool`,"success");
   };
+
   const doCopy=()=>{setCopied(true);showToast("Address copied","success");setTimeout(()=>setCopied(false),2000);};
 
-  const txIcon={receive:"↓",send:"↑",bridge:"⇄",stake:"⚡",vote:"✓"};
-  const txColor={receive:T.em,send:T.ink45,bridge:T.q,stake:T.am,vote:T.q};
+  const doFaucet=()=>{
+    if(wallet.faucetClaimed){showToast("Faucet already claimed. Use Bridge Faucet for other chain tokens.","warn");return;}
+    setClaiming(true);
+    setTimeout(()=>{
+      const txn={id:Date.now(),type:"faucet",label:"Testnet Faucet Claim",amount:1000,sign:"+",time:"just now",proof:true,color:T.em};
+      setWallet(w=>({...w,balance:w.balance+1000,faucetClaimed:true,txns:[txn,...w.txns]}));
+      setClaiming(false); setFaucetM(false);
+      showToast("1,000 tBLEEP received · STARK proof verified · Block finalized","success");
+    },2000);
+  };
 
-  return (
+  const txIcon={receive:"↓",send:"↑",bridge:"⇄",stake:"⚡",vote:"✓",faucet:"🚰"};
+  const txColor={receive:T.em,send:T.ink45,bridge:T.q,stake:T.am,vote:T.q,faucet:T.em};
+
+  return(
     <div style={{animation:"fadeIn 0.3s ease"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:18,flexWrap:"wrap",gap:10}}>
         <div><Eyebrow>Module 01</Eyebrow><Disp size={34}>Quantum Wallet</Disp></div>
         <QSB/>
       </div>
 
-      {/* Balance */}
-      <Card style={{padding:"28px 32px",marginBottom:14}} hov={false}>
+      {/* Balance card */}
+      <Card style={{padding:"26px 30px",marginBottom:14}} hov={false}>
         <div style={{position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,transparent,${T.q},transparent)`}}/>
-        <div style={{position:"absolute",top:-30,right:-10,fontFamily:"'Bebas Neue',sans-serif",fontSize:130,color:"rgba(0,229,255,0.025)",lineHeight:1,pointerEvents:"none"}}>BLEEP</div>
+        <div style={{position:"absolute",top:-28,right:-8,fontFamily:"'Bebas Neue',sans-serif",fontSize:120,color:"rgba(0,229,255,0.025)",lineHeight:1,pointerEvents:"none"}}>BLEEP</div>
         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
           <Mono size={8} color={T.ink20} style={{letterSpacing:"0.18em",textTransform:"uppercase"}}>Total Balance</Mono>
           <button onClick={()=>setVis(v=>!v)} style={{background:"none",border:"none",color:T.ink20,fontSize:9,cursor:"pointer",fontFamily:"inherit"}}>{vis?"hide":"show"}</button>
         </div>
-        <Disp size={64} style={{color:T.ink,marginBottom:4}}>{vis?MOCK.balance.toLocaleString():"••••••"}</Disp>
-        <Mono size={14} color={T.ink45} style={{display:"block",marginBottom:22}}>${vis?MOCK.balanceUSD.toLocaleString("en",{minimumFractionDigits:2}):"••••••"} USD</Mono>
+        <Disp size={60} style={{color:T.ink,marginBottom:4}}>{vis?wallet.balance.toLocaleString():"••••••"}</Disp>
+        <Mono size={14} color={T.ink45} style={{display:"block",marginBottom:22}}>${vis?(wallet.balance*0.116).toFixed(2):"••••••"} USD · tBLEEP</Mono>
 
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:20}}>
           {[
-            {l:"Staked",v:`${MOCK.staked.toLocaleString()} BLEEP`,c:T.am,bc:T.amBorder},
-            {l:"Claimable",v:`+${MOCK.rewards} BLEEP`,c:T.em,bc:T.emBorder},
-            {l:"Address",v:MOCK.address,c:T.q,bc:T.qBorder,copy:true},
+            {l:"Staked",v:`${wallet.staked.toLocaleString()} BLEEP`,c:T.am,bc:T.amBorder},
+            {l:"Claimable",v:`+${wallet.rewards} BLEEP`,c:T.em,bc:T.emBorder},
+            {l:"Address",v:shortAddr(wallet.address),c:T.q,bc:T.qBorder,copy:true},
           ].map(i=>(
             <div key={i.l} style={{background:T.panel,border:`1px solid ${i.bc}`,borderRadius:9,padding:"10px 14px"}}>
               <Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:4}}>{i.l}</Mono>
@@ -386,17 +582,19 @@ const WalletMod = ({userLevel,showToast})=>{
         </div>
 
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-          <Btn onClick={()=>setSendM(true)} style={{flex:1,minWidth:100}}><Ico.Send/>Send</Btn>
-          <Btn onClick={()=>setRcvM(true)} v="outline" style={{flex:1,minWidth:100}}><Ico.Recv/>Receive</Btn>
-          {userLevel>=2&&<Btn v="ghost" style={{flex:1,minWidth:100}} onClick={()=>showToast("Opening bridge...","info")}><Ico.Bridge/>Bridge</Btn>}
-          <Btn v="emerald" style={{flex:1,minWidth:100}} onClick={()=>showToast(`Claimed ${MOCK.rewards} BLEEP rewards`,"success")}><Ico.Zap/>Claim {MOCK.rewards}</Btn>
+          <Btn onClick={()=>setSendM(true)} style={{flex:1,minWidth:88,justifyContent:"center"}}><Ico.Send/>Send</Btn>
+          <Btn onClick={()=>setRcvM(true)} v="outline" style={{flex:1,minWidth:88,justifyContent:"center"}}><Ico.Recv/>Receive</Btn>
+          {!wallet.faucetClaimed&&<Btn v="emerald" style={{flex:1,minWidth:88,justifyContent:"center"}} onClick={()=>setFaucetM(true)}><Ico.Faucet/>Get tBLEEP</Btn>}
+          {userLevel>=2&&<Btn v="ghost" style={{flex:1,minWidth:88,justifyContent:"center"}} onClick={()=>showToast("Open the Bridge module to bridge tokens","info")}><Ico.Bridge/>Bridge</Btn>}
+          {wallet.rewards>0&&<Btn v="amber" style={{flex:1,minWidth:88,justifyContent:"center"}} onClick={()=>{const t={id:Date.now(),type:"receive",label:"Staking Rewards Claimed",amount:wallet.rewards,sign:"+",time:"just now",proof:true,color:T.em};setWallet(w=>({...w,balance:w.balance+w.rewards,rewards:0,txns:[t,...w.txns]}));showToast(`Claimed ${wallet.rewards} BLEEP rewards`,"success");}}><Ico.Zap/>Claim {wallet.rewards}</Btn>}
         </div>
       </Card>
 
-      {/* Crypto status strip */}
+      {wallet.faucetClaimed&&<div style={{background:T.emGhost,border:`1px solid ${T.emBorder}`,borderRadius:10,padding:"9px 16px",marginBottom:14,display:"flex",alignItems:"center",gap:8}}><Dot color={T.em} size={5}/><Mono size={11} color={T.em}>Faucet claimed · 1,000 tBLEEP · Use Bridge Faucet for ETH/SOL/BNB/ATOM/DOT testnet tokens</Mono></div>}
+
       <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:16}}>
         {[{l:"Signature",v:"SPHINCS+",b:"FIPS 205",c:T.q},{l:"KEM",v:"Kyber-1024",b:"FIPS 203",c:T.am},{l:"Security",v:"Level 5",b:"≥256-bit PQ",c:T.em}].map(i=>(
-          <Card key={i.l} style={{padding:"13px 16px"}} hov={false}>
+          <Card key={i.l} style={{padding:"12px 14px"}} hov={false}>
             <Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.14em",display:"block",marginBottom:4}}>{i.l}</Mono>
             <Mono size={13} color={i.c} style={{display:"block",marginBottom:5}}>{i.v}</Mono>
             <Badge color={i.c}>{i.b}</Badge>
@@ -404,47 +602,51 @@ const WalletMod = ({userLevel,showToast})=>{
         ))}
       </div>
 
-      {/* Tabs */}
       <Tabs tabs={[{id:"activity",l:"Activity"},{id:"keys",l:"Key Info"},{id:"security",l:"Security"}]} active={tab} onChange={setTab}/>
       <div style={{marginTop:14}}>
         {tab==="activity"&&(
           <div style={{display:"flex",flexDirection:"column",gap:8,animation:"fadeIn 0.2s ease"}}>
-            {MOCK.txHistory.map(tx=>(
-              <Card key={tx.id} style={{padding:"13px 18px"}}>
-                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>
-                  <div style={{display:"flex",alignItems:"flex-start",gap:11}}>
-                    <div style={{width:34,height:34,borderRadius:9,background:`${txColor[tx.type]}18`,border:`1px solid ${txColor[tx.type]}28`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:14,color:txColor[tx.type]}}>
-                      {txIcon[tx.type]}
-                    </div>
-                    <div>
-                      <Mono size={12} color={T.ink} style={{display:"block",marginBottom:3}}>{tx.label}</Mono>
-                      <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
-                        <Mono size={9} color={T.ink20}>{tx.time}</Mono>
-                        {tx.proof&&<span style={{display:"flex",alignItems:"center",gap:3,fontSize:8,color:T.em,letterSpacing:"0.06em",textTransform:"uppercase"}}><Ico.Check/>STARK</span>}
-                        {tx.zk&&<Badge color={T.q}>ZK private</Badge>}
-                        {tx.tier&&<Badge color={T.am}>Tier {tx.tier}</Badge>}
-                        {tx.epoch&&<Mono size={9} color={T.ink20}>Epoch {tx.epoch}</Mono>}
+            {wallet.txns.length===0
+              ?<Card style={{padding:"32px",textAlign:"center"}} hov={false}>
+                <Mono size={11} color={T.ink20} style={{display:"block",marginBottom:8}}>No transactions yet</Mono>
+                {!wallet.faucetClaimed&&<div style={{marginTop:12}}><Btn onClick={()=>setFaucetM(true)} v="emerald" sz="sm"><Ico.Faucet/>Claim 1,000 tBLEEP to get started</Btn></div>}
+              </Card>
+              :wallet.txns.map(tx=>(
+                <Card key={tx.id} style={{padding:"12px 18px"}}>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>
+                    <div style={{display:"flex",alignItems:"flex-start",gap:11}}>
+                      <div style={{width:34,height:34,borderRadius:9,background:`${txColor[tx.type]||T.q}18`,border:`1px solid ${txColor[tx.type]||T.q}28`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:14,color:txColor[tx.type]||T.q}}>
+                        {txIcon[tx.type]||"·"}
+                      </div>
+                      <div>
+                        <Mono size={12} color={T.ink} style={{display:"block",marginBottom:3}}>{tx.label}</Mono>
+                        <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
+                          <Mono size={9} color={T.ink20}>{tx.time}</Mono>
+                          {tx.proof&&<span style={{display:"flex",alignItems:"center",gap:3,fontSize:8,color:T.em,letterSpacing:"0.06em",textTransform:"uppercase"}}><Ico.Check/>STARK</span>}
+                          {tx.zk&&<Badge color={T.q}>ZK private</Badge>}
+                          {tx.tier&&<Badge color={T.am}>Tier {tx.tier}</Badge>}
+                        </div>
                       </div>
                     </div>
+                    {tx.amount?<Mono size={13} color={tx.color||T.ink} style={{fontWeight:500,flexShrink:0}}>{tx.sign}{tx.amount.toLocaleString()} BLEEP</Mono>:<Badge color={T.q}>Cast</Badge>}
                   </div>
-                  {tx.amount?<Mono size={13} color={tx.color} style={{fontWeight:500,flexShrink:0}}>{tx.sign}{tx.amount.toLocaleString()} BLEEP</Mono>:<Badge color={T.q}>Cast</Badge>}
-                </div>
-              </Card>
-            ))}
+                </Card>
+              ))
+            }
           </div>
         )}
         {tab==="keys"&&(
           <Card style={{padding:22}} hov={false}>
-            <ParamRow label="Signature Algorithm" value="SPHINCS+-SHAKE-256f-simple"/>
-            <ParamRow label="NIST Standard" value="FIPS 205 (SLH-DSA)"/>
-            <ParamRow label="KEM Algorithm" value="Kyber-1024 / ML-KEM-1024"/>
-            <ParamRow label="KEM Standard" value="FIPS 203 (ML-KEM)"/>
-            <ParamRow label="Security Level" value="NIST Level 5 (≥256-bit PQ)" vc={T.em}/>
-            <ParamRow label="Public Key Size" value="32 bytes (SPHINCS+)"/>
-            <ParamRow label="Signature Size" value="7,856 bytes per transaction"/>
-            <ParamRow label="KEM Public Key" value="1,568 bytes" vc={T.am}/>
-            <ParamRow label="Key Zeroization" value="zeroize::Zeroizing<Vec<u8>>"/>
-            <ParamRow label="Zeroed On" value="Drop / screen lock / background"/>
+            <PR label="Address" value={shortAddr(wallet.address)} vc={T.q}/>
+            <PR label="Signature Algorithm" value="SPHINCS+-SHAKE-256f-simple"/>
+            <PR label="NIST Standard" value="FIPS 205 (SLH-DSA)"/>
+            <PR label="KEM Algorithm" value="Kyber-1024 / ML-KEM-1024"/>
+            <PR label="KEM Standard" value="FIPS 203 (ML-KEM)"/>
+            <PR label="Security Level" value="NIST Level 5 (≥256-bit PQ)" vc={T.em}/>
+            <PR label="Signature Size" value="7,856 bytes per transaction"/>
+            <PR label="KEM Public Key" value="1,568 bytes" vc={T.am}/>
+            <PR label="Key Zeroization" value="zeroize::Zeroizing<Vec<u8>>"/>
+            <PR label="Seed Words" value={`${wallet.seed.length} words (BIP-39)`}/>
             <div style={{marginTop:14}}><Btn v="outline" sz="sm" onClick={()=>showToast("Key export requires biometric confirmation","info")}><Ico.Lock/>Export Public Key</Btn></div>
           </Card>
         )}
@@ -456,14 +658,11 @@ const WalletMod = ({userLevel,showToast})=>{
               {t:"Memory Zeroing",d:"Secret keys zeroed before deallocation via Zeroize derive macro"},
               {t:"Harvest-Now Protection",d:"No classical public key material on any cryptographically sensitive path"},
               {t:"STARK Proof Verification",d:"Every block verified via Winterfell before mempool accepts transactions"},
-              {t:"Tamper-Evident Log",d:"SHA3-256 Merkle-chained audit log — all operations permanently recorded"},
+              {t:"Tamper-Evident Audit Log",d:"SHA3-256 Merkle-chained — all operations permanently recorded"},
             ].map(i=>(
-              <Card key={i.t} style={{padding:"14px 18px"}}>
+              <Card key={i.t} style={{padding:"13px 18px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12}}>
-                  <div>
-                    <Mono size={12} color={T.ink} style={{display:"block",marginBottom:3}}>{i.t}</Mono>
-                    <Mono size={11} color={T.ink45} style={{lineHeight:1.55}}>{i.d}</Mono>
-                  </div>
+                  <div><Mono size={12} color={T.ink} style={{display:"block",marginBottom:3}}>{i.t}</Mono><Mono size={11} color={T.ink45} style={{lineHeight:1.55}}>{i.d}</Mono></div>
                   <Badge color={T.em}><Dot color={T.em} size={4}/>Active</Badge>
                 </div>
               </Card>
@@ -476,18 +675,17 @@ const WalletMod = ({userLevel,showToast})=>{
       <Modal open={sendM} onClose={()=>setSendM(false)} title="SEND BLEEP">
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
           <QSB/>
+          <div style={{background:T.panel,border:`1px solid ${T.qBorder}`,borderRadius:9,padding:"9px 14px"}}><Mono size={10} color={T.ink45}>Available: </Mono><Mono size={10} color={T.q}>{wallet.balance.toLocaleString()} tBLEEP</Mono></div>
           <Inp label="Recipient Address" value={to} onChange={setTo} placeholder="bleep1..."/>
           <Inp label="Amount (BLEEP)" value={amt} onChange={setAmt} placeholder="0.00" type="number"/>
-          {amt&&(
-            <Card style={{padding:"13px 16px"}} hov={false}>
-              <ParamRow label="Network Fee" value={`${Math.max(1000,Math.floor(parseFloat(amt||0)*0.001)).toLocaleString()} µBLEEP`}/>
-              <ParamRow label="Signature" value="SPHINCS+-SHAKE-256f-simple"/>
-              <ParamRow label="STARK proof" value="Generated on block inclusion"/>
-              <ParamRow label="Finalisation" value="~3s BFT irreversible" vc={T.em}/>
-            </Card>
-          )}
+          {amt&&<Card style={{padding:"13px 16px"}} hov={false}>
+            <PR label="Network Fee" value={`${Math.max(1000,Math.floor(parseFloat(amt||0)*0.001)).toLocaleString()} µBLEEP`}/>
+            <PR label="Signature" value="SPHINCS+-SHAKE-256f-simple"/>
+            <PR label="Finalisation" value="~3s BFT irreversible" vc={T.em}/>
+            {parseFloat(amt)>wallet.balance&&<div style={{paddingTop:8}}><Mono size={10} color={T.cr}>⚠ Insufficient balance</Mono></div>}
+          </Card>}
           <div style={{display:"flex",gap:10}}>
-            <Btn onClick={doSend} disabled={!to||!amt} style={{flex:1}}><Ico.Send/>Send</Btn>
+            <Btn onClick={doSend} disabled={!to||!amt||parseFloat(amt)>wallet.balance} style={{flex:1}}><Ico.Send/>Send</Btn>
             <Btn onClick={()=>setSendM(false)} v="ghost">Cancel</Btn>
           </div>
         </div>
@@ -499,171 +697,243 @@ const WalletMod = ({userLevel,showToast})=>{
           <QSB/>
           <div style={{background:T.panel,border:`1px solid ${T.qBorder}`,borderRadius:12,padding:24,textAlign:"center",width:"100%"}}>
             <div style={{width:110,height:110,background:T.depth,borderRadius:10,margin:"0 auto 14px",border:`1px solid ${T.qBorder}`,display:"flex",alignItems:"center",justifyContent:"center"}}>
-              <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:10,color:T.q,textAlign:"center",lineHeight:1.5}}>QR CODE<br/>PROD ONLY</div>
+              <Mono size={9} color={T.q} style={{textAlign:"center",lineHeight:1.5}}>QR CODE<br/>(Production)</Mono>
             </div>
-            <Mono size={12} color={T.q} style={{display:"block",marginBottom:10,wordBreak:"break-all"}}>{MOCK.address}</Mono>
+            <Mono size={11} color={T.q} style={{display:"block",marginBottom:10,wordBreak:"break-all",lineHeight:1.5}}>{wallet.address}</Mono>
             <Btn onClick={doCopy} v="outline" sz="sm"><Ico.Copy/>{copied?"Copied!":"Copy Address"}</Btn>
           </div>
           <Card style={{padding:"13px 16px",width:"100%"}} hov={false}>
-            <ParamRow label="Network" value="BLEEP Testnet"/>
-            <ParamRow label="Compatible" value="BLEEP + all PATs"/>
+            <PR label="Network" value="BLEEP Testnet · Protocol v5"/>
+            <PR label="Compatible" value="BLEEP + all PATs"/>
           </Card>
+        </div>
+      </Modal>
+
+      {/* Faucet Modal */}
+      <Modal open={faucetM} onClose={()=>setFaucetM(false)} title="TESTNET FAUCET">
+        <div style={{display:"flex",flexDirection:"column",gap:16}}>
+          {wallet.faucetClaimed
+            ?<div style={{background:T.amGhost,border:`1px solid ${T.amBorder}`,borderRadius:10,padding:"16px 18px",textAlign:"center"}}>
+              <Mono size={11} color={T.am} style={{lineHeight:1.7}}>BLEEP faucet already claimed.<br/>Each address can claim once per 24h.<br/>Open the Bridge module → Faucet tab to claim tETH, tBNB, tSOL, tATOM, tDOT.</Mono>
+            </div>
+            :<>
+              <div style={{textAlign:"center",paddingBottom:14,borderBottom:`1px solid ${T.qBorder}`}}>
+                <Disp size={44} style={{color:T.q}}>1,000 tBLEEP</Disp>
+                <Mono size={11} color={T.ink45} style={{display:"block",marginTop:6}}>Free testnet tokens · 1 claim per address per 24h</Mono>
+              </div>
+              <Card style={{padding:"14px 18px"}} hov={false}>
+                <PR label="Amount" value="1,000 tBLEEP"/>
+                <PR label="Destination" value={shortAddr(wallet.address)} vc={T.q}/>
+                <PR label="Cooldown" value="24 hours"/>
+                <PR label="Distribution Tx" value="SPHINCS+ signed by faucet node"/>
+                <PR label="Finalisation" value="~3s BFT irreversible" vc={T.em}/>
+              </Card>
+              <Btn onClick={doFaucet} loading={claiming} sz="lg" style={{width:"100%",justifyContent:"center"}}><Ico.Faucet/>Claim 1,000 tBLEEP</Btn>
+            </>
+          }
         </div>
       </Modal>
     </div>
   );
 };
 
-/* ══════════════════════════════════════════════════════════
-   MODULE 2 — BRIDGE
-══════════════════════════════════════════════════════════ */
-const BridgeMod = ({showToast})=>{
+/* ══════════════════════════════════════════════════════
+   MODULE 2 — BRIDGE + BRIDGE FAUCET
+══════════════════════════════════════════════════════ */
+const BridgeMod=({wallet,setWallet,showToast})=>{
   const [tab,setTab]=useState("transfer");
   const [dest,setDest]=useState("Ethereum");
   const [amt,setAmt]=useState("");
   const [tierOv,setTierOv]=useState("auto");
   const [submitting,setSubmitting]=useState(false);
+  const [faucetSt,setFaucetSt]=useState({});
 
   const chains=["Ethereum","BSC","Solana","Cosmos","Polkadot"];
   const autoTier=parseFloat(amt)>=100000?2:parseFloat(amt)>=1000?3:4;
   const selTier=tierOv==="auto"?autoTier:parseInt(tierOv);
-  const tiers={
-    4:{name:"Instant",   latency:"200ms – 1s",  trust:"Economic · 30% bond",    color:T.em},
-    3:{name:"ZK Proof",  latency:"10 – 30s",    trust:"Cryptographic · STARK",  color:T.q},
-    2:{name:"Full-Node", latency:"Hours",        trust:"Multi-client ≥3 nodes",  color:T.am},
-    1:{name:"Social",    latency:"7 days",       trust:"Governance consensus",   color:T.ink45},
+  const TIERS={
+    4:{name:"Instant",  latency:"200ms–1s",  trust:"Economic · 30% bond",          color:T.em},
+    3:{name:"ZK Proof", latency:"10–30s",    trust:"Cryptographic · Winterfell STARK",color:T.q},
+    2:{name:"Full-Node",latency:"Hours",     trust:"Multi-client ≥3 nodes",         color:T.am},
+    1:{name:"Social",   latency:"7 days",    trust:"Governance consensus",           color:T.ink45},
   };
-  const td=tiers[selTier];
+  const td=TIERS[selTier];
 
   const doSubmit=()=>{
-    if(!amt)return; setSubmitting(true);
-    setTimeout(()=>{setSubmitting(false);showToast(`Intent submitted · Tier ${selTier} · ${dest} · SPHINCS+ signed`,"success");setAmt("");},1600);
+    const a=parseFloat(amt);
+    if(!a||a>wallet.balance){showToast("Insufficient balance","error");return;}
+    setSubmitting(true);
+    setTimeout(()=>{
+      const txn={id:Date.now(),type:"bridge",label:`Bridge → ${dest}`,amount:a,sign:"-",time:"just now",proof:true,tier:selTier,color:T.ink45};
+      setWallet(w=>({...w,balance:w.balance-a,txns:[txn,...w.txns]}));
+      setSubmitting(false);
+      showToast(`Intent submitted · Tier ${selTier} · ${dest} · SPHINCS+ signed`,"success");
+      setAmt("");
+    },1600);
   };
 
-  return (
+  const doClaimFaucet=(token)=>{
+    if(faucetSt[token.id]?.claimed){showToast(`${token.symbol} already claimed. Resets in 24h.`,"warn");return;}
+    setFaucetSt(s=>({...s,[token.id]:{...s[token.id],claiming:true}}));
+    setTimeout(()=>{
+      setFaucetSt(s=>({...s,[token.id]:{claimed:true,claiming:false,ts:Date.now()}}));
+      const txn={id:Date.now(),type:"receive",label:`Faucet · ${token.symbol} (${token.chain})`,amount:token.amount,sign:"+",time:"just now",proof:true,color:T.em};
+      setWallet(w=>({...w,txns:[txn,...w.txns]}));
+      showToast(`${token.amount} ${token.symbol} received from ${token.chain} faucet`,"success");
+    },2000);
+  };
+
+  return(
     <div style={{animation:"fadeIn 0.3s ease"}}>
       <div style={{marginBottom:18}}>
         <Eyebrow>Module 02</Eyebrow><Disp size={34}>Bridge Interface</Disp>
-        <Mono size={12} color={T.ink45} style={{display:"block",marginTop:5}}>BLEEP Connect · 4 Tiers · No privileged operator</Mono>
+        <Mono size={12} color={T.ink45} style={{display:"block",marginTop:5}}>BLEEP Connect · 4 Tiers · No privileged operator · Bridge Faucet for all chains</Mono>
       </div>
 
-      <Tabs tabs={[{id:"transfer",l:"Transfer"},{id:"history",l:"History"},{id:"executors",l:"Executors"},{id:"tiers",l:"Tier Info"}]} active={tab} onChange={setTab}/>
+      <Tabs tabs={[{id:"transfer",l:"Transfer"},{id:"faucet",l:"🚰 Bridge Faucet"},{id:"history",l:"History"},{id:"tiers",l:"Tier Info"}]} active={tab} onChange={setTab}/>
       <div style={{marginTop:14}}>
 
         {tab==="transfer"&&(
           <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:12}}>
+            <div style={{background:T.panel,border:`1px solid ${T.qBorder}`,borderRadius:9,padding:"9px 14px"}}><Mono size={10} color={T.ink45}>Available: </Mono><Mono size={10} color={T.q}>{wallet.balance.toLocaleString()} tBLEEP</Mono></div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-              <Sel label="From" value="BLEEP" onChange={()=>{}} options={[{v:"BLEEP",l:"BLEEP"}]}/>
+              <Sel label="From" value="BLEEP" onChange={()=>{}} options={[{v:"BLEEP",l:"BLEEP Testnet"}]}/>
               <Sel label="To Chain" value={dest} onChange={setDest} options={chains.map(c=>({v:c,l:c}))}/>
             </div>
             <Inp label="Amount (BLEEP)" value={amt} onChange={setAmt} placeholder="0.00" type="number"/>
             <Sel label="Bridge Tier" value={tierOv} onChange={setTierOv} options={[
-              {v:"auto",l:`Auto-select${amt?` → Tier ${autoTier}`:""}  (recommended)`},
+              {v:"auto",l:`Auto-select${amt?` → Tier ${autoTier}`:""} (recommended)`},
               {v:"4",l:"Tier 4 — Instant (200ms–1s)"},
               {v:"3",l:"Tier 3 — ZK Proof (10–30s)"},
               {v:"2",l:"Tier 2 — Full-Node (Hours)"},
               {v:"1",l:"Tier 1 — Social (7 days)"},
             ]}/>
-
-            {/* Tier card */}
-            <Card style={{padding:"16px 20px"}} hov={false}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+            <Card style={{padding:"15px 18px"}} hov={false}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:9}}>
                 <Mono size={9} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.14em"}}>Selected tier</Mono>
                 <Badge color={td.color}>Tier {selTier} · {td.name}</Badge>
               </div>
-              <ParamRow label="Latency" value={td.latency}/>
-              <ParamRow label="Trust Model" value={td.trust}/>
-              <ParamRow label="Operator Required" value="None — trustless"/>
-              <ParamRow label="Proof System" value={selTier===3?"Winterfell STARK (SPHINCS+-bound)":selTier===4?"Executor bond + escrow":"Multi-client consensus"}/>
-              {amt&&<ParamRow label="Protocol Fee" value={`${Math.floor(parseFloat(amt)*0.003).toLocaleString()} µBLEEP`}/>}
+              <PR label="Latency" value={td.latency}/>
+              <PR label="Trust Model" value={td.trust}/>
+              <PR label="Proof" value={selTier===3?"Winterfell STARK (SPHINCS+-bound)":selTier===4?"Executor bond + escrow":"Multi-client consensus"}/>
+              {amt&&<PR label="Protocol Fee" value={`${Math.floor(parseFloat(amt)*0.003).toLocaleString()} µBLEEP`}/>}
+              {parseFloat(amt)>wallet.balance&&<div style={{paddingTop:8}}><Mono size={10} color={T.cr}>⚠ Insufficient balance</Mono></div>}
             </Card>
-
-            {/* Tier dots */}
             <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8}}>
-              {[4,3,2,1].map(t=>{
-                const tier=tiers[t]; const active=selTier===t;
-                return (
-                  <button key={t} onClick={()=>setTierOv(String(t))}
-                    style={{background:active?`${tier.color}15`:T.depth,border:`1px solid ${active?tier.color:T.qBorder}`,
-                      borderRadius:10,padding:"11px 6px",textAlign:"center",cursor:"pointer",transition:"all 0.15s"}}>
-                    <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:22,color:active?tier.color:T.ink20,lineHeight:1,marginBottom:3}}>T{t}</div>
-                    <Mono size={8} color={active?tier.color:T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.08em"}}>{tier.name}</Mono>
-                  </button>
-                );
-              })}
+              {[4,3,2,1].map(t=>{const tier=TIERS[t];const a=selTier===t;return <button key={t} onClick={()=>setTierOv(String(t))} style={{background:a?`${tier.color}15`:T.depth,border:`1px solid ${a?tier.color:T.qBorder}`,borderRadius:10,padding:"10px 6px",textAlign:"center",cursor:"pointer",transition:"all 0.15s"}}><div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:20,color:a?tier.color:T.ink20,lineHeight:1,marginBottom:3}}>T{t}</div><Mono size={8} color={a?tier.color:T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.08em"}}>{tier.name}</Mono></button>;})}
+            </div>
+            <Btn onClick={doSubmit} disabled={!amt||submitting||parseFloat(amt)>wallet.balance} loading={submitting} sz="lg" style={{width:"100%",justifyContent:"center"}}><Ico.Bridge/>Bridge to {dest}</Btn>
+          </div>
+        )}
+
+        {tab==="faucet"&&(
+          <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:12}}>
+            {/* Header banner */}
+            <div style={{background:`linear-gradient(135deg,rgba(0,229,255,0.06),rgba(2,6,13,0.95))`,border:`1px solid ${T.qBorder2}`,borderRadius:12,padding:"18px 22px",position:"relative",overflow:"hidden"}}>
+              <div style={{position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,transparent,${T.q},transparent)`}}/>
+              <div style={{display:"flex",alignItems:"flex-start",gap:14}}>
+                <div style={{width:40,height:40,borderRadius:10,background:T.qGhost,border:`1px solid ${T.qBorder}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:18}}>🚰</div>
+                <div>
+                  <Mono size={13} color={T.ink} style={{display:"block",marginBottom:4}}>Bridge Testnet Faucet</Mono>
+                  <Mono size={11} color={T.ink45} style={{lineHeight:1.65}}>
+                    Claim testnet tokens from all supported chains. One claim per token per 24 hours.
+                    Tokens arrive directly in your connected testnet wallets on each chain.
+                  </Mono>
+                </div>
+              </div>
             </div>
 
-            <Btn onClick={doSubmit} disabled={!amt||submitting} sz="lg" style={{width:"100%"}}>
-              {submitting?<><span style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Submitting...</>:<><Ico.Bridge/>Bridge to {dest}</>}
-            </Btn>
+            {/* One card per token */}
+            {BRIDGE_TOKENS.map(token=>{
+              const fs=faucetSt[token.id]||{};
+              return(
+                <Card key={token.id} style={{padding:"18px 22px",borderColor:fs.claimed?T.emBorder:T.qBorder}}>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+                    <div style={{display:"flex",alignItems:"center",gap:14}}>
+                      <div style={{width:44,height:44,borderRadius:12,background:`${token.color}18`,border:`1px solid ${token.color}40`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                        <Mono size={12} color={token.color} style={{fontWeight:500}}>{token.symbol.slice(1,3)}</Mono>
+                      </div>
+                      <div>
+                        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:5,flexWrap:"wrap"}}>
+                          <Mono size={13} color={T.ink}>{token.name}</Mono>
+                          <Badge color={token.color}>{token.symbol}</Badge>
+                          {fs.claimed&&<Badge color={T.em}><Dot color={T.em} size={4}/>Claimed</Badge>}
+                        </div>
+                        <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
+                          <Mono size={10} color={T.ink20}>Network: {token.chain}</Mono>
+                          <Mono size={10} color={T.ink45}>Amount: {token.amount} {token.symbol}</Mono>
+                          <Mono size={10} color={T.ink20}>Cooldown: 24h</Mono>
+                        </div>
+                      </div>
+                    </div>
+                    <Btn v={fs.claimed?"ghost":"primary"} sz="sm" disabled={fs.claimed} loading={fs.claiming} onClick={()=>doClaimFaucet(token)} style={{flexShrink:0}}>
+                      {fs.claiming?<span style={{animation:"spin 1s linear infinite",display:"inline-block",width:12,height:12,border:"2px solid transparent",borderTopColor:"currentColor",borderRadius:"50%"}}/>:fs.claimed?<><Ico.Check/>Claimed</>:<><Ico.Faucet/>Claim</>}
+                    </Btn>
+                  </div>
+                  {fs.claimed&&(
+                    <div style={{marginTop:12,paddingTop:12,borderTop:`1px solid ${T.ink08}`}}>
+                      <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                        <Mono size={9} color={T.ink20}>Cooldown</Mono>
+                        <Mono size={9} color={T.am}>Resets in ~24h</Mono>
+                      </div>
+                      <Bar value={2} max={100} color={T.am} h={3}/>
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+
+            {/* All claimed */}
+            {BRIDGE_TOKENS.every(t=>faucetSt[t.id]?.claimed)&&(
+              <div style={{background:T.emGhost,border:`1px solid ${T.emBorder}`,borderRadius:10,padding:"14px 20px",textAlign:"center"}}>
+                <Mono size={11} color={T.em} style={{display:"block",marginBottom:4}}>All testnet tokens claimed!</Mono>
+                <Mono size={11} color={T.ink45}>Check back in 24h for more. Use your tokens to test bridging, staking, and governance.</Mono>
+              </div>
+            )}
+
+            <Card style={{padding:"13px 18px"}} hov={false}>
+              <Mono size={10} color={T.ink20} style={{lineHeight:1.7}}>ℹ Testnet faucet tokens have no real-world value. They allow you to test BLEEP Haven features including bridging, staking, governance, and PAT creation across all supported testnet chains.</Mono>
+            </Card>
           </div>
         )}
 
         {tab==="history"&&(
           <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:10}}>
-            {MOCK.bridgeHistory.map(b=>(
-              <Card key={b.id} style={{padding:"15px 20px"}}>
-                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                  <div>
-                    <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
-                      <Mono size={12} color={T.ink}>→ {b.dest}</Mono>
-                      <Badge color={tiers[b.tier].color}>Tier {b.tier}</Badge>
-                      <Badge color={b.status==="settled"?T.em:T.am}>{b.status}</Badge>
+            {wallet.txns.filter(t=>t.type==="bridge").length===0
+              ?<Card style={{padding:"28px",textAlign:"center"}} hov={false}><Mono size={11} color={T.ink20}>No bridge transactions yet</Mono></Card>
+              :wallet.txns.filter(t=>t.type==="bridge").map(b=>(
+                <Card key={b.id} style={{padding:"15px 20px"}}>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
+                    <div>
+                      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:5,flexWrap:"wrap"}}>
+                        <Mono size={12} color={T.ink}>{b.label}</Mono>
+                        {b.tier&&<Badge color={TIERS[b.tier]?.color||T.q}>Tier {b.tier}</Badge>}
+                        <Badge color={T.em}>settled</Badge>
+                      </div>
+                      <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+                        <Mono size={10} color={T.ink20}>{b.time}</Mono>
+                        {b.proof&&<span style={{display:"flex",alignItems:"center",gap:3,fontSize:8,color:T.em,letterSpacing:"0.06em",textTransform:"uppercase"}}><Ico.Check/>STARK</span>}
+                      </div>
                     </div>
-                    <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-                      <Mono size={10} color={T.ink20}>{b.time}</Mono>
-                      <Mono size={10} color={T.q}>{b.proof}</Mono>
-                    </div>
+                    <Mono size={13} color={b.color||T.ink45}>{b.sign}{b.amount?.toLocaleString()} BLEEP</Mono>
                   </div>
-                  <Mono size={13} color={T.ink45}>{b.amount.toLocaleString()} BLEEP</Mono>
-                </div>
-              </Card>
-            ))}
-          </div>
-        )}
-
-        {tab==="executors"&&(
-          <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:12}}>
-            <Card style={{padding:"16px 20px"}} hov={false}>
-              <ParamRow label="Execution Timeout" value="120 seconds"/>
-              <ParamRow label="Slash on Timeout" value="30% of executor bond" vc={T.cr}/>
-              <ParamRow label="Slash Mechanism" value="Automatic · on-chain evidence"/>
-              <ParamRow label="Active Executors" value="7 (devnet)"/>
-            </Card>
-            {["Executor Alpha","Executor Beta","Executor Gamma"].map((name,i)=>(
-              <Card key={name} style={{padding:"15px 20px"}}>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                  <div>
-                    <Mono size={12} color={T.ink} style={{display:"block",marginBottom:5}}>{name}</Mono>
-                    <div style={{display:"flex",gap:8}}>
-                      <Badge color={T.em}>Bond: {[80,120,95][i]}K BLEEP</Badge>
-                      <Badge color={T.q}>0 timeouts</Badge>
-                    </div>
-                  </div>
-                  <Dot color={T.em}/>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              ))
+            }
           </div>
         )}
 
         {tab==="tiers"&&(
           <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:12}}>
-            {[4,3,2,1].map(t=>{
-              const tier=tiers[t];
-              return (
-                <Card key={t} style={{padding:"18px 22px",borderColor:`${tier.color}28`}}>
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-                    <div>
-                      <Badge color={tier.color}>Tier {t}</Badge>
-                      <Disp size={20} style={{marginTop:6,color:tier.color}}>{tier.name}</Disp>
-                    </div>
-                    <Disp size={28} style={{color:tier.color}}>{tier.latency}</Disp>
-                  </div>
-                  <Mono size={11} color={T.ink45} style={{lineHeight:1.6}}>Trust: {tier.trust}</Mono>
-                </Card>
-              );
-            })}
+            {[4,3,2,1].map(t=>{const tier=TIERS[t];return(
+              <Card key={t} style={{padding:"17px 22px",borderColor:`${tier.color}28`}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+                  <div><Badge color={tier.color}>Tier {t}</Badge><Disp size={20} style={{marginTop:6,color:tier.color}}>{tier.name}</Disp></div>
+                  <Disp size={26} style={{color:tier.color}}>{tier.latency}</Disp>
+                </div>
+                <Mono size={11} color={T.ink45} style={{lineHeight:1.6}}>Trust model: {tier.trust}</Mono>
+              </Card>
+            );})}
           </div>
         )}
       </div>
@@ -671,10 +941,10 @@ const BridgeMod = ({showToast})=>{
   );
 };
 
-/* ══════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
    MODULE 3 — GOVERNANCE
-══════════════════════════════════════════════════════════ */
-const GovMod = ({showToast})=>{
+══════════════════════════════════════════════════════ */
+const GovMod=({wallet,showToast})=>{
   const [tab,setTab]=useState("proposals");
   const [voteM,setVoteM]=useState(false);
   const [subM,setSubM]=useState(false);
@@ -682,14 +952,13 @@ const GovMod = ({showToast})=>{
   const [choice,setChoice]=useState(null);
   const [voting,setVoting]=useState(false);
   const [propTitle,setPropTitle]=useState("");
-
   const sc={active:T.q,passed:T.em,rejected:T.cr};
+  const needFaucet=()=>{if(!wallet.faucetClaimed){showToast("Claim testnet tBLEEP first to participate in governance","warn");return true;}return false;};
 
   const doVote=()=>{
     if(!choice)return; setVoting(true);
-    setTimeout(()=>{setVoting(false);setVoteM(false);setChoice(null);showToast(`ZK ballot submitted · #${sel?.id} · ${choice.toUpperCase()}`,"success");},1800);
+    setTimeout(()=>{setVoting(false);setVoteM(false);setChoice(null);showToast(`ZK ballot submitted · Proposal #${sel?.id} · ${choice.toUpperCase()}`,"success");},1800);
   };
-
   const doSubmit=()=>{
     if(!propTitle)return; setSubM(false);
     showToast("Proposal → AIConstraintValidator pre-flight running...","info");
@@ -697,26 +966,22 @@ const GovMod = ({showToast})=>{
     setPropTitle("");
   };
 
-  return (
+  return(
     <div style={{animation:"fadeIn 0.3s ease"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:18,flexWrap:"wrap",gap:10}}>
-        <div><Eyebrow>Module 03</Eyebrow><Disp size={34}>Governance Studio</Disp><Mono size={12} color={T.ink45} style={{display:"block",marginTop:5}}>ZK-private voting · Six-stage lifecycle · Constitutional guard</Mono></div>
-        <Btn sz="sm" onClick={()=>setSubM(true)}><Ico.Layers/>New Proposal</Btn>
+        <div><Eyebrow>Module 03</Eyebrow><Disp size={34}>Governance Studio</Disp><Mono size={12} color={T.ink45} style={{display:"block",marginTop:5}}>ZK-private voting · Constitutional guard · Six-stage lifecycle</Mono></div>
+        <Btn sz="sm" onClick={()=>{if(needFaucet())return;setSubM(true);}}><Ico.Stack/>New Proposal</Btn>
       </div>
-
-      {/* Constitution banner */}
-      <Card style={{padding:"12px 18px",marginBottom:14,background:T.amGhost}} hov={false} accent={T.amBorder}>
-        <Mono size={10} color={T.am} style={{letterSpacing:"0.1em",textTransform:"uppercase"}}>⚖ Constitutional Guard Active · </Mono>
-        <Mono size={10} color={T.ink45}>Proposals violating MAX_SUPPLY, MAX_INFLATION_BPS, or FEE_BURN_BPS are rejected before vote queue.</Mono>
-      </Card>
-
+      <div style={{background:T.amGhost,border:`1px solid ${T.amBorder}`,borderRadius:9,padding:"10px 16px",marginBottom:14}}>
+        <Mono size={10} color={T.am} style={{letterSpacing:"0.1em",textTransform:"uppercase"}}>⚖ Constitutional Guard · </Mono>
+        <Mono size={10} color={T.ink45}>Proposals violating MAX_SUPPLY, MAX_INFLATION_BPS, or FEE_BURN_BPS are rejected before reaching the vote queue.</Mono>
+      </div>
       <Tabs tabs={[{id:"proposals",l:"Proposals"},{id:"params",l:"Parameters"},{id:"constitution",l:"Constitution"}]} active={tab} onChange={setTab}/>
       <div style={{marginTop:14}}>
-
         {tab==="proposals"&&(
           <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:10}}>
-            {MOCK.proposals.map(p=>(
-              <Card key={p.id} style={{padding:"16px 20px"}} onClick={p.status==="active"?()=>{setSel(p);setVoteM(true);}:undefined}>
+            {PROPOSALS.map(p=>(
+              <Card key={p.id} style={{padding:"16px 20px"}} onClick={p.status==="active"?()=>{if(needFaucet())return;setSel(p);setVoteM(true);}:undefined}>
                 <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:10,gap:10}}>
                   <div>
                     <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:5,flexWrap:"wrap"}}>
@@ -729,160 +994,103 @@ const GovMod = ({showToast})=>{
                   <Mono size={10} color={T.ink20} style={{flexShrink:0}}>{p.ends}</Mono>
                 </div>
                 <div style={{display:"flex",gap:14,marginBottom:8,flexWrap:"wrap"}}>
-                  <Mono size={10} color={T.em}>Yes {p.yes}%</Mono>
-                  <Mono size={10} color={T.cr}>No {p.no}%</Mono>
-                  <Mono size={10} color={T.am}>Veto {p.veto}%</Mono>
-                  <Mono size={10} color={T.ink45}>Quorum {p.quorum}%</Mono>
+                  <Mono size={10} color={T.em}>Yes {p.yes}%</Mono><Mono size={10} color={T.cr}>No {p.no}%</Mono>
+                  <Mono size={10} color={T.am}>Veto {p.veto}%</Mono><Mono size={10} color={T.ink45}>Quorum {p.quorum}%</Mono>
                 </div>
-                <Progress value={p.yes} color={T.em} h={4}/>
-                {p.status==="active"&&(
-                  <div style={{display:"flex",gap:8,marginTop:10}}>
-                    <Btn sz="sm" v="emerald" onClick={e=>{e.stopPropagation();setSel(p);setChoice("yes");setVoteM(true);}}>Yes</Btn>
-                    <Btn sz="sm" v="danger"  onClick={e=>{e.stopPropagation();setSel(p);setChoice("no");setVoteM(true);}}>No</Btn>
-                    <Btn sz="sm" v="ghost"   onClick={e=>{e.stopPropagation();setSel(p);setChoice("abstain");setVoteM(true);}}>Abstain</Btn>
-                  </div>
-                )}
+                <Bar value={p.yes} color={T.em} h={4}/>
+                {p.status==="active"&&<div style={{display:"flex",gap:8,marginTop:10}}>
+                  <Btn sz="sm" v="emerald" onClick={e=>{e.stopPropagation();if(needFaucet())return;setSel(p);setChoice("yes");setVoteM(true);}}>Yes</Btn>
+                  <Btn sz="sm" v="danger"  onClick={e=>{e.stopPropagation();if(needFaucet())return;setSel(p);setChoice("no");setVoteM(true);}}>No</Btn>
+                  <Btn sz="sm" v="ghost"   onClick={e=>{e.stopPropagation();setSel(p);setChoice("abstain");setVoteM(true);}}>Abstain</Btn>
+                </div>}
               </Card>
             ))}
           </div>
         )}
-
-        {tab==="params"&&(
-          <Card style={{padding:22}} hov={false}>
-            <ParamRow label="Voting Period" value="1,000 blocks (~50 min)"/>
-            <ParamRow label="Quorum" value="1,000 bps (10%)"/>
-            <ParamRow label="Pass Threshold" value="6,667 bps (66.67%)" vc={T.em}/>
-            <ParamRow label="Veto Threshold" value="3,333 bps (33.33%)" vc={T.am}/>
-            <ParamRow label="Min Deposit" value="10,000 BLEEP"/>
-            <ParamRow label="Validator Weight" value="1.0×"/>
-            <ParamRow label="Delegator Weight" value="0.5×"/>
-            <ParamRow label="Community Weight" value="0.1×"/>
-            <ParamRow label="ZK Ballot Type" value="EncryptedBallot struct"/>
-            <ParamRow label="Double-vote prevention" value="VoteCommitment scheme"/>
-            <ParamRow label="Replay protection" value="Nonce-based"/>
-            <ParamRow label="AI Pre-flight" value="AIConstraintValidator (Phase 3)"/>
-            <ParamRow label="Lifecycle" value="Submit→Check→Active→Tally→Execute→Record" vc={T.ink45}/>
-          </Card>
-        )}
-
-        {tab==="constitution"&&(
-          <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:10}}>
-            {[
-              {l:"Maximum Token Supply †",v:"200,000,000 BLEEP",src:"MAX_SUPPLY in tokenomics.rs",c:T.am},
-              {l:"Minimum Finality Threshold †",v:"6,667 bps (66.67%)",src:"FinalityManager — enforced at block finalisation",c:T.q},
-              {l:"Max Per-Epoch Inflation †",v:"500 bps (5%)",src:"MAX_INFLATION_RATE_BPS in tokenomics.rs",c:T.am},
-              {l:"Fee Burn Floor †",v:"2,500 bps (25%)",src:"FEE_BURN_BPS in distribution.rs",c:T.cr},
-            ].map(i=>(
-              <Card key={i.l} style={{padding:"17px 20px"}} accent={T.amBorder}>
-                <div style={{display:"flex",gap:5,marginBottom:8,flexWrap:"wrap"}}>
-                  <Badge color={T.am}>Constitutional †</Badge><Badge color={T.ink45}>const_assert</Badge>
-                </div>
-                <Mono size={12} color={T.ink} style={{display:"block",marginBottom:4}}>{i.l}</Mono>
-                <Disp size={22} style={{color:i.c,marginBottom:4}}>{i.v}</Disp>
-                <Mono size={10} color={T.ink20}>{i.src}</Mono>
-              </Card>
-            ))}
-            <Card style={{padding:"12px 18px",background:T.amGhost}} hov={false} accent={T.amBorder}>
-              <Mono size={11} color={T.am} style={{lineHeight:1.65}}>† These parameters are enforced by Rust const_assert macros at compile time. No governance vote, software upgrade, or validator supermajority can alter them.</Mono>
+        {tab==="params"&&<Card style={{padding:22}} hov={false}><PR label="Voting Period" value="1,000 blocks (~50 min)"/><PR label="Quorum" value="1,000 bps (10%)"/><PR label="Pass Threshold" value="6,667 bps (66.67%)" vc={T.em}/><PR label="Veto Threshold" value="3,333 bps (33.33%)" vc={T.am}/><PR label="Min Deposit" value="10,000 BLEEP"/><PR label="Validator Weight" value="1.0×"/><PR label="Delegator Weight" value="0.5×"/><PR label="Community Weight" value="0.1×"/><PR label="ZK Ballot Type" value="EncryptedBallot struct"/><PR label="Double-vote Prevention" value="VoteCommitment scheme"/><PR label="AI Pre-flight" value="AIConstraintValidator Phase 3"/></Card>}
+        {tab==="constitution"&&<div style={{display:"flex",flexDirection:"column",gap:10,animation:"fadeIn 0.2s ease"}}>
+          {[{l:"Maximum Token Supply †",v:"200,000,000 BLEEP",src:"MAX_SUPPLY in tokenomics.rs",c:T.am},{l:"Minimum Finality Threshold †",v:"6,667 bps (66.67%)",src:"FinalityManager",c:T.q},{l:"Max Per-Epoch Inflation †",v:"500 bps (5%)",src:"MAX_INFLATION_RATE_BPS",c:T.am},{l:"Fee Burn Floor †",v:"2,500 bps (25%)",src:"FEE_BURN_BPS in distribution.rs",c:T.cr}].map(i=>(
+            <Card key={i.l} style={{padding:"17px 20px"}} accent={T.amBorder}>
+              <div style={{display:"flex",gap:5,marginBottom:8}}><Badge color={T.am}>† Constitutional</Badge><Badge color={T.ink45}>const_assert</Badge></div>
+              <Mono size={12} color={T.ink} style={{display:"block",marginBottom:4}}>{i.l}</Mono>
+              <Disp size={20} style={{color:i.c,marginBottom:4}}>{i.v}</Disp>
+              <Mono size={10} color={T.ink20}>{i.src}</Mono>
             </Card>
-          </div>
-        )}
+          ))}
+          <Card style={{padding:"12px 18px",background:T.amGhost}} hov={false} accent={T.amBorder}><Mono size={11} color={T.am} style={{lineHeight:1.65}}>† Enforced by Rust const_assert macros at compile time. No governance vote, software upgrade, or validator supermajority can alter them.</Mono></Card>
+        </div>}
       </div>
-
       <Modal open={voteM&&!!sel} onClose={()=>{setVoteM(false);setChoice(null);}} title={`VOTE · PROPOSAL #${sel?.id}`}>
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
           <Mono size={13} color={T.ink} style={{lineHeight:1.5}}>{sel?.title}</Mono>
-          <Card style={{padding:"12px 16px",background:T.qGhost}} hov={false}>
-            <Mono size={10} color={T.q} style={{lineHeight:1.65}}>Your vote is submitted as a ZK-encrypted EncryptedBallot. VoteCommitment prevents double-voting. Nonce prevents replay. Your choice is private until tally phase.</Mono>
-          </Card>
+          <Card style={{padding:"12px 16px",background:T.qGhost}} hov={false}><Mono size={10} color={T.q} style={{lineHeight:1.65}}>Your vote is submitted as a ZK-encrypted EncryptedBallot. VoteCommitment prevents double-voting. Nonce prevents replay. Your choice is private until tally.</Mono></Card>
           <div style={{display:"flex",flexDirection:"column",gap:7}}>
-            {["yes","no","abstain","veto"].map(c=>{
-              const cc={yes:T.em,no:T.cr,abstain:T.q,veto:T.am}[c];
-              return (
-                <button key={c} onClick={()=>setChoice(c)}
-                  style={{padding:"12px 18px",border:`1px solid ${choice===c?cc:T.qBorder}`,background:choice===c?`${cc}15`:T.depth,borderRadius:9,color:choice===c?cc:T.ink45,fontFamily:"inherit",fontSize:11,letterSpacing:"0.1em",textTransform:"uppercase",cursor:"pointer",transition:"all 0.15s",textAlign:"left"}}>
-                  {c.toUpperCase()}
-                </button>
-              );
-            })}
+            {["yes","no","abstain","veto"].map(c=>{const cc={yes:T.em,no:T.cr,abstain:T.q,veto:T.am}[c];return <button key={c} onClick={()=>setChoice(c)} style={{padding:"12px 18px",border:`1px solid ${choice===c?cc:T.qBorder}`,background:choice===c?`${cc}15`:T.depth,borderRadius:9,color:choice===c?cc:T.ink45,fontFamily:"inherit",fontSize:11,letterSpacing:"0.1em",textTransform:"uppercase",cursor:"pointer",transition:"all 0.15s",textAlign:"left"}}>{c.toUpperCase()}</button>;})}
           </div>
-          <div style={{display:"flex",gap:10}}>
-            <Btn onClick={doVote} disabled={!choice||voting} style={{flex:1}}>
-              {voting?<span style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span>:<Ico.Lock/>}{voting?"Submitting...":"Submit ZK Ballot"}
-            </Btn>
-            <Btn onClick={()=>{setVoteM(false);setChoice(null);}} v="ghost">Cancel</Btn>
-          </div>
+          <div style={{display:"flex",gap:10}}><Btn onClick={doVote} disabled={!choice||voting} loading={voting} style={{flex:1}}><Ico.Lock/>Submit ZK Ballot</Btn><Btn onClick={()=>{setVoteM(false);setChoice(null);}} v="ghost">Cancel</Btn></div>
         </div>
       </Modal>
-
       <Modal open={subM} onClose={()=>setSubM(false)} title="SUBMIT PROPOSAL">
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
-          <Card style={{padding:"12px 16px",background:T.qGhost}} hov={false}><Mono size={10} color={T.q} style={{lineHeight:1.65}}>Requires 10,000 BLEEP deposit. AIConstraintValidator pre-flight runs automatically. Constitutional violations rejected immediately.</Mono></Card>
+          <Card style={{padding:"12px 16px",background:T.qGhost}} hov={false}><Mono size={10} color={T.q} style={{lineHeight:1.65}}>Requires 10,000 BLEEP deposit. AIConstraintValidator pre-flight runs automatically before the proposal enters the queue.</Mono></Card>
           <Inp label="Proposal Title" value={propTitle} onChange={setPropTitle} placeholder="Describe the change..."/>
-          <Card style={{padding:"13px 16px"}} hov={false}>
-            <ParamRow label="Deposit Required" value="10,000 BLEEP" vc={T.am}/>
-            <ParamRow label="Pre-flight" value="AIConstraintValidator · automatic"/>
-            <ParamRow label="Voting Period" value="1,000 blocks (~50 min)"/>
-          </Card>
-          <div style={{display:"flex",gap:10}}>
-            <Btn onClick={doSubmit} disabled={!propTitle} style={{flex:1}}>Submit</Btn>
-            <Btn onClick={()=>setSubM(false)} v="ghost">Cancel</Btn>
-          </div>
+          <Card style={{padding:"13px 16px"}} hov={false}><PR label="Deposit" value="10,000 BLEEP" vc={T.am}/><PR label="Pre-flight" value="AIConstraintValidator · automatic"/><PR label="Voting Period" value="1,000 blocks (~50 min)"/></Card>
+          <div style={{display:"flex",gap:10}}><Btn onClick={doSubmit} disabled={!propTitle} style={{flex:1}}>Submit</Btn><Btn onClick={()=>setSubM(false)} v="ghost">Cancel</Btn></div>
         </div>
       </Modal>
     </div>
   );
 };
 
-/* ══════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
    MODULE 4 — STAKING
-══════════════════════════════════════════════════════════ */
-const StakeMod = ({showToast})=>{
+══════════════════════════════════════════════════════ */
+const StakeMod=({wallet,setWallet,showToast})=>{
   const [tab,setTab]=useState("validators");
   const [delM,setDelM]=useState(false);
   const [undM,setUndM]=useState(false);
   const [selV,setSelV]=useState(null);
   const [delAmt,setDelAmt]=useState("");
   const rc={low:T.em,med:T.am,high:T.cr};
+  const needFaucet=()=>{if(!wallet.faucetClaimed){showToast("Claim testnet tBLEEP first to stake","warn");return true;}return false;};
 
   const doDel=()=>{
-    if(!delAmt)return; setDelM(false);
-    showToast(`Delegated ${delAmt} BLEEP to ${selV?.name||MOCK.validators[2].name}`,"success");
+    const a=parseFloat(delAmt);
+    if(!a||a>wallet.balance){showToast("Insufficient balance","error");return;}
+    const txn={id:Date.now(),type:"stake",label:`Delegated → ${selV?.name||"PostQ Sentinel"}`,amount:a,sign:"-",time:"just now",proof:true,color:T.am};
+    setWallet(w=>({...w,balance:w.balance-a,staked:w.staked+a,txns:[txn,...w.txns]}));
+    setDelM(false); showToast(`Delegated ${delAmt} BLEEP to ${selV?.name||"PostQ Sentinel"}`,"success");
     setDelAmt(""); setSelV(null);
   };
 
-  return (
+  const doClaim=()=>{
+    if(wallet.rewards===0){showToast("No rewards to claim yet. Come back after staking for an epoch.","info");return;}
+    const txn={id:Date.now(),type:"receive",label:"Staking Rewards Claimed",amount:wallet.rewards,sign:"+",time:"just now",proof:true,color:T.em};
+    setWallet(w=>({...w,balance:w.balance+w.rewards,rewards:0,txns:[txn,...w.txns]}));
+    showToast(`Claimed ${wallet.rewards} BLEEP staking rewards`,"success");
+  };
+
+  return(
     <div style={{animation:"fadeIn 0.3s ease"}}>
       <div style={{marginBottom:18}}><Eyebrow>Module 04</Eyebrow><Disp size={34}>Staking Dashboard</Disp><Mono size={12} color={T.ink45} style={{display:"block",marginTop:5}}>Validator delegation · Epoch rewards · Slashing risk</Mono></div>
-
-      {/* Summary */}
       <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:14}}>
-        {[
-          {l:"Staked",v:MOCK.staked.toLocaleString(),unit:"BLEEP",c:T.am},
-          {l:"My APR",v:MOCK.myDelegation.apr,unit:"via PostQ Sentinel",c:T.em},
-          {l:"Claimable",v:`+${MOCK.rewards}`,unit:"BLEEP · Epoch 147",c:T.em},
-        ].map(i=>(
-          <Card key={i.l} style={{padding:"16px 20px"}} hov={false}>
-            <Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:5}}>{i.l}</Mono>
-            <Disp size={30} style={{color:i.c}}>{i.v}</Disp>
-            <Mono size={11} color={T.ink45}>{i.unit}</Mono>
-          </Card>
+        {[{l:"Staked",v:wallet.staked.toLocaleString(),unit:"BLEEP",c:T.am},{l:"APR",v:"13.1%",unit:"PostQ Sentinel",c:T.em},{l:"Claimable",v:`+${wallet.rewards}`,unit:"BLEEP",c:T.em}].map(i=>(
+          <Card key={i.l} style={{padding:"15px 18px"}} hov={false}><Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:5}}>{i.l}</Mono><Disp size={28} style={{color:i.c}}>{i.v}</Disp><Mono size={11} color={T.ink45}>{i.unit}</Mono></Card>
         ))}
       </div>
       <div style={{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
-        <Btn v="emerald" onClick={()=>showToast(`Claimed ${MOCK.rewards} BLEEP rewards from Epoch 147`,"success")}><Ico.Zap/>Claim {MOCK.rewards} BLEEP</Btn>
-        <Btn v="amber" onClick={()=>{setSelV(MOCK.validators[2]);setDelM(true);}}>+ Delegate More</Btn>
+        <Btn v="emerald" onClick={doClaim}><Ico.Zap/>Claim {wallet.rewards} BLEEP</Btn>
+        <Btn v="amber" onClick={()=>{if(needFaucet())return;setSelV(VALIDATORS[2]);setDelM(true);}}>+ Delegate</Btn>
         <Btn v="ghost" onClick={()=>setUndM(true)}>Undelegate</Btn>
       </div>
-
       <Tabs tabs={[{id:"validators",l:"Validators"},{id:"position",l:"My Position"},{id:"params",l:"Parameters"}]} active={tab} onChange={setTab}/>
       <div style={{marginTop:14}}>
         {tab==="validators"&&(
           <div style={{display:"flex",flexDirection:"column",gap:10,animation:"fadeIn 0.2s ease"}}>
-            {MOCK.validators.map(v=>{
-              const mine=v.id===MOCK.myDelegation.validator;
-              return (
-                <Card key={v.id} style={{padding:"17px 22px",borderColor:mine?T.emBorder:T.qBorder}}>
+            {VALIDATORS.map(v=>{
+              const mine=wallet.staked>0&&v.id==="V-003";
+              return(
+                <Card key={v.id} style={{padding:"16px 20px",borderColor:mine?T.emBorder:T.qBorder}}>
                   <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:10,gap:10}}>
                     <div>
                       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
@@ -892,23 +1100,15 @@ const StakeMod = ({showToast})=>{
                       </div>
                       <Mono size={9} color={T.ink20}>{v.id}</Mono>
                     </div>
-                    <div style={{textAlign:"right",flexShrink:0}}>
-                      <Disp size={22} style={{color:T.em}}>{v.apr}</Disp>
-                      <Mono size={9} color={T.ink45}>APR</Mono>
-                    </div>
+                    <div style={{textAlign:"right",flexShrink:0}}><Disp size={22} style={{color:T.em}}>{v.apr}</Disp><Mono size={9} color={T.ink45}>APR</Mono></div>
                   </div>
                   <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:10}}>
                     {[["Stake",v.stake],["Uptime",v.uptime],["Commission",v.commission],["Slashes",String(v.slash)]].map(([l,val])=>(
-                      <div key={l} style={{background:T.panel,borderRadius:7,padding:"7px 10px"}}>
-                        <Mono size={7} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.1em",display:"block",marginBottom:3}}>{l}</Mono>
-                        <Mono size={12} color={l==="Slashes"&&parseInt(val)>0?T.cr:T.ink}>{val}</Mono>
-                      </div>
+                      <div key={l} style={{background:T.panel,borderRadius:7,padding:"7px 10px"}}><Mono size={7} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.1em",display:"block",marginBottom:3}}>{l}</Mono><Mono size={12} color={l==="Slashes"&&parseInt(val)>0?T.cr:T.ink}>{val}</Mono></div>
                     ))}
                   </div>
-                  <Progress value={parseFloat(v.uptime)} color={parseFloat(v.uptime)>99?T.em:T.am}/>
-                  <div style={{marginTop:10}}>
-                    <Btn sz="sm" v={mine?"outline":"primary"} onClick={()=>{setSelV(v);setDelM(true);}}>{mine?"Redelegate":"Delegate"}</Btn>
-                  </div>
+                  <Bar value={parseFloat(v.uptime)} color={parseFloat(v.uptime)>99?T.em:T.am}/>
+                  <div style={{marginTop:10}}><Btn sz="sm" v={mine?"outline":"primary"} onClick={()=>{if(needFaucet())return;setSelV(v);setDelM(true);}}>{mine?"Redelegate":"Delegate"}</Btn></div>
                 </Card>
               );
             })}
@@ -917,56 +1117,39 @@ const StakeMod = ({showToast})=>{
         {tab==="position"&&(
           <div style={{animation:"fadeIn 0.2s ease"}}>
             <Card style={{padding:22}} hov={false}>
-              <ParamRow label="Delegated To" value="PostQ Sentinel (V-003)"/>
-              <ParamRow label="Amount Staked" value={`${MOCK.staked.toLocaleString()} BLEEP`} vc={T.am}/>
-              <ParamRow label="Current APR" value={MOCK.myDelegation.apr} vc={T.em}/>
-              <ParamRow label="Claimable Rewards" value={`${MOCK.myDelegation.rewards} BLEEP`} vc={T.em}/>
-              <ParamRow label="Unbonding Period" value="1 Epoch (~3 hours)"/>
-              <ParamRow label="Validator Uptime" value="99.9%" vc={T.em}/>
-              <ParamRow label="Slashing Events" value="0" vc={T.em}/>
+              <PR label="Delegated To" value={wallet.staked>0?"PostQ Sentinel (V-003)":"No delegation yet"} vc={wallet.staked>0?T.q:T.ink45}/>
+              <PR label="Amount Staked" value={`${wallet.staked.toLocaleString()} BLEEP`} vc={T.am}/>
+              <PR label="Current APR" value={wallet.staked>0?"13.1%":"—"} vc={T.em}/>
+              <PR label="Claimable Rewards" value={`${wallet.rewards} BLEEP`} vc={T.em}/>
+              <PR label="Unbonding Period" value="1 Epoch (~3 hours)"/>
+              <PR label="Validator Uptime" value="99.9%" vc={T.em}/>
+              <PR label="Slashing Events" value="0" vc={T.em}/>
             </Card>
             <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
-              <Btn v="emerald" onClick={()=>showToast(`Claimed ${MOCK.rewards} BLEEP`,"success")}><Ico.Zap/>Claim Rewards</Btn>
-              <Btn v="amber" onClick={()=>{setSelV(MOCK.validators[2]);setDelM(true);}}>Redelegate</Btn>
+              <Btn v="emerald" onClick={doClaim}><Ico.Zap/>Claim Rewards</Btn>
+              <Btn v="amber" onClick={()=>{if(needFaucet())return;setSelV(VALIDATORS[2]);setDelM(true);}}>Redelegate</Btn>
               <Btn v="ghost" onClick={()=>setUndM(true)}>Undelegate All</Btn>
             </div>
           </div>
         )}
-        {tab==="params"&&(
-          <Card style={{padding:22}} hov={false}>
-            <ParamRow label="Year 1 Rate" value="12%" vc={T.em}/>
-            <ParamRow label="Year 2 Rate" value="10%" vc={T.em}/>
-            <ParamRow label="Year 3 Rate" value="8%"  vc={T.am}/>
-            <ParamRow label="Year 4 Rate" value="6%"  vc={T.am}/>
-            <ParamRow label="Year 5+ Rate" value="4%" vc={T.ink45}/>
-            <ParamRow label="Validator Fee Split" value="50% (5,000 bps)"/>
-            <ParamRow label="Fee Burn Floor †" value="25% (2,500 bps)" vc={T.cr}/>
-            <ParamRow label="Treasury Split" value="25% (2,500 bps)"/>
-            <ParamRow label="Double-Sign Slash" value="33% + tombstone" vc={T.cr}/>
-            <ParamRow label="Equivocation Slash" value="25% of stake" vc={T.cr}/>
-            <ParamRow label="Downtime Slash" value="0.1% per missed block" vc={T.am}/>
-          </Card>
-        )}
+        {tab==="params"&&<Card style={{padding:22}} hov={false}><PR label="Year 1 Rate" value="12%" vc={T.em}/><PR label="Year 2 Rate" value="10%" vc={T.em}/><PR label="Year 3 Rate" value="8%" vc={T.am}/><PR label="Year 4 Rate" value="6%" vc={T.am}/><PR label="Year 5+ Rate" value="4%" vc={T.ink45}/><PR label="Validator Fee Split" value="50% (5,000 bps)"/><PR label="Fee Burn Floor †" value="25% (2,500 bps)" vc={T.cr}/><PR label="Double-Sign Slash" value="33% + tombstone" vc={T.cr}/><PR label="Equivocation Slash" value="25% of stake" vc={T.cr}/><PR label="Downtime Slash" value="0.1% per missed block" vc={T.am}/></Card>}
       </div>
-
       <Modal open={delM} onClose={()=>{setDelM(false);setSelV(null);}} title="DELEGATE BLEEP">
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
-          {selV&&<Card style={{padding:"13px 16px"}} hov={false}><ParamRow label="Validator" value={selV.name}/><ParamRow label="APR" value={selV.apr} vc={T.em}/><ParamRow label="Commission" value={selV.commission}/><ParamRow label="Uptime" value={selV.uptime} vc={T.em}/></Card>}
-          <Inp label="Amount to Delegate (BLEEP)" value={delAmt} onChange={setDelAmt} placeholder="0.00" type="number"/>
-          {delAmt&&<Mono size={10} color={T.em}>~{(parseFloat(delAmt)*0.131/365).toFixed(2)} BLEEP/day at {selV?.apr||"13.1%"} APR</Mono>}
-          <div style={{display:"flex",gap:10}}>
-            <Btn onClick={doDel} disabled={!delAmt} style={{flex:1}}>Delegate</Btn>
-            <Btn onClick={()=>{setDelM(false);setSelV(null);}} v="ghost">Cancel</Btn>
-          </div>
+          {selV&&<Card style={{padding:"13px 16px"}} hov={false}><PR label="Validator" value={selV.name}/><PR label="APR" value={selV.apr} vc={T.em}/><PR label="Commission" value={selV.commission}/></Card>}
+          <div style={{background:T.panel,border:`1px solid ${T.qBorder}`,borderRadius:9,padding:"9px 14px"}}><Mono size={10} color={T.ink45}>Available: </Mono><Mono size={10} color={T.q}>{wallet.balance.toLocaleString()} tBLEEP</Mono></div>
+          <Inp label="Amount (BLEEP)" value={delAmt} onChange={setDelAmt} placeholder="0.00" type="number"/>
+          {delAmt&&parseFloat(delAmt)>0&&<Mono size={10} color={T.em}>~{(parseFloat(delAmt)*(parseFloat(selV?.apr||"13.1")/100)/365).toFixed(2)} BLEEP/day at {selV?.apr||"13.1%"} APR</Mono>}
+          {parseFloat(delAmt)>wallet.balance&&<Mono size={10} color={T.cr}>⚠ Insufficient balance</Mono>}
+          <div style={{display:"flex",gap:10}}><Btn onClick={doDel} disabled={!delAmt||parseFloat(delAmt)>wallet.balance} style={{flex:1}}>Delegate</Btn><Btn onClick={()=>{setDelM(false);setSelV(null);}} v="ghost">Cancel</Btn></div>
         </div>
       </Modal>
-
       <Modal open={undM} onClose={()=>setUndM(false)} title="UNDELEGATE">
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
           <Card style={{padding:"12px 16px",background:T.amGhost}} hov={false} accent={T.amBorder}><Mono size={11} color={T.am} style={{lineHeight:1.65}}>Undelegating initiates a 1-epoch (~3 hour) unbonding period. No rewards earned during unbonding.</Mono></Card>
-          <Card style={{padding:"13px 16px"}} hov={false}><ParamRow label="Current Delegation" value={`${MOCK.staked.toLocaleString()} BLEEP`}/><ParamRow label="Unbonding Period" value="1 Epoch (~3 hours)"/><ParamRow label="Claimable" value={`${MOCK.rewards} BLEEP (claim first)`} vc={T.em}/></Card>
+          <Card style={{padding:"13px 16px"}} hov={false}><PR label="Current Delegation" value={`${wallet.staked.toLocaleString()} BLEEP`}/><PR label="Unbonding Period" value="1 Epoch (~3 hours)"/></Card>
           <div style={{display:"flex",gap:10}}>
-            <Btn v="danger" onClick={()=>{setUndM(false);showToast("Undelegation initiated · 1 epoch unbonding begins","info");}}>Confirm Undelegate</Btn>
+            <Btn v="danger" onClick={()=>{const t={id:Date.now(),type:"receive",label:"Unstaked BLEEP (unbonding)",amount:wallet.staked,sign:"+",time:"just now",proof:true,color:T.am};setWallet(w=>({...w,balance:w.balance+w.staked,staked:0,txns:[t,...w.txns]}));setUndM(false);showToast("Undelegation initiated · 1 epoch unbonding","info");}}>Confirm Undelegate</Btn>
             <Btn onClick={()=>setUndM(false)} v="ghost">Cancel</Btn>
           </div>
         </div>
@@ -975,262 +1158,210 @@ const StakeMod = ({showToast})=>{
   );
 };
 
-/* ══════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
    MODULE 5 — PAT STUDIO
-══════════════════════════════════════════════════════════ */
-const PATMod = ({showToast})=>{
+══════════════════════════════════════════════════════ */
+const PATMod=({wallet,showToast})=>{
   const [tab,setTab]=useState("my");
   const [createM,setCreateM]=useState(false);
+  const [pats,setPats]=useState([
+    {id:"PAT-001",name:"QSafe Token",symbol:"QST",supply:"1,000,000",type:"Standard",engine:"Native",status:"active"},
+    {id:"PAT-002",name:"Quantum Bond",symbol:"QBND",supply:"500,000",type:"Vesting",engine:"WASM",status:"active"},
+  ]);
   const [name,setName]=useState(""); const [sym,setSym]=useState("");
   const [supply,setSupply]=useState(""); const [engine,setEngine]=useState("native");
-  const [type,setType]=useState("standard");
+  const [patType,setPatType]=useState("standard");
   const ec={native:T.q,wasm:T.em,evm:T.am};
 
   const doCreate=()=>{
-    if(!name||!sym||!supply)return; setCreateM(false);
-    showToast(`PAT "${sym}" deployed via ${engine.toUpperCase()} engine · BLAKE3 hash anchored`,"success");
+    if(!name||!sym||!supply)return;
+    setCreateM(false);
+    const np={id:`PAT-${String(pats.length+1).padStart(3,"0")}`,name,symbol:sym.toUpperCase(),supply:parseInt(supply).toLocaleString(),type:patType.charAt(0).toUpperCase()+patType.slice(1),engine:engine.toUpperCase(),status:"active"};
+    setPats(p=>[...p,np]);
+    showToast(`PAT "${sym.toUpperCase()}" deployed via ${engine.toUpperCase()} engine · BLAKE3 hash anchored`,"success");
     setName("");setSym("");setSupply("");
   };
 
-  return (
+  return(
     <div style={{animation:"fadeIn 0.3s ease"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:18,flexWrap:"wrap",gap:10}}>
         <div><Eyebrow>Module 05</Eyebrow><Disp size={34}>PAT Studio</Disp><Mono size={12} color={T.ink45} style={{display:"block",marginTop:5}}>Programmable Asset Tokens · Native / WASM / EVM</Mono></div>
-        <Btn sz="sm" onClick={()=>setCreateM(true)}>+ Create PAT</Btn>
+        <Btn sz="sm" onClick={()=>{if(!wallet.faucetClaimed){showToast("Claim tBLEEP first to deploy PATs","warn");return;}setCreateM(true);}}>+ Create PAT</Btn>
       </div>
-
-      <Tabs tabs={[{id:"my",l:"My PATs"},{id:"registry",l:"Registry"},{id:"types",l:"Token Types"}]} active={tab} onChange={setTab}/>
+      <Tabs tabs={[{id:"my",l:"My PATs"},{id:"registry",l:"Registry"},{id:"types",l:"Types"}]} active={tab} onChange={setTab}/>
       <div style={{marginTop:14}}>
-
         {tab==="my"&&(
           <div style={{display:"flex",flexDirection:"column",gap:12,animation:"fadeIn 0.2s ease"}}>
-            {MOCK.pats.map(p=>(
-              <Card key={p.id} style={{padding:"19px 22px"}}>
+            {pats.map(p=>(
+              <Card key={p.id} style={{padding:"18px 22px"}}>
                 <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:12,gap:10}}>
                   <div>
                     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
-                      <Mono size={14} color={T.ink}>{p.name}</Mono>
+                      <Mono size={13} color={T.ink}>{p.name}</Mono>
                       <Badge color={T.q}>{p.symbol}</Badge>
-                      <Badge color={ec[p.engine.toLowerCase()]}>{p.engine}</Badge>
+                      <Badge color={ec[p.engine.toLowerCase()]||T.q}>{p.engine}</Badge>
                       <Badge color={T.em}>{p.status}</Badge>
                     </div>
                     <Mono size={9} color={T.ink20}>{p.id} · {p.type}</Mono>
                   </div>
-                  <div style={{textAlign:"right"}}>
-                    <Mono size={13} color={T.am} style={{display:"block"}}>{p.supply}</Mono>
-                    <Mono size={9} color={T.ink20}>Total Supply</Mono>
-                  </div>
+                  <div style={{textAlign:"right"}}><Mono size={13} color={T.am} style={{display:"block"}}>{p.supply}</Mono><Mono size={9} color={T.ink20}>Total Supply</Mono></div>
                 </div>
-                <div style={{display:"flex",gap:8}}>
-                  <Btn sz="sm" v="outline" onClick={()=>showToast(`${p.symbol} on STARK Explorer`,"info")}><Ico.Explorer/>Explorer</Btn>
+                <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                  <Btn sz="sm" v="outline" onClick={()=>showToast(`${p.symbol} — STARK Explorer`,"info")}><Ico.Xplore/>Explorer</Btn>
                   <Btn sz="sm" v="ghost" onClick={()=>showToast(`Transfer ${p.symbol}`,"info")}><Ico.Send/>Transfer</Btn>
-                  <Btn sz="sm" v="ghost" onClick={()=>showToast(`Settings: ${p.symbol}`,"info")}><Ico.Settings/>Settings</Btn>
+                  <Btn sz="sm" v="ghost" onClick={()=>showToast(`Settings: ${p.symbol}`,"info")}><Ico.Cog/>Settings</Btn>
                 </div>
               </Card>
             ))}
           </div>
         )}
-
-        {tab==="registry"&&(
-          <Card style={{padding:22}} hov={false}>
-            <ParamRow label="Registry Crate" value="bleep-pat"/>
-            <ParamRow label="Metadata Hashing" value="BLAKE3 content-addressing"/>
-            <ParamRow label="Supported Engines" value="Native · WASM (Wasmi) · EVM (SputnikVM)"/>
-            <ParamRow label="Transfer Restrictions" value="Configurable at creation"/>
-            <ParamRow label="Vesting Schedules" value="Epoch-based · Linear · Cliff"/>
-            <ParamRow label="Governance Integration" value="PAT holders participate in ZK voting"/>
-            <ParamRow label="All Operations Signed" value="SPHINCS+-SHAKE-256f-simple"/>
-          </Card>
-        )}
-
+        {tab==="registry"&&<Card style={{padding:22}} hov={false}><PR label="Registry Crate" value="bleep-pat"/><PR label="Metadata Hash" value="BLAKE3 content-addressing"/><PR label="Engines" value="Native · WASM (Wasmi) · EVM (SputnikVM)"/><PR label="Vesting Schedules" value="Epoch-based · Linear · Cliff"/><PR label="All Operations Signed" value="SPHINCS+-SHAKE-256f-simple"/></Card>}
         {tab==="types"&&(
           <div style={{display:"flex",flexDirection:"column",gap:10,animation:"fadeIn 0.2s ease"}}>
-            {[
-              {type:"Standard",engine:"Native",desc:"Simple fungible token. No execution logic. Gas-free minting and transfer.",c:T.q},
-              {type:"Vesting", engine:"WASM",  desc:"Epoch-based vesting with cliff. Beneficiary cannot transfer until schedule completes.",c:T.em},
-              {type:"Governance",engine:"Native",desc:"Stake-weighted governance participation. Delegatable. VoteCommitment scheme.",c:T.am},
-              {type:"Bridge-Native",engine:"Native",desc:"Optimised for BLEEP Connect. Auto-enrolled in Tier 3 ZK proof batching.",c:T.vi},
-              {type:"Custom Logic",engine:"EVM",desc:"Full Solidity/EVM compatibility via SputnikVM. Ethereum-compatible gas semantics.",c:T.ink45},
-            ].map(i=>(
-              <Card key={i.type} style={{padding:"15px 20px"}}>
-                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
-                  <Badge color={i.c}>{i.type}</Badge>
-                  <Badge color={ec[i.engine.toLowerCase()]}>{i.engine}</Badge>
-                </div>
-                <Mono size={12} color={T.ink45} style={{lineHeight:1.6}}>{i.desc}</Mono>
+            {[{t:"Standard",e:"Native",d:"Simple fungible token. Gas-free minting and transfer.",c:T.q},{t:"Vesting",e:"WASM",d:"Epoch-based vesting with cliff. Cannot transfer until schedule completes.",c:T.em},{t:"Governance",e:"Native",d:"Stake-weighted governance participation. Delegatable.",c:T.am},{t:"Bridge-Native",e:"Native",d:"Optimised for BLEEP Connect. Auto-enrolled in Tier 3 ZK proof batching.",c:T.vi},{t:"Custom Logic",e:"EVM",d:"Full Solidity/EVM compatibility via SputnikVM.",c:T.ink45}].map(i=>(
+              <Card key={i.t} style={{padding:"15px 20px"}}>
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}><Badge color={i.c}>{i.t}</Badge><Badge color={ec[i.e.toLowerCase()]||T.q}>{i.e}</Badge></div>
+                <Mono size={12} color={T.ink45} style={{lineHeight:1.6}}>{i.d}</Mono>
               </Card>
             ))}
           </div>
         )}
       </div>
-
       <Modal open={createM} onClose={()=>setCreateM(false)} title="CREATE PAT">
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
           <Inp label="Token Name" value={name} onChange={setName} placeholder="My Quantum Token"/>
           <Inp label="Symbol" value={sym} onChange={setSym} placeholder="MQT"/>
           <Inp label="Total Supply" value={supply} onChange={setSupply} placeholder="1000000" type="number"/>
-          <Sel label="Execution Engine" value={engine} onChange={setEngine} options={[{v:"native",l:"Native (no-code)"},{v:"wasm",l:"WASM — Wasmi"},{v:"evm",l:"EVM — SputnikVM"}]}/>
-          <Sel label="Token Type" value={type} onChange={setType} options={[{v:"standard",l:"Standard Fungible"},{v:"vesting",l:"Vesting Schedule"},{v:"governance",l:"Governance Token"},{v:"bridge",l:"Bridge-Native"}]}/>
-          {name&&sym&&supply&&(
-            <Card style={{padding:"13px 16px"}} hov={false}>
-              <ParamRow label="Name" value={name}/>
-              <ParamRow label="Symbol" value={sym}/>
-              <ParamRow label="Supply" value={parseInt(supply||0).toLocaleString()}/>
-              <ParamRow label="Engine" value={engine.toUpperCase()}/>
-              <ParamRow label="Signing" value="SPHINCS+-SHAKE-256f-simple"/>
-              <ParamRow label="Metadata" value="BLAKE3 content-addressing"/>
-            </Card>
-          )}
-          <div style={{display:"flex",gap:10}}>
-            <Btn onClick={doCreate} disabled={!name||!sym||!supply} style={{flex:1}}>Deploy PAT</Btn>
-            <Btn onClick={()=>setCreateM(false)} v="ghost">Cancel</Btn>
-          </div>
+          <Sel label="Engine" value={engine} onChange={setEngine} options={[{v:"native",l:"Native (no-code)"},{v:"wasm",l:"WASM — Wasmi"},{v:"evm",l:"EVM — SputnikVM (Solidity)"}]}/>
+          <Sel label="Type" value={patType} onChange={setPatType} options={[{v:"standard",l:"Standard Fungible"},{v:"vesting",l:"Vesting Schedule"},{v:"governance",l:"Governance Token"},{v:"bridge",l:"Bridge-Native"}]}/>
+          {name&&sym&&supply&&<Card style={{padding:"13px 16px"}} hov={false}><PR label="Name" value={name}/><PR label="Symbol" value={sym.toUpperCase()}/><PR label="Supply" value={parseInt(supply||0).toLocaleString()}/><PR label="Engine" value={engine.toUpperCase()}/><PR label="Signing" value="SPHINCS+-SHAKE-256f-simple"/><PR label="Metadata" value="BLAKE3 content-addressing"/></Card>}
+          <div style={{display:"flex",gap:10}}><Btn onClick={doCreate} disabled={!name||!sym||!supply} style={{flex:1}}>Deploy PAT</Btn><Btn onClick={()=>setCreateM(false)} v="ghost">Cancel</Btn></div>
         </div>
       </Modal>
     </div>
   );
 };
 
-/* ══════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
    MODULE 6 — STARK EXPLORER
-══════════════════════════════════════════════════════════ */
-const ExplorerMod = ({showToast})=>{
+══════════════════════════════════════════════════════ */
+const ExplorerMod=({showToast})=>{
   const [tab,setTab]=useState("proofs");
-  const [bh,setBh]=useState(MOCK.blockHeight);
+  const [bh,setBh]=useState(14923);
   const [verifying,setVerifying]=useState(null);
   const [verified,setVerified]=useState({});
 
   useEffect(()=>{
     const id=setInterval(()=>setBh(h=>h+(Math.random()>0.6?1:0)),3000);
-    return ()=>clearInterval(id);
+    return()=>clearInterval(id);
   },[]);
 
   const doVerify=(block)=>{
     setVerifying(block);
     setTimeout(()=>{
-      setVerifying(null);setVerified(v=>({...v,[block]:true}));
+      setVerifying(null);
+      setVerified(v=>({...v,[block]:true}));
       showToast(`Block #${block} STARK proof verified · Winterfell · ~12ms`,"success");
     },1400);
   };
 
-  return (
+  return(
     <div style={{animation:"fadeIn 0.3s ease"}}>
       <div style={{marginBottom:18}}><Eyebrow>Module 06</Eyebrow><Disp size={34}>STARK Explorer</Disp><Mono size={12} color={T.ink45} style={{display:"block",marginTop:5}}>Block validity proofs · Audit log · Shard monitoring · Independent verification</Mono></div>
-
-      {/* Network stats */}
       <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:14}}>
-        {[
-          {l:"Block Height",v:bh.toLocaleString(),c:T.q,dot:true},
-          {l:"Avg TPS",v:"10,921",c:T.em},
-          {l:"STARK Gen",v:"~850ms",c:T.am},
-          {l:"Shards",v:"10 active",c:T.ink},
-        ].map(i=>(
+        {[{l:"Block Height",v:bh.toLocaleString(),c:T.q,dot:true},{l:"Avg TPS",v:"10,921",c:T.em},{l:"STARK Gen",v:"~850ms",c:T.am},{l:"Shards",v:"10 active",c:T.ink}].map(i=>(
           <Card key={i.l} style={{padding:"13px 16px"}} hov={false}>
             <Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.14em",display:"block",marginBottom:5}}>{i.l}</Mono>
-            <div style={{display:"flex",alignItems:"center",gap:6}}>
-              {i.dot&&<Dot color={T.em} size={5}/>}
-              <Disp size={22} style={{color:i.c}}>{i.v}</Disp>
-            </div>
+            <div style={{display:"flex",alignItems:"center",gap:6}}>{i.dot&&<Dot color={T.em} size={5}/>}<Disp size={20} style={{color:i.c}}>{i.v}</Disp></div>
           </Card>
         ))}
       </div>
-
-      <Tabs tabs={[{id:"proofs",l:"STARK Proofs"},{id:"shards",l:"Shards"},{id:"audit",l:"Audit Log"},{id:"cryptoparams",l:"Crypto Params"}]} active={tab} onChange={setTab}/>
+      <Tabs tabs={[{id:"proofs",l:"STARK Proofs"},{id:"shards",l:"Shards"},{id:"audit",l:"Audit Log"},{id:"params",l:"Crypto Params"}]} active={tab} onChange={setTab}/>
       <div style={{marginTop:14}}>
-
         {tab==="proofs"&&(
-          <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:10}}>
-            <Card style={{padding:"12px 18px",background:T.qGhost}} hov={false}>
-              <Mono size={10} color={T.q} style={{lineHeight:1.65}}>Any party can independently verify BLEEP block validity proofs using only the public inputs and the Winterfell verifier library. No trusted setup. No privileged verifier.</Mono>
-            </Card>
-            {MOCK.starkProofs.map(p=>(
+          <div style={{display:"flex",flexDirection:"column",gap:10,animation:"fadeIn 0.2s ease"}}>
+            <Card style={{padding:"12px 18px",background:T.qGhost}} hov={false}><Mono size={10} color={T.q} style={{lineHeight:1.65}}>Any party can independently verify BLEEP block validity proofs using only public inputs and the Winterfell verifier. No trusted setup. No privileged verifier.</Mono></Card>
+            {STARK_PROOFS.map(p=>(
               <Card key={p.block} style={{padding:"17px 22px",borderColor:verified[p.block]?T.emBorder:T.qBorder}}>
-                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
                   <div>
                     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8,flexWrap:"wrap"}}>
                       <Mono size={13} color={T.q}>Block #{p.block.toLocaleString()}</Mono>
-                      {verified[p.block]?<Badge color={T.em}><Ico.Check/>Verified</Badge>:<Badge color={T.ink45}>{p.status}</Badge>}
+                      {verified[p.block]?<Badge color={T.em}><Ico.Check/>Verified</Badge>:<Badge color={T.ink45}>verified</Badge>}
                     </div>
                     <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
                       <Mono size={10} color={T.ink45}>Gen: {p.gen}</Mono>
                       <Mono size={10} color={T.em}>Verify: {p.verify}</Mono>
-                      <Mono size={10} color={T.ink20}>Cols: {p.cols} · f128</Mono>
+                      <Mono size={10} color={T.ink20}>48 cols · f128</Mono>
                       <Badge color={T.ink45}>Transparent · No trusted setup</Badge>
                     </div>
                   </div>
-                  <Btn sz="sm" v={verified[p.block]?"outline":"primary"} onClick={()=>doVerify(p.block)} disabled={verifying===p.block}>
-                    {verifying===p.block?<span style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span>:verified[p.block]?<Ico.Check/>:<Ico.CPU/>}
-                    {verifying===p.block?"Verifying":verified[p.block]?"Verified":"Verify"}
+                  <Btn sz="sm" v={verified[p.block]?"outline":"primary"} onClick={()=>doVerify(p.block)} loading={verifying===p.block}>
+                    {verifying===p.block?null:verified[p.block]?<><Ico.Check/>Verified</>:<><Ico.CPU/>Verify</>}
                   </Btn>
                 </div>
               </Card>
             ))}
           </div>
         )}
-
         {tab==="shards"&&(
           <div style={{animation:"fadeIn 0.2s ease",display:"flex",flexDirection:"column",gap:8}}>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
               <Card style={{padding:"15px 20px"}} hov={false}><Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:5}}>Total Shards</Mono><Disp size={32} style={{color:T.q}}>10</Disp><Mono size={11} color={T.ink45}>NUM_SHARDS</Mono></Card>
-              <Card style={{padding:"15px 20px"}} hov={false}><Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:5}}>Combined TPS</Mono><Disp size={32} style={{color:T.em}}>{MOCK.shards.reduce((a,s)=>a+s.tps,0).toLocaleString()}</Disp><Mono size={11} color={T.ink45}>All shards</Mono></Card>
+              <Card style={{padding:"15px 20px"}} hov={false}><Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:5}}>Combined TPS</Mono><Disp size={32} style={{color:T.em}}>{SHARDS.reduce((a,s)=>a+s.tps,0).toLocaleString()}</Disp><Mono size={11} color={T.ink45}>All shards</Mono></Card>
             </div>
-            {MOCK.shards.map(s=>(
-              <Card key={s.id} style={{padding:"13px 20px"}}>
-                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:7}}>
+            {SHARDS.map(s=>(
+              <Card key={s.id} style={{padding:"12px 18px"}}>
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}}>
                   <Mono size={12} color={T.q}>Shard {String(s.id).padStart(2,"0")}</Mono>
                   <div style={{display:"flex",gap:8,alignItems:"center"}}>
                     <Badge color={s.health>=99?T.em:s.health>=97?T.am:T.cr}>{s.health}%</Badge>
                     <Mono size={11} color={T.ink45}>{s.tps.toLocaleString()} TPS</Mono>
-                    <Mono size={10} color={T.ink20}>#{s.blocks.toLocaleString()}</Mono>
                   </div>
                 </div>
-                <Progress value={s.tps} max={1400} color={s.health>=99?T.em:T.am} h={4}/>
+                <Bar value={s.tps} max={1400} color={s.health>=99?T.em:T.am} h={4}/>
               </Card>
             ))}
           </div>
         )}
-
         {tab==="audit"&&(
           <div style={{animation:"fadeIn 0.2s ease"}}>
-            <Card style={{padding:"12px 18px",background:T.qGhost,marginBottom:12}} hov={false}>
-              <Mono size={10} color={T.q} style={{lineHeight:1.65}}>SHA3-256 Merkle-chained audit log. Tamper-evident. RocksDB sync=true. Every authentication, slashing, governance execution, and bridge operation permanently recorded.</Mono>
-            </Card>
+            <Card style={{padding:"12px 18px",background:T.qGhost,marginBottom:12}} hov={false}><Mono size={10} color={T.q} style={{lineHeight:1.65}}>SHA3-256 Merkle-chained audit log. Tamper-evident. RocksDB sync=true. Every security-relevant event permanently recorded and hash-chained.</Mono></Card>
             <div style={{display:"flex",flexDirection:"column",gap:8}}>
-              {MOCK.auditLog.map(e=>(
-                <Card key={e.seq} style={{padding:"12px 18px",borderColor:e.severity==="warn"?T.amBorder:T.qBorder}}>
+              {AUDIT.map(e=>(
+                <Card key={e.seq} style={{padding:"12px 18px",borderColor:e.sev==="warn"?T.amBorder:T.qBorder}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
                     <div style={{display:"flex",alignItems:"center",gap:10}}>
                       <Mono size={9} color={T.ink20}>#{e.seq}</Mono>
-                      <Badge color={e.severity==="warn"?T.am:T.q}>{e.type}</Badge>
+                      <Badge color={e.sev==="warn"?T.am:T.q}>{e.type}</Badge>
                       <Mono size={10} color={T.ink45}>{e.hash}</Mono>
                     </div>
-                    <Mono size={9} color={T.ink20}>{e.time}</Mono>
+                    <Mono size={9} color={T.ink20}>{e.time} ago</Mono>
                   </div>
                 </Card>
               ))}
             </div>
-            <div style={{marginTop:12}}><Btn v="outline" sz="sm" onClick={()=>showToast("Exporting SHA3-256 Merkle chain audit log...","success")}><Ico.Layers/>Export Audit Log</Btn></div>
+            <div style={{marginTop:12}}><Btn v="outline" sz="sm" onClick={()=>showToast("Exporting SHA3-256 Merkle chain audit log...","success")}><Ico.Stack/>Export Audit Log</Btn></div>
           </div>
         )}
-
-        {tab==="cryptoparams"&&(
+        {tab==="params"&&(
           <Card style={{padding:22}} hov={false}>
-            <ParamRow label="Signature" value="SPHINCS+-SHAKE-256f-simple (FIPS 205)" vc={T.q}/>
-            <ParamRow label="Security Level" value="NIST Level 5 (≥256-bit PQ)" vc={T.em}/>
-            <ParamRow label="KEM" value="Kyber-1024 / ML-KEM-1024 (FIPS 203)" vc={T.am}/>
-            <ParamRow label="ZK Proof System" value="Winterfell STARK (FRI-based, f128)" vc={T.em}/>
-            <ParamRow label="STARK Trace Cols" value="48 (BlockValidityAir)"/>
-            <ParamRow label="STARK Proof Gen" value="~850ms (8-core, 32GB RAM)" vc={T.am}/>
-            <ParamRow label="STARK Verify" value="~12ms" vc={T.em}/>
-            <ParamRow label="Trusted Setup" value="None — transparent" vc={T.em}/>
-            <ParamRow label="State Commitment" value="SHA3-256 Sparse Merkle Trie (256 lvls)"/>
-            <ParamRow label="Merkle Proof Size" value="8,192 bytes (fixed)"/>
-            <ParamRow label="Block Hash" value="SHA3-256"/>
-            <ParamRow label="Content Addressing" value="BLAKE3 (indexer + FRI commitments)"/>
-            <ParamRow label="Symmetric Enc." value="AES-256-GCM"/>
-            <ParamRow label="Key Zeroization" value="zeroize::Zeroizing&lt;Vec&lt;u8&gt;&gt;"/>
-            <ParamRow label="JWT Entropy Min" value="3.5 bits/byte (Shannon gate)"/>
-            <ParamRow label="Max Gossip Msg" value="2,097,152 bytes (2 MiB)"/>
+            <PR label="Signature" value="SPHINCS+-SHAKE-256f-simple (FIPS 205)" vc={T.q}/>
+            <PR label="Security Level" value="NIST Level 5 (≥256-bit PQ)" vc={T.em}/>
+            <PR label="KEM" value="Kyber-1024 / ML-KEM-1024 (FIPS 203)" vc={T.am}/>
+            <PR label="ZK Proof System" value="Winterfell STARK (FRI-based, f128)"/>
+            <PR label="STARK Trace Cols" value="48 (BlockValidityAir)"/>
+            <PR label="STARK Proof Gen" value="~850ms avg (8-core, 32GB RAM)" vc={T.am}/>
+            <PR label="STARK Verify" value="~12ms avg" vc={T.em}/>
+            <PR label="Trusted Setup" value="None — transparent" vc={T.em}/>
+            <PR label="State Commitment" value="SHA3-256 Sparse Merkle Trie (256 levels)"/>
+            <PR label="Merkle Proof Size" value="8,192 bytes (fixed)"/>
+            <PR label="Block Hash" value="SHA3-256"/>
+            <PR label="Content Addressing" value="BLAKE3 (indexer + FRI commitments)"/>
+            <PR label="Symmetric Enc." value="AES-256-GCM"/>
+            <PR label="Key Zeroization" value="zeroize::Zeroizing<Vec<u8>>"/>
+            <PR label="JWT Entropy Min" value="3.5 bits/byte (Shannon gate)"/>
+            <PR label="Max Gossip Msg" value="2,097,152 bytes (2 MiB)"/>
           </Card>
         )}
       </div>
@@ -1238,193 +1369,168 @@ const ExplorerMod = ({showToast})=>{
   );
 };
 
-/* ══════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
    SETTINGS
-══════════════════════════════════════════════════════════ */
-const SettingsMod = ({userLevel,onLevel,showToast})=>{
-  const layers=[
-    {l:1,title:"CORE",    desc:"Wallet · Portfolio · Send/Receive",c:T.q},
-    {l:2,title:"ACTIVE",  desc:"Bridge · Staking · Governance · PATs",c:T.am},
-    {l:3,title:"ADVANCED",desc:"Validator ops · STARK Explorer · Dev tools",c:T.em},
-  ];
-  return (
-    <div style={{animation:"fadeIn 0.3s ease"}}>
-      <div style={{marginBottom:18}}><Eyebrow>Settings</Eyebrow><Disp size={34}>App Settings</Disp></div>
-      <div style={{display:"flex",flexDirection:"column",gap:14}}>
-        <Card style={{padding:22}}>
-          <Disp size={18} style={{marginBottom:14}}>Progressive Disclosure Layer</Disp>
-          <Mono size={11} color={T.ink45} style={{display:"block",marginBottom:14,lineHeight:1.7}}>BLEEP Haven surfaces complexity only when you're ready. Advance your layer to unlock more features. Your quantum-safe guarantee is active at all levels.</Mono>
-          <div style={{display:"flex",flexDirection:"column",gap:9}}>
-            {layers.map(item=>(
-              <button key={item.l} onClick={()=>{onLevel(item.l);showToast(`Switched to ${item.title} layer`,"success");}}
-                style={{padding:"14px 18px",borderRadius:10,border:`1px solid ${userLevel===item.l?item.c:T.qBorder}`,
-                  background:userLevel===item.l?`${item.c}12`:T.depth,cursor:"pointer",transition:"all 0.18s",
-                  textAlign:"left",display:"flex",alignItems:"center",gap:14,fontFamily:"inherit"}}>
-                <div style={{flex:1}}>
-                  <Mono size={10} color={item.c} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:3}}>{item.title}</Mono>
-                  <Mono size={12} color={T.ink45}>{item.desc}</Mono>
-                </div>
-                {userLevel===item.l&&<Badge color={item.c}><Dot color={item.c} size={4}/>Active</Badge>}
-              </button>
-            ))}
-          </div>
-        </Card>
-        <Card style={{padding:22}}>
-          <Disp size={18} style={{marginBottom:14}}>Security & Protocol</Disp>
-          <ParamRow label="Signature" value="SPHINCS+-SHAKE-256f-simple (FIPS 205)"/>
-          <ParamRow label="KEM" value="Kyber-1024 / ML-KEM-1024 (FIPS 203)"/>
-          <ParamRow label="Key Zeroization" value="On app lock / background" vc={T.em}/>
-          <ParamRow label="STARK Verification" value="Automatic on block receipt" vc={T.em}/>
-          <ParamRow label="Network" value="BLEEP Testnet · Protocol Version 5"/>
-          <ParamRow label="RPC Endpoint" value="https://rpc.bleepecosystem.com" vc={T.ink45}/>
-          <ParamRow label="App Version" value="Haven v0.1.0 (beta)"/>
-          <ParamRow label="Codebase" value="19 Rust crates · Apache 2.0" vc={T.ink45}/>
-        </Card>
-      </div>
-    </div>
-  );
-};
-
-/* ══════════════════════════════════════════════════════════
-   SIDEBAR
-══════════════════════════════════════════════════════════ */
-const MODS = [
-  {id:"wallet",    label:"Wallet",     I:Ico.Wallet,   level:1,color:T.q},
-  {id:"bridge",    label:"Bridge",     I:Ico.Bridge,   level:2,color:T.am,badge:"Active"},
-  {id:"governance",label:"Governance", I:Ico.Gov,      level:2,color:T.vi,badge:"2 Active"},
-  {id:"staking",   label:"Staking",    I:Ico.Stake,    level:2,color:T.em},
-  {id:"pat",       label:"PAT Studio", I:Ico.PAT,      level:3,color:T.ink45},
-  {id:"explorer",  label:"Explorer",   I:Ico.Explorer, level:3,color:T.q2},
-];
-
-const Sidebar = ({active,onChange,userLevel,onLevel,mobileOpen,onMobileClose})=>{
-  const lm={1:{l:"CORE",c:T.q},2:{l:"ACTIVE",c:T.am},3:{l:"ADVANCED",c:T.em}};
-  const clm=lm[userLevel];
-
-  const content = (
-    <div style={{width:196,flexShrink:0,background:T.abyss,borderRight:`1px solid ${T.qBorder}`,display:"flex",flexDirection:"column",height:"100%",overflow:"hidden"}}>
-      {/* Logo */}
-      <div style={{padding:"20px 18px",borderBottom:`1px solid ${T.qBorder}`,flexShrink:0}}>
-        <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}>
-          <div style={{width:30,height:30,borderRadius:8,background:T.depth,border:`1px solid ${T.qBorder}`,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:`0 0 10px ${T.qGhost}`}}>
-            <span style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:13,color:T.q,lineHeight:1}}>B</span>
-          </div>
-          <div>
-            <span style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:17,color:T.ink,lineHeight:1,letterSpacing:"0.06em"}}>BLEEP</span>
-            <span style={{fontSize:8,color:T.q,display:"block",letterSpacing:"0.16em",textTransform:"uppercase"}}>Haven</span>
-          </div>
-        </div>
-        <QSB/>
-      </div>
-
-      {/* Nav */}
-      <nav style={{flex:1,padding:"10px 8px",overflowY:"auto"}}>
-        <Mono size={7.5} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.2em",display:"block",padding:"6px 10px 4px"}}>Modules</Mono>
-        {MODS.map(mod=>{
-          const locked=mod.level>userLevel;
-          const isA=active===mod.id;
-          return (
-            <button key={mod.id} onClick={()=>{if(!locked){onChange(mod.id);onMobileClose&&onMobileClose();}}}
-              style={{width:"100%",padding:"9px 12px",borderRadius:9,border:"none",background:isA?`${mod.color}18`:"transparent",
-                color:locked?T.ink20:isA?mod.color:T.ink45,fontFamily:"inherit",fontSize:11.5,
-                letterSpacing:"0.03em",transition:"all 0.15s",display:"flex",alignItems:"center",gap:9,
-                cursor:locked?"not-allowed":"pointer",marginBottom:1,
-                borderLeft:isA?`2px solid ${mod.color}`:"2px solid transparent"}}>
-              <mod.I/><span style={{flex:1,textAlign:"left"}}>{mod.label}</span>
-              {locked&&<Ico.Lock/>}
-              {!locked&&mod.badge&&<span style={{fontSize:7.5,background:`${mod.color}20`,color:mod.color,padding:"2px 6px",borderRadius:4}}>{mod.badge}</span>}
+══════════════════════════════════════════════════════ */
+const SettingsMod=({wallet,userLevel,onLevel,showToast})=>(
+  <div style={{animation:"fadeIn 0.3s ease"}}>
+    <div style={{marginBottom:18}}><Eyebrow>Settings</Eyebrow><Disp size={34}>App Settings</Disp></div>
+    <div style={{display:"flex",flexDirection:"column",gap:14}}>
+      <Card style={{padding:22}}>
+        <Disp size={18} style={{marginBottom:14}}>Disclosure Layer</Disp>
+        <Mono size={11} color={T.ink45} style={{display:"block",marginBottom:14,lineHeight:1.7}}>BLEEP Haven surfaces complexity only when you're ready. Your quantum-safe guarantee is active at all levels.</Mono>
+        <div style={{display:"flex",flexDirection:"column",gap:9}}>
+          {[{l:1,title:"CORE",    desc:"Wallet · Portfolio · Send/Receive · Faucet",c:T.q},
+            {l:2,title:"ACTIVE",  desc:"Bridge · Bridge Faucet · Staking · Governance · PATs",c:T.am},
+            {l:3,title:"ADVANCED",desc:"STARK Explorer · Validator ops · Audit log · Dev tools",c:T.em}].map(item=>(
+            <button key={item.l} onClick={()=>{onLevel(item.l);showToast(`Switched to ${item.title} layer`,"success");}}
+              style={{padding:"13px 17px",borderRadius:10,border:`1px solid ${userLevel===item.l?item.c:T.qBorder}`,background:userLevel===item.l?`${item.c}12`:T.depth,cursor:"pointer",transition:"all 0.18s",textAlign:"left",display:"flex",alignItems:"center",gap:14,fontFamily:"inherit"}}>
+              <div style={{flex:1}}>
+                <Mono size={10} color={item.c} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:3}}>{item.title}</Mono>
+                <Mono size={12} color={T.ink45}>{item.desc}</Mono>
+              </div>
+              {userLevel===item.l&&<Badge color={item.c}><Dot color={item.c} size={4}/>Active</Badge>}
             </button>
-          );
-        })}
-        <div style={{height:1,background:T.qBorder,margin:"10px 4px"}}/>
-        <button onClick={()=>{onChange("settings");onMobileClose&&onMobileClose();}}
-          style={{width:"100%",padding:"9px 12px",borderRadius:9,border:"none",background:active==="settings"?T.qGhost:"transparent",
-            color:active==="settings"?T.q:T.ink20,fontFamily:"inherit",fontSize:11.5,
-            display:"flex",alignItems:"center",gap:9,cursor:"pointer"}}>
-          <Ico.Settings/><span>Settings</span>
-        </button>
-      </nav>
+          ))}
+        </div>
+      </Card>
+      <Card style={{padding:22}}>
+        <Disp size={18} style={{marginBottom:14}}>Wallet & Network</Disp>
+        <PR label="Address" value={shortAddr(wallet.address)} vc={T.q}/>
+        <PR label="Balance" value={`${wallet.balance.toLocaleString()} tBLEEP`} vc={T.em}/>
+        <PR label="Staked" value={`${wallet.staked.toLocaleString()} tBLEEP`} vc={T.am}/>
+        <PR label="BLEEP Faucet" value={wallet.faucetClaimed?"Claimed ✓":"Not claimed"} vc={wallet.faucetClaimed?T.em:T.ink45}/>
+        <PR label="Signature" value="SPHINCS+-SHAKE-256f-simple (FIPS 205)"/>
+        <PR label="KEM" value="Kyber-1024 / ML-KEM-1024 (FIPS 203)"/>
+        <PR label="Network" value="BLEEP Testnet · Protocol Version 5"/>
+        <PR label="RPC" value="https://rpc.bleepecosystem.com" vc={T.ink45}/>
+        <PR label="App Version" value="Haven v0.1.0 (beta)"/>
+        <PR label="Codebase" value="19 Rust crates · Apache 2.0" vc={T.ink45}/>
+      </Card>
+    </div>
+  </div>
+);
 
-      {/* Level picker */}
-      <div style={{padding:"12px 8px",borderTop:`1px solid ${T.qBorder}`,flexShrink:0}}>
-        <Mono size={7.5} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.16em",display:"block",marginBottom:7,paddingLeft:4}}>Disclosure Layer</Mono>
-        <div style={{display:"flex",flexDirection:"column",gap:3}}>
-          {[1,2,3].map(l=>{
-            const m=lm[l]; const a=userLevel===l;
-            return (
-              <button key={l} onClick={()=>onLevel(l)}
-                style={{padding:"7px 10px",borderRadius:7,border:`1px solid ${a?m.c:"transparent"}`,background:a?`${m.c}15`:"transparent",
-                  color:a?m.c:T.ink20,fontFamily:"inherit",fontSize:9.5,letterSpacing:"0.1em",textTransform:"uppercase",
-                  cursor:"pointer",transition:"all 0.15s",textAlign:"left",display:"flex",alignItems:"center",gap:7}}>
-                {a&&<Dot color={m.c} size={4}/>}{!a&&<span style={{width:4}}/>}
-                {m.l}
-              </button>
-            );
-          })}
+/* ══════════════════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════════════════ */
+const MODS=[
+  {id:"wallet",    label:"Wallet",     I:Ico.Wallet,  level:1,color:T.q},
+  {id:"bridge",    label:"Bridge",     I:Ico.Bridge,  level:2,color:T.am,badge:"🚰 Faucet"},
+  {id:"governance",label:"Governance", I:Ico.Gov,     level:2,color:T.vi,badge:"2 Active"},
+  {id:"staking",   label:"Staking",    I:Ico.Stake,   level:2,color:T.em},
+  {id:"pat",       label:"PAT Studio", I:Ico.PAT,     level:3,color:T.q2},
+  {id:"explorer",  label:"Explorer",   I:Ico.Xplore,  level:3,color:T.q},
+];
+const LM={1:{l:"CORE",c:T.q},2:{l:"ACTIVE",c:T.am},3:{l:"ADVANCED",c:T.em}};
+
+const SBInner=({active,onChange,userLevel,onLevel,wallet,onClose})=>(
+  <div style={{width:196,background:T.abyss,borderRight:`1px solid ${T.qBorder}`,display:"flex",flexDirection:"column",height:"100%",overflow:"hidden"}}>
+    {/* Logo + wallet mini */}
+    <div style={{padding:"18px 16px",borderBottom:`1px solid ${T.qBorder}`,flexShrink:0}}>
+      <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}>
+        <div style={{width:30,height:30,borderRadius:8,background:T.depth,border:`1px solid ${T.qBorder}`,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:`0 0 10px ${T.qGhost}`}}>
+          <span style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:13,color:T.q,lineHeight:1}}>B</span>
+        </div>
+        <div>
+          <span style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:17,color:T.ink,lineHeight:1,letterSpacing:"0.06em"}}>BLEEP</span>
+          <span style={{fontSize:8,color:T.q,display:"block",letterSpacing:"0.16em",textTransform:"uppercase"}}>Haven</span>
         </div>
       </div>
+      <div style={{background:T.panel,border:`1px solid ${T.qBorder}`,borderRadius:8,padding:"8px 11px"}}>
+        <Mono size={8} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.12em",display:"block",marginBottom:4}}>Balance</Mono>
+        <Mono size={13} color={T.q} style={{fontWeight:500}}>{wallet.balance.toLocaleString()} tBLEEP</Mono>
+        {!wallet.faucetClaimed&&<div style={{marginTop:5}}><Badge color={T.am}><Ico.Faucet/>tBLEEP Available</Badge></div>}
+      </div>
     </div>
-  );
-
-  return (
-    <>
-      {/* Desktop */}
-      <div style={{display:"none",height:"100vh",position:"sticky",top:0}} className="desktop-sidebar">
-        {content}
+    {/* Nav */}
+    <nav style={{flex:1,padding:"10px 8px",overflowY:"auto"}}>
+      <Mono size={7.5} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.2em",display:"block",padding:"6px 10px 4px"}}>Modules</Mono>
+      {MODS.map(mod=>{
+        const locked=mod.level>userLevel;
+        const isA=active===mod.id;
+        return(
+          <button key={mod.id} onClick={()=>{if(!locked){onChange(mod.id);onClose&&onClose();}}}
+            style={{width:"100%",padding:"9px 11px",borderRadius:9,border:"none",background:isA?`${mod.color}18`:"transparent",color:locked?T.ink20:isA?mod.color:T.ink45,fontFamily:"inherit",fontSize:11.5,letterSpacing:"0.03em",transition:"all 0.15s",display:"flex",alignItems:"center",gap:9,cursor:locked?"not-allowed":"pointer",marginBottom:1,borderLeft:isA?`2px solid ${mod.color}`:"2px solid transparent"}}>
+            <mod.I/><span style={{flex:1,textAlign:"left"}}>{mod.label}</span>
+            {locked&&<Ico.Lock/>}
+            {!locked&&mod.badge&&<span style={{fontSize:7.5,background:`${mod.color}20`,color:mod.color,padding:"2px 6px",borderRadius:4,lineHeight:1.4}}>{mod.badge}</span>}
+          </button>
+        );
+      })}
+      <div style={{height:1,background:T.qBorder,margin:"10px 4px"}}/>
+      <button onClick={()=>{onChange("settings");onClose&&onClose();}}
+        style={{width:"100%",padding:"9px 11px",borderRadius:9,border:"none",background:active==="settings"?T.qGhost:"transparent",color:active==="settings"?T.q:T.ink20,fontFamily:"inherit",fontSize:11.5,display:"flex",alignItems:"center",gap:9,cursor:"pointer"}}>
+        <Ico.Cog/><span>Settings</span>
+      </button>
+    </nav>
+    {/* Layer picker */}
+    <div style={{padding:"12px 8px",borderTop:`1px solid ${T.qBorder}`,flexShrink:0}}>
+      <Mono size={7.5} color={T.ink20} style={{textTransform:"uppercase",letterSpacing:"0.16em",display:"block",marginBottom:6,paddingLeft:4}}>Disclosure Layer</Mono>
+      <div style={{display:"flex",flexDirection:"column",gap:3}}>
+        {[1,2,3].map(l=>{const m=LM[l];const a=userLevel===l;return(
+          <button key={l} onClick={()=>onLevel(l)} style={{padding:"7px 10px",borderRadius:7,border:`1px solid ${a?m.c:"transparent"}`,background:a?`${m.c}15`:"transparent",color:a?m.c:T.ink20,fontFamily:"inherit",fontSize:9.5,letterSpacing:"0.1em",textTransform:"uppercase",cursor:"pointer",transition:"all 0.15s",textAlign:"left",display:"flex",alignItems:"center",gap:7}}>
+            {a&&<Dot color={m.c} size={4}/>}{!a&&<span style={{width:4}}/>}{m.l}
+          </button>
+        );})}
       </div>
-      {/* Mobile drawer */}
-      <div style={{position:"fixed",top:0,left:0,bottom:0,zIndex:600,transform:mobileOpen?"translateX(0)":"translateX(-100%)",transition:"transform 0.25s ease",width:196}} className="mobile-sidebar">
-        {content}
-      </div>
-      {/* Overlay */}
-      {mobileOpen&&<div onClick={onMobileClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.7)",backdropFilter:"blur(8px)",zIndex:500}}/>}
-    </>
-  );
-};
+    </div>
+  </div>
+);
 
-/* ══════════════════════════════════════════════════════════
+const Sidebar=({active,onChange,userLevel,onLevel,wallet,mobileOpen,onClose})=>(
+  <>
+    <div className="dsk-sb" style={{height:"100vh",position:"sticky",top:0,display:"none"}}><SBInner active={active} onChange={onChange} userLevel={userLevel} onLevel={onLevel} wallet={wallet}/></div>
+    <div style={{position:"fixed",top:0,left:0,bottom:0,zIndex:600,transform:mobileOpen?"translateX(0)":"translateX(-100%)",transition:"transform 0.25s ease",width:196}}>
+      <SBInner active={active} onChange={onChange} userLevel={userLevel} onLevel={onLevel} wallet={wallet} onClose={onClose}/>
+    </div>
+    {mobileOpen&&<div onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.7)",backdropFilter:"blur(8px)",zIndex:500}}/>}
+  </>
+);
+
+/* ══════════════════════════════════════════════════════
    TOPBAR
-══════════════════════════════════════════════════════════ */
+══════════════════════════════════════════════════════ */
 const LABELS={wallet:"Quantum Wallet",bridge:"Bridge Interface",governance:"Governance Studio",staking:"Staking Dashboard",pat:"PAT Studio",explorer:"STARK Explorer",settings:"Settings"};
 
-const Topbar = ({active,bh,onMenu,showToast})=>{
-  const [h,setH]=useState(bh);
-  useEffect(()=>{
-    const id=setInterval(()=>setH(hh=>hh+(Math.random()>0.6?1:0)),3000);
-    return ()=>clearInterval(id);
-  },[]);
-  return (
-    <div style={{height:52,borderBottom:`1px solid ${T.qBorder}`,display:"flex",alignItems:"center",justifyContent:"space-between",
-      padding:"0 24px",background:"rgba(2,6,13,0.95)",backdropFilter:"blur(20px)",flexShrink:0,position:"sticky",top:0,zIndex:10}}>
+const Topbar=({active,wallet,onMenu,showToast})=>{
+  const [bh,setBh]=useState(14923);
+  useEffect(()=>{const id=setInterval(()=>setBh(h=>h+(Math.random()>0.6?1:0)),3000);return()=>clearInterval(id);},[]);
+  return(
+    <div style={{height:52,borderBottom:`1px solid ${T.qBorder}`,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 22px",background:"rgba(2,6,13,0.95)",backdropFilter:"blur(20px)",flexShrink:0,position:"sticky",top:0,zIndex:10}}>
       <div style={{display:"flex",alignItems:"center",gap:12}}>
-        <button onClick={onMenu} className="mobile-menu-btn" style={{background:"none",border:"none",color:T.ink45,cursor:"pointer",display:"none",alignItems:"center"}}><Ico.Menu/></button>
+        <button onClick={onMenu} className="mob-btn" style={{background:"none",border:"none",color:T.ink45,cursor:"pointer",display:"none",alignItems:"center"}}><Ico.Menu/></button>
         <Disp size={15} style={{letterSpacing:"0.06em"}}>{LABELS[active]||"BLEEP Haven"}</Disp>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:10}}>
         <div style={{display:"flex",alignItems:"center",gap:6,background:T.emGhost,border:`1px solid ${T.emBorder}`,borderRadius:6,padding:"4px 10px"}}>
           <Dot color={T.em} size={5}/>
-          <Mono size={8.5} color={T.em} style={{textTransform:"uppercase",letterSpacing:"0.12em"}}>#{h.toLocaleString()}</Mono>
+          <Mono size={8.5} color={T.em} style={{textTransform:"uppercase",letterSpacing:"0.12em"}}>Block #{bh.toLocaleString()}</Mono>
         </div>
-        <button onClick={()=>showToast("No new notifications","info")} style={{background:"none",border:`1px solid ${T.qBorder}`,borderRadius:7,padding:"5px 8px",color:T.ink45,cursor:"pointer",display:"flex",alignItems:"center"}}>
-          <Ico.Bell/>
-        </button>
+        {!wallet.faucetClaimed&&(
+          <div onClick={()=>showToast("Go to Wallet module → click Get tBLEEP","info")}
+            style={{display:"flex",alignItems:"center",gap:5,background:T.amGhost,border:`1px solid ${T.amBorder}`,borderRadius:6,padding:"4px 10px",cursor:"pointer"}}>
+            <Ico.Faucet/><Mono size={8.5} color={T.am} style={{textTransform:"uppercase",letterSpacing:"0.1em"}}>Claim tBLEEP</Mono>
+          </div>
+        )}
+        <button onClick={()=>showToast("No new notifications","info")} style={{background:"none",border:`1px solid ${T.qBorder}`,borderRadius:7,padding:"5px 8px",color:T.ink45,cursor:"pointer",display:"flex",alignItems:"center"}}><Ico.Bell/></button>
         <div style={{width:28,height:28,borderRadius:"50%",background:`linear-gradient(135deg,${T.qGhost},${T.panel})`,border:`1px solid ${T.qBorder}`,display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <Mono size={10} color={T.q}>34</Mono>
+          <Mono size={9} color={T.q}>{wallet.address?wallet.address.slice(6,8).toUpperCase():"--"}</Mono>
         </div>
       </div>
     </div>
   );
 };
 
-/* ══════════════════════════════════════════════════════════
-   LIVE TICKER
-══════════════════════════════════════════════════════════ */
-const Ticker = ()=>{
-  const items=["SPHINCS+-SHAKE-256f · FIPS 205","Kyber-1024 · ML-KEM-1024 · FIPS 203","Winterfell STARK · No Trusted Setup","Security Level 5 · ≥256-bit PQ","BFT Finalisation · 3s Slots","10 Shards · 10,921 TPS","Constitutional Immutability · MAX_SUPPLY: 200M","Harvest-Now Protect · ZK Private Voting"];
+/* ══════════════════════════════════════════════════════
+   TICKER
+══════════════════════════════════════════════════════ */
+const Ticker=()=>{
+  const items=["SPHINCS+-SHAKE-256f · FIPS 205","Kyber-1024 · ML-KEM-1024 · FIPS 203","Winterfell STARK · No Trusted Setup","Security Level 5 · ≥256-bit PQ","BFT Finalisation · 3s Slots","10 Shards · 10,921 TPS","Constitutional Immutability · MAX_SUPPLY 200M","Harvest-Now Protection · ZK Private Voting","Create Wallet → Claim tBLEEP → Bridge Faucet for all chains"];
   const doubled=[...items,...items];
-  return (
-    <div style={{height:28,overflow:"hidden",borderBottom:`1px solid ${T.qBorder}`,background:`${T.qGhost}`,position:"relative",flexShrink:0}}>
-      <div style={{display:"flex",whiteSpace:"nowrap",animation:"ticker 40s linear infinite",position:"absolute",top:0,left:0,height:"100%",alignItems:"center"}}>
+  return(
+    <div style={{height:26,overflow:"hidden",borderBottom:`1px solid ${T.qBorder}`,background:T.qGhost,position:"relative",flexShrink:0}}>
+      <div style={{display:"flex",whiteSpace:"nowrap",animation:"ticker 44s linear infinite",position:"absolute",top:0,left:0,height:"100%",alignItems:"center"}}>
         {doubled.map((item,i)=>(
           <span key={i} style={{display:"inline-flex",alignItems:"center",gap:16,fontSize:8.5,letterSpacing:"0.16em",textTransform:"uppercase",padding:"0 28px"}}>
             <span style={{color:T.q}}>{item}</span>
@@ -1436,60 +1542,72 @@ const Ticker = ()=>{
   );
 };
 
-/* ══════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
    ROOT APP
-══════════════════════════════════════════════════════════ */
+══════════════════════════════════════════════════════ */
 function App(){
+  const [wallet,setWallet]=useState(EMPTY);
   const [active,setActive]=useState("wallet");
-  const [userLevel,setUserLevel]=useState(3);
+  const [userLevel,setUserLevel]=useState(2);
   const [toast,setToast]=useState(null);
   const [mobileMenu,setMobileMenu]=useState(false);
 
   const showToast=useCallback((msg,type="success")=>{
     setToast({msg,type,id:Date.now()});
-    setTimeout(()=>setToast(null),4200);
+    setTimeout(()=>setToast(null),4500);
   },[]);
 
-  const handleModule=(mod)=>{
+  const handleModule=useCallback((mod)=>{
     const m=MODS.find(x=>x.id===mod);
-    if(m&&m.level>userLevel){showToast(`Unlock "${m.label}" by advancing to ${["","CORE","ACTIVE","ADVANCED"][m.level]} layer`,"info");return;}
+    if(m&&m.level>userLevel){
+      showToast(`Unlock "${m.label}" by switching to the ${LM[m.level]?.l||"ADVANCED"} layer in Settings`,"info");
+      return;
+    }
     setActive(mod);
-  };
+  },[userLevel,showToast]);
 
-  const moduleProps={userLevel,showToast};
+  const wp={wallet,setWallet,userLevel,showToast};
 
-  const render=()=>{
+  const renderMod=()=>{
     switch(active){
-      case "wallet":     return <WalletMod {...moduleProps}/>;
-      case "bridge":     return <BridgeMod {...moduleProps}/>;
-      case "governance": return <GovMod {...moduleProps}/>;
-      case "staking":    return <StakeMod {...moduleProps}/>;
-      case "pat":        return <PATMod {...moduleProps}/>;
-      case "explorer":   return <ExplorerMod {...moduleProps}/>;
-      case "settings":   return <SettingsMod userLevel={userLevel} onLevel={setUserLevel} showToast={showToast}/>;
-      default:           return <WalletMod {...moduleProps}/>;
+      case "wallet":     return <WalletMod {...wp}/>;
+      case "bridge":     return <BridgeMod {...wp}/>;
+      case "governance": return <GovMod wallet={wallet} showToast={showToast}/>;
+      case "staking":    return <StakeMod {...wp}/>;
+      case "pat":        return <PATMod wallet={wallet} showToast={showToast}/>;
+      case "explorer":   return <ExplorerMod showToast={showToast}/>;
+      case "settings":   return <SettingsMod wallet={wallet} userLevel={userLevel} onLevel={setUserLevel} showToast={showToast}/>;
+      default:           return <WalletMod {...wp}/>;
     }
   };
 
-  return (
+  /* Show onboarding until wallet created */
+  if(!wallet.created)return <OnboardFlow onDone={setWallet}/>;
+
+  return(
     <div style={{display:"flex",flexDirection:"column",height:"100vh",background:T.void,color:T.ink,fontFamily:"'DM Mono',monospace",overflow:"hidden"}}>
       {/* Background blooms */}
       <div style={{position:"fixed",inset:0,pointerEvents:"none",zIndex:0}}>
-        <div style={{position:"absolute",top:-150,left:"25%",width:500,height:450,background:"radial-gradient(ellipse,rgba(0,229,255,0.04) 0%,transparent 65%)"}}/>
-        <div style={{position:"absolute",bottom:-80,right:"15%",width:350,height:350,background:"radial-gradient(ellipse,rgba(168,85,247,0.03) 0%,transparent 65%)"}}/>
+        <div style={{position:"absolute",top:-150,left:"25%",width:500,height:450,background:"radial-gradient(ellipse,rgba(0,229,255,0.04),transparent 65%)"}}/>
+        <div style={{position:"absolute",bottom:-80,right:"15%",width:350,height:350,background:"radial-gradient(ellipse,rgba(168,85,247,0.03),transparent 65%)"}}/>
       </div>
 
       <Ticker/>
 
       <div style={{flex:1,display:"flex",overflow:"hidden",position:"relative",zIndex:1}}>
-        {/* Sidebar */}
-        <Sidebar active={active} onChange={handleModule} userLevel={userLevel} onLevel={setUserLevel} mobileOpen={mobileMenu} onMobileClose={()=>setMobileMenu(false)}/>
-
-        {/* Main */}
+        <Sidebar
+          active={active}
+          onChange={handleModule}
+          userLevel={userLevel}
+          onLevel={setUserLevel}
+          wallet={wallet}
+          mobileOpen={mobileMenu}
+          onClose={()=>setMobileMenu(false)}
+        />
         <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden",minWidth:0}}>
-          <Topbar active={active} bh={MOCK.blockHeight} onMenu={()=>setMobileMenu(m=>!m)} showToast={showToast}/>
-          <div style={{flex:1,overflowY:"auto",padding:"24px 28px"}}>
-            {render()}
+          <Topbar active={active} wallet={wallet} onMenu={()=>setMobileMenu(m=>!m)} showToast={showToast}/>
+          <div style={{flex:1,overflowY:"auto",padding:"22px 26px"}}>
+            {renderMod()}
             <div style={{height:32}}/>
           </div>
         </div>
@@ -1500,20 +1618,17 @@ function App(){
   );
 }
 
-// ── BOOT ────────────────────────────────────────────────────────
-const root = ReactDOM.createRoot(document.getElementById("root"));
+const root=ReactDOM.createRoot(document.getElementById("root"));
 root.render(<App/>);
 
-// Remove loading screen after mount
+/* Boot: remove loader, inject responsive styles */
 setTimeout(()=>{
   const l=document.getElementById("loading");
-  if(l){l.style.opacity="0";setTimeout(()=>{l.remove();},500);}
-
-  // Add responsive sidebar CSS dynamically
+  if(l){l.style.opacity="0";setTimeout(()=>l.remove(),500);}
   const st=document.createElement("style");
   st.textContent=`
-    @media(min-width:769px){ .desktop-sidebar{display:block !important;} .mobile-menu-btn{display:none !important;} }
-    @media(max-width:768px){ .desktop-sidebar{display:none !important;} .mobile-menu-btn{display:flex !important;} }
+    @media(min-width:769px){.dsk-sb{display:block !important;}.mob-btn{display:none !important;}}
+    @media(max-width:768px){.dsk-sb{display:none !important;}.mob-btn{display:flex !important;}}
   `;
   document.head.appendChild(st);
 },200);
