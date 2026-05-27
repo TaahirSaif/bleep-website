@@ -292,6 +292,37 @@ nav.scrolled {
 .sec { padding: 130px 0; }
 .sec-sm { padding: 90px 0; }
 
+/* ─── PAGE HERO (shared across all inner pages) ──────────────── */
+/* 
+   The nav is fixed at --nav-h (76px). We add 100px of breathing room
+   above the headline so nothing is clipped. Increase this value if
+   headlines still overlap on any page.
+*/
+.page-hero {
+  position: relative;
+  z-index: 2;
+  padding: calc(var(--nav-h) + 100px) 0 110px;
+  overflow: hidden;
+}
+.page-hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; left: 50%;
+  transform: translateX(-50%);
+  width: 1000px; height: 700px;
+  background: radial-gradient(ellipse, rgba(0,229,255,.05) 0%, transparent 65%);
+  pointer-events: none;
+}
+/* Centred variant (team, superapp) */
+.page-hero.tc { text-align: center; }
+.page-hero.tc .eyebrow { justify-content: center; }
+
+@media (max-width: 768px) {
+  .page-hero {
+    padding: calc(var(--nav-h) + 72px) 0 80px;
+  }
+}
+
 /* ─── SECTION LABEL ──────────────────────────────────────────── */
 .eyebrow {
   display: inline-flex; align-items: center; gap: 12px;
