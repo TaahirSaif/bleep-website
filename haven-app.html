@@ -31,7 +31,7 @@ body{background:#000408;overflow:hidden}
   <div style="font-family:'Bebas Neue',sans-serif;font-size:54px;color:#00e5ff;letter-spacing:.06em;line-height:1">BLEEP</div>
   <div style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:rgba(0,229,255,0.55);letter-spacing:.1em">Haven</div>
   <div style="font-family:'DM Mono',monospace;font-size:9.5px;color:rgba(0,229,255,0.4);letter-spacing:.22em;text-transform:uppercase">Generating post-quantum keys...</div>
-  <div style="width:180px;height:2px;background:rgba(0,229,255,0.1);border-radius:1px;overflow:hidden"><div style="height:100%;background:#00e5ff;animation:loadbar 1.6s ease forwards"></div></div>
+  <div style="width:180px;height:2px;background:rgba(0,229,255,0.1);border-radius:1px;overflow:hidden"><div style="height:100%;background:#00e5ff;animation:loadbar 1.5s ease forwards"></div></div>
   <div style="font-family:'DM Mono',monospace;font-size:8px;color:rgba(0,229,255,0.25);letter-spacing:.18em;text-transform:uppercase">SPHINCS+ · Kyber-1024 · Winterfell STARK</div>
 </div>
 <div id="root"></div>
@@ -1621,17 +1621,62 @@ function App(){
 const root=ReactDOM.createRoot(document.getElementById("root"));
 root.render(<App/>);
 
-/* Boot: remove loader, inject responsive styles */
+/* Boot: transition loader → Coming Soon screen, inject responsive styles */
 setTimeout(()=>{
   const l=document.getElementById("loading");
-  if(l){l.style.opacity="0";setTimeout(()=>l.remove(),500);}
+  if(l){
+    /* Swap loader content to COMING SOON */
+    l.innerHTML=`
+      <div style="display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;padding:0 24px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:rgba(0,229,255,0.5);letter-spacing:.22em;text-transform:uppercase;">
+          BLEEP · HAVEN
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(72px,16vw,140px);line-height:.9;letter-spacing:.06em;
+                    background:linear-gradient(135deg,#00e5ff 0%,#ffffff 50%,#00e5ff 100%);
+                    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+                    filter:drop-shadow(0 0 40px rgba(0,229,255,0.45));">
+          COMING<br/>SOON
+        </div>
+        <div style="width:80px;height:2px;background:linear-gradient(90deg,transparent,#00e5ff,transparent);border-radius:1px;"></div>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:rgba(0,229,255,0.55);letter-spacing:.18em;text-transform:uppercase;line-height:1.9;max-width:340px;">
+          Public testnet launching Q3 2026<br/>
+          Post-quantum wallet · STARK proofs · ZK governance
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;text-transform:uppercase;
+                       color:#00e5ff;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.22);
+                       border-radius:5px;padding:5px 12px;">SPHINCS+ · FIPS 205</span>
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;text-transform:uppercase;
+                       color:#ffb800;background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);
+                       border-radius:5px;padding:5px 12px;">Kyber-1024 · FIPS 203</span>
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;text-transform:uppercase;
+                       color:#00ff9d;background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.18);
+                       border-radius:5px;padding:5px 12px;">Winterfell STARK</span>
+        </div>
+        <a href="index.html"
+           style="margin-top:8px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+                  color:#000408;background:#00e5ff;border:none;border-radius:8px;padding:13px 32px;
+                  text-decoration:none;transition:background .2s;"
+           onmouseover="this.style.background='#33eeff'"
+           onmouseout="this.style.background='#00e5ff'">
+          ← Back to BLEEP
+        </a>
+      </div>
+    `;
+    l.style.transition="opacity 0.4s";
+    l.style.opacity="0";
+    setTimeout(()=>{
+      l.style.opacity="1";
+      l.style.transition="opacity 0.5s";
+    },50);
+  }
   const st=document.createElement("style");
   st.textContent=`
     @media(min-width:769px){.dsk-sb{display:block !important;}.mob-btn{display:none !important;}}
     @media(max-width:768px){.dsk-sb{display:none !important;}.mob-btn{display:flex !important;}}
   `;
   document.head.appendChild(st);
-},200);
+},1800);
 </script>
 </body>
 </html>
