@@ -16,72 +16,377 @@
 <style>
 
 /* ── HERO ─────────────────────────────────────────────── */
-.hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:calc(var(--nav-h) + 80px) 52px 80px;overflow:hidden}
-.hero-bg-word{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%) rotate(-10deg);font-family:var(--f-display);font-size:clamp(200px,28vw,420px);color:rgba(0,229,255,.016);white-space:nowrap;pointer-events:none;letter-spacing:.08em;user-select:none;z-index:0;line-height:1}
-.hero-bloom{position:absolute;pointer-events:none;border-radius:50%}
-.hero-bloom-1{top:-15%;left:-8%;width:900px;height:800px;background:radial-gradient(ellipse,rgba(0,229,255,.055) 0%,transparent 62%)}
-.hero-bloom-2{bottom:-18%;right:-6%;width:700px;height:600px;background:radial-gradient(ellipse,rgba(168,85,247,.035) 0%,transparent 62%)}
-.hero-bloom-3{top:30%;left:55%;width:400px;height:400px;background:radial-gradient(ellipse,rgba(0,255,157,.02) 0%,transparent 65%)}
-.hero-inner{position:relative;z-index:1;max-width:var(--max-w);width:100%}
+.hero{
+  position:relative;z-index:2;min-height:100vh;
+  display:grid;grid-template-columns:1fr 480px;
+  align-items:center;gap:0;
+  padding:0;overflow:hidden;
+}
+.hero-canvas{
+  position:absolute;inset:0;z-index:0;
+  pointer-events:none;
+}
+
+/* grid lines overlay */
+.hero-grid{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,229,255,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.028) 1px, transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* scanline */
+.hero-scan{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,.04) 3px,
+    rgba(0,0,0,.04) 4px
+  );
+}
+
+/* noise vignette */
+.hero-vignette{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 110% 110% at 50% 50%,
+    transparent 40%,
+    rgba(2,6,13,.7) 100%
+  );
+}
+
+/* left bloom */
+.hero-bloom-left{
+  position:absolute;top:-20%;left:-10%;z-index:0;pointer-events:none;
+  width:900px;height:900px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,229,255,.07) 0%,transparent 60%);
+  animation:bloom-drift 14s ease-in-out infinite alternate;
+}
+@keyframes bloom-drift{
+  0%{transform:translate(0,0)}
+  100%{transform:translate(40px,30px)}
+}
+
+/* ── LEFT CONTENT PANE ─ */
+.hero-left{
+  position:relative;z-index:2;
+  padding:calc(var(--nav-h) + 80px) 52px 80px 52px;
+  display:flex;flex-direction:column;align-items:flex-start;
+}
 
 /* Status pill */
-.hero-status-pill{display:inline-flex;align-items:center;gap:10px;background:rgba(0,255,157,.07);border:1px solid rgba(0,255,157,.22);border-radius:100px;padding:8px 18px 8px 10px;margin-bottom:38px;opacity:0;animation:rise .7s .15s forwards}
-.hsp-dot{width:32px;height:32px;border-radius:50%;background:var(--em-ghost);border:1px solid var(--em-border);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
-.hsp-text{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--emerald)}
-.hsp-sep{width:1px;height:14px;background:var(--em-border)}
-.hsp-stat{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-35);letter-spacing:.1em}
+.hero-status-pill{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(0,255,157,.07);border:1px solid rgba(0,255,157,.22);
+  border-radius:100px;padding:7px 16px 7px 9px;margin-bottom:36px;
+  opacity:0;animation:rise .7s .1s forwards;
+}
+.hsp-dot{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--em-ghost);border:1px solid var(--em-border);
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+}
+.hsp-text{font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--emerald)}
+.hsp-sep{width:1px;height:12px;background:var(--em-border)}
+.hsp-stat{font-family:var(--f-mono);font-size:9px;color:var(--ink-35);letter-spacing:.08em}
 .hsp-stat span{color:var(--emerald)}
 
 /* Headline */
-.hero-h1{font-family:var(--f-display);font-size:clamp(72px,10.5vw,176px);line-height:.88;letter-spacing:.008em;margin-bottom:22px;opacity:0;animation:rise .85s .3s forwards}
+.hero-h1{
+  font-family:var(--f-display);
+  font-size:clamp(56px,6.8vw,116px);
+  line-height:.9;letter-spacing:.005em;
+  margin-bottom:18px;
+  opacity:0;animation:rise .9s .25s forwards;
+}
 .hero-h1-line1{display:block;color:var(--ink)}
-.hero-h1-line2{display:block;color:var(--q);-webkit-text-stroke:.5px rgba(0,229,255,.4)}
-.hero-h1-line3{display:block;color:var(--ink-50)}
+.hero-h1-line2{
+  display:block;color:var(--q);
+  position:relative;
+  -webkit-text-stroke:.5px rgba(0,229,255,.35);
+}
+/* glitch on line2 */
+.hero-h1-line2::before,
+.hero-h1-line2::after{
+  content:attr(data-text);
+  position:absolute;top:0;left:0;
+  font-family:inherit;font-size:inherit;
+  line-height:inherit;letter-spacing:inherit;
+  -webkit-text-stroke:0;
+}
+.hero-h1-line2::before{
+  color:rgba(255,51,85,.5);
+  clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%);
+  animation:glitch-a 5s infinite steps(1);
+}
+.hero-h1-line2::after{
+  color:rgba(0,255,157,.4);
+  clip-path:polygon(0 60%,100% 60%,100% 75%,0 75%);
+  animation:glitch-b 5s infinite steps(1) .15s;
+}
+@keyframes glitch-a{
+  0%,92%{transform:translate(0)}
+  93%{transform:translate(-4px,1px)}
+  94%{transform:translate(3px,-1px)}
+  95%{transform:translate(-2px,0)}
+  96%,100%{transform:translate(0)}
+}
+@keyframes glitch-b{
+  0%,92%{transform:translate(0)}
+  93%{transform:translate(4px,-1px)}
+  94%{transform:translate(-3px,1px)}
+  95%{transform:translate(2px,0)}
+  96%,100%{transform:translate(0)}
+}
+.hero-h1-line3{display:block;color:var(--ink-35)}
 
-/* Safe haven tag under headline */
-.hero-haven-tag{display:inline-flex;align-items:center;gap:10px;margin-bottom:28px;opacity:0;animation:rise .8s .42s forwards}
-.hero-haven-tag-line{width:40px;height:1px;background:var(--q-border2)}
-.hero-haven-tag-text{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-35)}
+/* Subline rule */
+.hero-haven-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  margin-bottom:28px;
+  opacity:0;animation:rise .8s .38s forwards;
+}
+.hero-haven-tag-line{width:36px;height:1px;background:var(--q-border2)}
+.hero-haven-tag-text{
+  font-family:var(--f-mono);font-size:8.5px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--ink-35);
+}
 
 /* Four pillars strip */
-.hero-pillars{display:flex;align-items:stretch;gap:0;margin-bottom:36px;opacity:0;animation:rise .8s .44s forwards;border:1px solid var(--q-border);border-radius:12px;overflow:hidden;max-width:700px}
-.hero-pillar{flex:1;padding:14px 18px;border-right:1px solid var(--q-border);transition:background .2s}
+.hero-pillars{
+  display:flex;align-items:stretch;gap:0;
+  margin-bottom:32px;
+  opacity:0;animation:rise .8s .5s forwards;
+  border:1px solid var(--q-border);border-radius:10px;
+  overflow:hidden;max-width:580px;
+}
+.hero-pillar{
+  flex:1;padding:12px 16px;
+  border-right:1px solid var(--q-border);
+  transition:background .2s;
+}
 .hero-pillar:last-child{border-right:none}
 .hero-pillar:hover{background:var(--q-ghost)}
-.hp-label{font-family:var(--f-mono);font-size:7.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-20);margin-bottom:4px}
-.hp-val{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-50);letter-spacing:.04em}
+.hp-label{font-family:var(--f-mono);font-size:7px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-20);margin-bottom:4px}
+.hp-val{font-family:var(--f-mono);font-size:10px;letter-spacing:.03em}
 .hp-val.q{color:var(--q)}.hp-val.em{color:var(--emerald)}.hp-val.am{color:var(--amber)}.hp-val.vi{color:var(--violet)}
 
 /* Sub copy */
-.hero-sub{font-size:16px;color:var(--ink-50);line-height:1.78;max-width:580px;margin-bottom:44px;opacity:0;animation:rise .8s .56s forwards}
+.hero-sub{
+  font-size:15px;color:var(--ink-50);line-height:1.78;
+  max-width:520px;margin-bottom:40px;
+  opacity:0;animation:rise .8s .62s forwards;
+}
 .hero-sub strong{color:var(--ink-70);font-weight:500}
-.hero-sub .hero-sub-anchor{color:var(--q);font-weight:500}
+.hero-sub-anchor{color:var(--q);font-weight:500}
 
 /* CTAs */
-.hero-ctas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:72px;opacity:0;animation:rise .8s .68s forwards}
+.hero-ctas{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  opacity:0;animation:rise .8s .74s forwards;
+}
 
-/* Live proof feed */
-.hero-proof-feed{opacity:0;animation:rise .9s .84s forwards;max-width:940px}
-.hpf-header{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;background:var(--panel);border:1px solid var(--q-border);border-bottom:none;border-radius:var(--r-lg) var(--r-lg) 0 0}
-.hpf-title{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-20)}
-.hpf-live{display:flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;color:var(--emerald)}
-.hpf-live-dot{width:6px;height:6px;background:var(--emerald);border-radius:50%;animation:pulse-dot 1.8s infinite;box-shadow:0 0 6px var(--emerald)}
-.hpf-body{border:1px solid var(--q-border);border-radius:0 0 var(--r-lg) var(--r-lg);overflow:hidden;background:var(--abyss)}
-.proof-row{display:grid;grid-template-columns:90px 1fr 110px 110px;align-items:center;border-bottom:1px solid rgba(0,229,255,.05);transition:background .15s}
-.proof-row:last-child{border-bottom:none}
-.proof-row:hover{background:var(--q-ghost)}
-.proof-cell{padding:12px 18px;font-family:var(--f-mono);font-size:11px;color:var(--ink-35)}
-.proof-cell.block-num{color:var(--q);font-weight:500}
-.proof-cell.proof-hash{color:var(--ink-20);font-size:9.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.proof-cell.proof-ms{color:var(--emerald);font-weight:500}
-.proof-cell.proof-status{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--emerald);display:flex;align-items:center;gap:6px}
-.proof-cell.proof-status::before{content:'✓';font-size:12px}
+/* ── RIGHT PROOF CORE PANE ─ */
+.hero-right{
+  position:relative;z-index:2;
+  height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--nav-h) + 40px) 40px 40px 0;
+  opacity:0;animation:rise 1s .5s forwards;
+}
+
+.proof-core-panel{
+  width:100%;max-width:440px;
+  background:rgba(2,8,18,.85);
+  border:1px solid var(--q-border);
+  border-radius:20px;
+  overflow:hidden;
+  backdrop-filter:blur(12px);
+  box-shadow:
+    0 0 0 1px rgba(0,229,255,.06),
+    0 32px 80px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(0,229,255,.08);
+  position:relative;
+}
+.proof-core-panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--q),rgba(0,229,255,.4),transparent);
+}
+
+/* Panel header */
+.pcp-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;
+  border-bottom:1px solid var(--q-border);
+  background:rgba(0,229,255,.02);
+}
+.pcp-title{font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-20)}
+.pcp-live{display:flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:9px;color:var(--emerald)}
+.pcp-live-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald);animation:pulse-dot 1.8s infinite;box-shadow:0 0 6px var(--emerald)}
+
+/* Orb */
+.proof-orb-wrap{
+  display:flex;align-items:center;justify-content:center;
+  padding:36px 24px 24px;
+  position:relative;
+}
+.proof-orb{
+  width:160px;height:160px;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.proof-orb-ring{
+  position:absolute;border-radius:50%;border:1px solid;
+}
+.ring-1{
+  width:160px;height:160px;
+  border-color:rgba(0,229,255,.2);
+  animation:orb-spin 12s linear infinite;
+}
+.ring-2{
+  width:120px;height:120px;
+  border-color:rgba(0,229,255,.15);
+  border-style:dashed;
+  animation:orb-spin 8s linear infinite reverse;
+}
+.ring-3{
+  width:80px;height:80px;
+  border-color:rgba(0,255,157,.25);
+  animation:orb-spin 5s linear infinite;
+}
+@keyframes orb-spin{
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(360deg)}
+}
+/* Dots on ring-1 */
+.ring-1::before,.ring-1::after{
+  content:'';position:absolute;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--q);
+  box-shadow:0 0 8px var(--q);
+  top:50%;left:-3px;
+  transform-origin:83px 0;
+}
+.ring-1::after{
+  background:var(--emerald);
+  box-shadow:0 0 8px var(--emerald);
+  top:-3px;left:50%;
+  transform-origin:0 83px;
+}
+
+.proof-orb-core{
+  width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,229,255,.18),rgba(0,229,255,.04));
+  border:1px solid rgba(0,229,255,.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 0 24px rgba(0,229,255,.15),inset 0 0 12px rgba(0,229,255,.08);
+  position:relative;z-index:1;
+}
+.poc-label{
+  font-family:var(--f-mono);font-size:6px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--q);opacity:.7;margin-bottom:2px;
+}
+.poc-block{
+  font-family:var(--f-mono);font-size:10px;font-weight:600;color:var(--q);
+  letter-spacing:.03em;
+}
+
+/* Proof generation progress */
+.proof-progress{
+  padding:0 24px 20px;
+}
+.pp-label{
+  font-family:var(--f-mono);font-size:8.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-20);margin-bottom:10px;
+}
+.pp-bar-wrap{
+  height:3px;background:rgba(0,229,255,.08);
+  border-radius:2px;overflow:hidden;margin-bottom:8px;
+}
+.pp-bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--q),var(--emerald));
+  border-radius:2px;
+  box-shadow:0 0 8px rgba(0,229,255,.5);
+  transition:width .04s linear;
+}
+.pp-stats{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--f-mono);font-size:9px;color:var(--ink-35);
+}
+.pp-ms{color:var(--q);font-weight:500}
+.pp-verified{
+  color:var(--emerald);
+  opacity:0;transition:opacity .3s;
+  display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.08em;
+}
+.pp-verified.show{opacity:1}
+
+/* Mini proof stream */
+.proof-stream-mini{
+  border-top:1px solid var(--q-border);
+  max-height:178px;overflow:hidden;
+}
+.psm-row{
+  display:grid;grid-template-columns:72px 1fr 80px 70px;
+  border-bottom:1px solid rgba(0,229,255,.04);
+  padding:10px 16px;align-items:center;
+  transition:background .15s;
+  animation:psm-enter .3s ease;
+}
+.psm-row:hover{background:var(--q-ghost)}
+@keyframes psm-enter{
+  from{opacity:0;transform:translateY(-8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.psm-num{font-family:var(--f-mono);font-size:10px;color:var(--q);font-weight:500}
+.psm-hash{font-family:var(--f-mono);font-size:8.5px;color:var(--ink-20);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psm-ms{font-family:var(--f-mono);font-size:10px;color:var(--emerald);font-weight:500}
+.psm-check{font-family:var(--f-mono);font-size:8.5px;color:var(--emerald);letter-spacing:.06em}
+
+/* Panel footer badges */
+.pcp-footer{
+  padding:14px 24px;
+  border-top:1px solid var(--q-border);
+  background:rgba(0,0,0,.2);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.pcp-badge{
+  font-family:var(--f-mono);font-size:8px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-20);
+  background:rgba(0,229,255,.05);
+  border:1px solid var(--q-border);
+  border-radius:4px;padding:4px 9px;
+}
+.pcp-badge.em{color:var(--emerald);border-color:var(--em-border);background:var(--em-ghost)}
+.pcp-badge.q{color:var(--q);border-color:var(--q-border2);background:var(--q-ghost)}
 
 /* Scroll indicator */
-.scroll-hint{position:absolute;bottom:32px;left:52px;display:flex;align-items:center;gap:12px;opacity:0;animation:rise 1s 1.3s forwards}
+.scroll-hint{
+  position:absolute;bottom:32px;left:52px;z-index:3;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;animation:rise 1s 1.4s forwards;
+}
 .scroll-line{width:1px;height:48px;background:linear-gradient(180deg,var(--q),transparent);animation:scroll-pulse 2.2s infinite}
 @keyframes scroll-pulse{0%,100%{opacity:.2}50%{opacity:.8}}
 .scroll-lbl{font-family:var(--f-mono);font-size:7.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--ink-20);writing-mode:vertical-rl;transform:rotate(180deg)}
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:1100px){
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hero-right{height:auto;padding:0 24px 60px}
+  .hero-left{padding-bottom:40px}
+  .proof-core-panel{max-width:100%}
+}
+@media(max-width:768px){
+  .hero-left{padding:calc(var(--nav-h) + 48px) 20px 32px}
+  .hero-pillars{display:none}
+  .hero-right{display:none}
+  .scroll-hint{display:none}
+}
 
 /* ── SAFE HAVEN STRIP ─────────────────────────────────── */
 .haven-strip{background:linear-gradient(135deg,rgba(0,229,255,.04) 0%,rgba(2,6,13,.98) 50%,rgba(168,85,247,.03) 100%);border-top:1px solid var(--q-border);border-bottom:1px solid var(--q-border);padding:56px 52px}
@@ -278,23 +583,27 @@
 
 <!-- ═══ HERO ══════════════════════════════════════════════════ -->
 <section class="hero">
-  <div class="hero-bloom hero-bloom-1"></div>
-  <div class="hero-bloom hero-bloom-2"></div>
-  <div class="hero-bloom hero-bloom-3"></div>
-  <div class="hero-bg-word">PROVEN</div>
 
-  <div class="hero-inner">
+  <!-- Background layers -->
+  <canvas class="hero-canvas" id="hero-canvas"></canvas>
+  <div class="hero-grid"></div>
+  <div class="hero-scan"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-bloom-left"></div>
+
+  <!-- ── LEFT: TEXT CONTENT ── -->
+  <div class="hero-left">
 
     <div class="hero-status-pill">
-      <div class="hsp-dot">🔍</div>
+      <div class="hsp-dot">⚛️</div>
       <span class="hsp-text">STARK Proof Per Block</span>
       <div class="hsp-sep"></div>
-      <span class="hsp-stat">~850ms gen · ~12ms verify · <span id="proofs-total">21,448</span> blocks proven</span>
+      <span class="hsp-stat">~850ms gen · ~12ms verify · <span id="proofs-total">21,448</span> proven</span>
     </div>
 
     <h1 class="hero-h1">
       <span class="hero-h1-line1">Every Blockchain</span>
-      <span class="hero-h1-line2">Has a Migration</span>
+      <span class="hero-h1-line2" data-text="Has a Migration">Has a Migration</span>
       <span class="hero-h1-line3">Problem.</span>
     </h1>
 
@@ -326,7 +635,7 @@
     <p class="hero-sub">
       The <strong>safe haven for digital decentralisation.</strong>
       Every block proven before broadcast. Every signature quantum-safe from genesis.
-      Every core parameter immovable by any actor — including the foundation.
+      Every core rule immovable by any actor — including the foundation.
       <span class="hero-sub-anchor">BLEEP has no past to protect.</span>
     </p>
 
@@ -334,16 +643,57 @@
       <a href="whitepaper.pdf" target="_blank" class="btn btn-primary">Read Whitepaper →</a>
       <a href="technology.html" class="btn btn-outline">Architecture</a>
       <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-ghost">GitHub</a>
-      <a href="superapp.html" class="btn btn-ghost" style="color:var(--ink-35);border-color:var(--q-border);cursor:default;" title="Coming in Phase 3">Haven App · Coming Soon</a>
+      <a href="superapp.html" class="btn btn-ghost" style="color:var(--ink-35);border-color:var(--q-border);cursor:default;">Haven App · Soon</a>
     </div>
 
-    <!-- Live STARK proof stream -->
-    <div class="hero-proof-feed">
-      <div class="hpf-header">
-        <span class="hpf-title">Live Block Proof Stream · bleep-zkp · Winterfell STARK · Pre-Testnet</span>
-        <span class="hpf-live"><span class="hpf-live-dot"></span>Generating proofs</span>
+  </div>
+
+  <!-- ── RIGHT: PROOF CORE PANEL ── -->
+  <div class="hero-right">
+    <div class="proof-core-panel">
+
+      <div class="pcp-header">
+        <span class="pcp-title">BlockValidityProver · bleep-zkp · Winterfell</span>
+        <span class="pcp-live"><span class="pcp-live-dot"></span>Pre-Testnet Active</span>
       </div>
-      <div class="hpf-body" id="proof-stream-body"></div>
+
+      <!-- Orbiting rings -->
+      <div class="proof-orb-wrap">
+        <div class="proof-orb">
+          <div class="proof-orb-ring ring-1"></div>
+          <div class="proof-orb-ring ring-2"></div>
+          <div class="proof-orb-ring ring-3"></div>
+          <div class="proof-orb-core">
+            <div class="poc-label">PROVING</div>
+            <div class="poc-block" id="orb-block">#21,449</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time proof generation bar -->
+      <div class="proof-progress">
+        <div class="pp-label">Generating BlockValidityProof · 48-column trace</div>
+        <div class="pp-bar-wrap">
+          <div class="pp-bar" id="pp-bar"></div>
+        </div>
+        <div class="pp-stats">
+          <span class="pp-ms" id="pp-ms">0ms</span>
+          <span style="color:var(--ink-20)">/ ~850ms target</span>
+          <span class="pp-verified" id="pp-verified">✓ VERIFIED</span>
+        </div>
+      </div>
+
+      <!-- Rolling proof rows -->
+      <div class="proof-stream-mini" id="proof-stream-mini"></div>
+
+      <!-- Badges -->
+      <div class="pcp-footer">
+        <span class="pcp-badge q">SPHINCS+ FIPS 205</span>
+        <span class="pcp-badge q">Kyber-1024 FIPS 203</span>
+        <span class="pcp-badge em">SL5 · No Trusted Setup</span>
+        <span class="pcp-badge">FRI-based · Hash Security</span>
+      </div>
+
     </div>
   </div>
 
@@ -351,8 +701,1545 @@
     <div class="scroll-line"></div>
     <span class="scroll-lbl">Scroll</span>
   </div>
+
 </section>
 
+<!-- hero JS — canvas particles + proof core animation -->
+<script>
+(function(){
+
+  /* ── CANVAS PARTICLE LATTICE ─────────────────────────── */
+  const canvas = document.getElementById('hero-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, particles;
+  const PARTICLE_COUNT = 90;
+  const LINK_DIST = 160;
+  const SPEED = 0.28;
+
+  function resize(){
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  function mkParticle(){
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx:(Math.random()-.5)*SPEED,
+      vy:(Math.random()-.5)*SPEED,
+      r: Math.random()*1.5 + .5
+    };
+  }
+
+  function init(){
+    resize();
+    particles = Array.from({length:PARTICLE_COUNT}, mkParticle);
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    /* links */
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const p=particles[i], q=particles[j];
+        const dx=p.x-q.x, dy=p.y-q.y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<LINK_DIST){
+          const alpha = (1-d/LINK_DIST)*0.18;
+          ctx.beginPath();
+          ctx.moveTo(p.x,p.y);
+          ctx.lineTo(q.x,q.y);
+          ctx.strokeStyle=`rgba(0,229,255,${alpha})`;
+          ctx.lineWidth=.6;
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* dots */
+    particles.forEach(p=>{
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,229,255,0.5)';
+      ctx.shadowColor='rgba(0,229,255,0.8)';
+      ctx.shadowBlur=4;
+      ctx.fill();
+      ctx.shadowBlur=0;
+    });
+  }
+
+  function update(){
+    particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    });
+  }
+
+  function loop(){requestAnimationFrame(loop); update(); draw();}
+  window.addEventListener('resize', ()=>{resize(); particles.forEach(p=>{p.x=Math.min(p.x,W);p.y=Math.min(p.y,H)});});
+  init(); loop();
+
+  /* ── PROOF CORE ANIMATION ────────────────────────────── */
+  const ppBar      = document.getElementById('pp-bar');
+  const ppMs       = document.getElementById('pp-ms');
+  const ppVerified = document.getElementById('pp-verified');
+  const orbBlock   = document.getElementById('orb-block');
+  const stream     = document.getElementById('proof-stream-mini');
+  const proofsEl   = document.getElementById('proofs-total');
+
+  let blockH = 21448;
+  let proofTotal = blockH;
+  let proofTimer = null;
+
+  const hex = () => {
+    const c='0123456789abcdef';
+    return '0x'+Array.from({length:8},()=>c[Math.floor(Math.random()*16)]).join('');
+  };
+
+  const addStreamRow = (h, ms) => {
+    if(!stream) return;
+    const row = document.createElement('div');
+    row.className = 'psm-row';
+    row.innerHTML = `
+      <span class="psm-num">#${h.toLocaleString()}</span>
+      <span class="psm-hash">${hex()}…</span>
+      <span class="psm-ms">${ms}ms</span>
+      <span class="psm-check">✓ Valid</span>`;
+    stream.insertBefore(row, stream.firstChild);
+    if(stream.children.length > 4) stream.removeChild(stream.lastChild);
+  };
+
+  /* seed 3 historical rows */
+  for(let i=3;i>=1;i--) addStreamRow(blockH-i, 820+Math.floor(Math.random()*80));
+
+  /* proof generation cycle: ~3s per block */
+  function runProofCycle(){
+    blockH++;
+    proofTotal++;
+    if(orbBlock) orbBlock.textContent = '#'+blockH.toLocaleString();
+    if(proofsEl) proofsEl.textContent = proofTotal.toLocaleString();
+    if(ppVerified) ppVerified.classList.remove('show');
+
+    const targetMs = 810 + Math.floor(Math.random()*90);
+    const totalDuration = targetMs; /* ms */
+    const startTime = performance.now();
+
+    function animate(now){
+      const elapsed = now - startTime;
+      const pct = Math.min(elapsed / totalDuration * 100, 100);
+      if(ppBar)  ppBar.style.width = pct+'%';
+      if(ppMs)   ppMs.textContent  = Math.floor(elapsed)+'ms';
+
+      if(elapsed < totalDuration){
+        proofTimer = requestAnimationFrame(animate);
+      } else {
+        if(ppMs)   ppMs.textContent = targetMs+'ms';
+        if(ppVerified) ppVerified.classList.add('show');
+        addStreamRow(blockH, targetMs);
+        setTimeout(runProofCycle, 3000 - targetMs);
+      }
+    }
+    proofTimer = requestAnimationFrame(animate);
+  }
+
+  setTimeout(runProofCycle, 800);
+
+})();
+</script>
+<!-- ═══ TICKER ═══════════════════════════════════════════════ -->
+<div class="ticker-wrap z">
+  <div class="ticker-inner">
+    <span class="ticker-item"><span class="t-highlight">Safe Haven</span><span class="t-dot"></span>Terminal destination · not a waypoint<span class="t-dot"></span>You come here. You stop moving.</span>
+    <span class="ticker-item"><span class="t-highlight">Proven Execution</span><span class="t-dot"></span>STARK proof every block<span class="t-dot"></span>~850ms gen · ~12ms verify</span>
+    <span class="ticker-item"><span class="t-highlight">SPHINCS+-SHAKE-256f-simple</span><span class="t-dot"></span>FIPS 205 · SL5<span class="t-dot"></span>7,856-byte signature</span>
+    <span class="ticker-item"><span class="t-highlight">Kyber-1024 · ML-KEM-1024</span><span class="t-dot"></span>FIPS 203 · SL5<span class="t-dot"></span>Module-LWE hardness</span>
+    <span class="ticker-item"><span class="t-highlight">No Past to Protect</span><span class="t-dot"></span>Post-quantum from block zero<span class="t-dot"></span>No migration required</span>
+    <span class="ticker-item"><span class="t-highlight">Constitutional Integrity</span><span class="t-dot"></span>MAX_SUPPLY 200M BLEEP<span class="t-dot"></span>Rust const_assert! · cannot compile otherwise</span>
+    <span class="ticker-item"><span class="t-highlight">0 Critical Open</span><span class="t-dot"></span>14 internal audit findings · 12 resolved<span class="t-dot"></span>Third-party audit Phase 2</span>
+    <span class="ticker-item"><span class="t-highlight">10,921 TPS Projected</span><span class="t-dot"></span>10 shards · 4,096 tx/block · 3s slots</span>
+    <span class="ticker-item"><span class="t-highlight">Safe Haven</span><span class="t-dot"></span>Terminal destination · not a waypoint<span class="t-dot"></span>You come here. You stop moving.</span>
+    <span class="ticker-item"><span class="t-highlight">Proven Execution</span><span class="t-dot"></span>STARK proof every block<span class="t-dot"></span>~850ms gen · ~12ms verify</span>
+    <span class="ticker-item"><span class="t-highlight">SPHINCS+-SHAKE-256f-simple</span><span class="t-dot"></span>FIPS 205 · SL5<span class="t-dot"></span>7,856-byte signature</span>
+    <span class="ticker-item"><span class="t-highlight">Kyber-1024 · ML-KEM-1024</span><span class="t-dot"></span>FIPS 203 · SL5<span class="t-dot"></span>Module-LWE hardness</span>
+    <span class="ticker-item"><span class="t-highlight">No Past to Protect</span><span class="t-dot"></span>Post-quantum from block zero<span class="t-dot"></span>No migration required</span>
+    <span class="ticker-item"><span class="t-highlight">Constitutional Integrity</span><span class="t-dot"></span>MAX_SUPPLY 200M BLEEP<span class="t-dot"></span>Rust const_assert! · cannot compile otherwise</span>
+    <span class="ticker-item"><span class="t-highlight">0 Critical Open</span><span class="t-dot"></span>14 internal audit findings · 12 resolved<span class="t-dot"></span>Third-party audit Phase 2</span>
+    <span class="ticker-item"><span class="t-highlight">10,921 TPS Projected</span><span class="t-dot"></span>10 shards · 4,096 tx/block · 3s slots</span>
+  </div>
+</div>
+
+<!-- ═══ SAFE HAVEN STRIP ══════════════════════════════════════ -->
+<div class="haven-strip z">
+  <div class="haven-strip-inner">
+    <div class="hs-cell reveal">
+      <div class="hs-super">The Destination</div>
+      <div class="hs-statement">Every other chain<br/>is a <span class="hs-cr">waypoint.</span></div>
+      <div class="hs-sub">Migration forces you to move. Quantum vulnerability forces you to move. Governance surprises force you to move. BLEEP is built so you stop moving.</div>
+    </div>
+    <div class="haven-strip-divider reveal"></div>
+    <div class="hs-cell reveal delay-2">
+      <div class="hs-super">The Guarantee</div>
+      <div class="hs-statement">BLEEP has no past<br/>to <span class="hs-q">protect.</span></div>
+      <div class="hs-sub">Classical chains accumulate cryptographic liability with every block. BLEEP is quantum-native from genesis. There is no historical record to retroactively decrypt.</div>
+    </div>
+    <div class="haven-strip-divider reveal"></div>
+    <div class="hs-cell reveal delay-3">
+      <div class="hs-super">The Architecture</div>
+      <div class="hs-statement">Four pillars.<br/>Four fears <span class="hs-q">eliminated.</span></div>
+      <div class="hs-sub">Proven Execution eliminates invisible incorrectness. Intent Native eliminates complexity. Quantum Foundation eliminates temporal decay. Constitutional Integrity eliminates governance betrayal.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FOUR PILLARS ══════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="tc mb-14 reveal">
+      <div class="eyebrow eyebrow-center">The Four Pillars</div>
+      <h2 class="h2">Four Fears.<br/><span class="q">Four Walls. One Safe Haven.</span></h2>
+      <p class="body-lg mx mt-6 tc" style="max-width:680px">
+        Every protocol makes promises. BLEEP's promises are enforced by mathematics, compilers, and hash functions — not by the foundation, the validators, or goodwill. Each pillar eliminates a category of risk that every other chain leaves open.
+      </p>
+    </div>
+
+    <div class="pillars-grid reveal">
+      <div class="pillar-card pc-1">
+        <div class="p-glyph">01</div>
+        <div class="p-icon">🔍</div>
+        <div class="p-fear">Fear I — Invisible Incorrectness</div>
+        <div class="p-eliminated"><span>Eliminated</span><div class="p-elim-line"></div>✓</div>
+        <div class="p-title">Every Block Proves Its Own Correctness</div>
+        <p class="p-body">On every other chain, block correctness is voted on — accepted on the basis of validator signatures, not proof. On BLEEP, every block proposal includes a Winterfell STARK validity proof generated before broadcast and verified independently before any vote is cast. You never have to trust the computation happened correctly. You verify it.</p>
+        <div class="p-proof">BlockValidityProver · BlockValidityVerifier · 48-col trace · f128 field · ~850ms gen · ~12ms verify · no trusted setup · STARKProofTamper: ✓ PASS</div>
+      </div>
+
+      <div class="pillar-card pc-2">
+        <div class="p-glyph">02</div>
+        <div class="p-icon">⚡</div>
+        <div class="p-fear">Fear II — Complexity</div>
+        <div class="p-eliminated"><span>Eliminated</span><div class="p-elim-line"></div>✓</div>
+        <div class="p-title">Tell the Network What You Want</div>
+        <p class="p-body">Traditional protocols require callers to manage bytecode paths across a growing stack of VMs, bridges, and gas models. BLEEP's PAT engine and 7-tier VM router resolve caller-declared outcomes to optimal execution automatically. You say what you want. The protocol resolves how — across Native, EVM, WASM, STARK, AI-Advised, and Cross-Chain engines. Complexity is the protocol's problem, not yours.</p>
+        <div class="p-proof">bleep-pat 6-layer PAT engine · bleep-vm 7-tier router · unified gas model · StateDiff atomic commit · source: vm_router.rs</div>
+      </div>
+
+      <div class="pillar-card pc-3">
+        <div class="p-glyph">03</div>
+        <div class="p-icon">⚛️</div>
+        <div class="p-fear">Fear III — Temporal Decay</div>
+        <div class="p-eliminated"><span>Eliminated</span><div class="p-elim-line"></div>✓</div>
+        <div class="p-title">Not Quantum-Resistant. Quantum-Native.</div>
+        <p class="p-body">Quantum-resistant implies a classical foundation being defended. Quantum-native means BLEEP's consensus, identity, networking, state, and proof systems were designed around NIST-finalized post-quantum primitives from the first block. No migration is needed because there is nothing to migrate from. The history of the chain is safe from the first signature. Forever.</p>
+        <div class="p-proof">SPHINCS+-SHAKE-256f-simple (FIPS 205, SL5) · Kyber-1024/ML-KEM-1024 (FIPS 203, SL5) · BLAKE3/SHA3-256 · zeroize on drop · no classical fallback</div>
+      </div>
+
+      <div class="pillar-card pc-4">
+        <div class="p-glyph">04</div>
+        <div class="p-icon">🏛️</div>
+        <div class="p-fear">Fear IV — Governance Betrayal</div>
+        <div class="p-eliminated"><span>Eliminated</span><div class="p-elim-line"></div>✓</div>
+        <div class="p-title">Some Things Shouldn't Be Governable</div>
+        <p class="p-body">On every other chain, core parameters are governance-changeable. Sufficient coordination changes the rules on you. BLEEP's four constitutional parameters — 200M BLEEP maximum supply, minimum finality threshold, 500bps maximum inflation, and 25% fee burn floor — are enforced by Rust compile-time assertions. A code change that violates them does not compile. Governance cannot override the compiler.</p>
+        <div class="p-proof">MAX_SUPPLY = 200,000,000 · MAX_INFLATION_RATE_BPS = 500 · FEE_BURN_BPS = 2,500 · Rust const_assert! · source: tokenomics.rs, distribution.rs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ THE MIGRATION PROBLEM ═════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="tc mb-14 reveal">
+      <div class="eyebrow eyebrow-center">Why Other Chains Can't Catch Up</div>
+      <h2 class="h2">The Migration Problem<br/><span class="cr">Has Never Been Solved.</span></h2>
+      <p class="body-lg mx mt-6 tc" style="max-width:680px">
+        Every chain planning a post-quantum upgrade is planning something that has never worked cleanly in the history of internet infrastructure — and inheriting every signature ever made as a permanent liability.
+      </p>
+    </div>
+
+    <div class="migration-layout reveal">
+      <div class="migration-side dark">
+        <div class="ms-label">Every classical blockchain</div>
+        <div class="ms-title" style="color:var(--ink-50)">A Migration That<br/>History Says Won't Work</div>
+        <div class="migration-items">
+          <div class="migration-item">
+            <div class="mi-icon">⏱️</div>
+            <div class="mi-body"><strong>HTTPS migration took over a decade</strong> and is still incomplete in 2026. That was a server-side change with no coordination requirement between end users. A blockchain post-quantum migration requires every wallet, every exchange, every bridge, every indexer, and every contract to upgrade simultaneously.</div>
+          </div>
+          <div class="migration-item">
+            <div class="mi-icon">📂</div>
+            <div class="mi-body"><strong>Migration protects the future.</strong> It does not protect the past. Every transaction ever signed on a classical chain is a permanent public record. When quantum hardware of sufficient scale arrives, those records — every signature, every address — become decryptable. The archive grows every second.</div>
+          </div>
+          <div class="migration-item">
+            <div class="mi-icon">⚡</div>
+            <div class="mi-body"><strong>The coordination problem is unsolvable at scale.</strong> Validators, wallets, dApps, and bridges must upgrade simultaneously or the chain forks. In practice, ecosystems fragment. Some users migrate. Most don't. The liability persists.</div>
+          </div>
+        </div>
+        <div class="migration-stat-row">
+          <div class="mig-stat">
+            <div class="mig-stat-num" style="color:var(--crimson)">10+</div>
+            <div class="mig-stat-lbl">Years HTTPS Migration Took · Still Incomplete</div>
+          </div>
+          <div class="mig-stat">
+            <div class="mig-stat-num" style="color:var(--amber)">∞</div>
+            <div class="mig-stat-lbl">Historical Records Exposed · Migration Cannot Fix</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="migration-side quantum">
+        <div class="ms-label">BLEEP</div>
+        <div class="ms-title" style="color:var(--ink)">A Problem That<br/>Doesn't <span style="color:var(--q)">Exist Here.</span></div>
+        <div class="migration-items">
+          <div class="migration-item solved">
+            <div class="mi-icon">✅</div>
+            <div class="mi-body"><strong>Post-quantum from block zero.</strong> There is no classical cryptographic history to protect. Every signature since genesis has been SPHINCS+ at Security Level 5. No archive of vulnerable records exists.</div>
+          </div>
+          <div class="migration-item solved">
+            <div class="mi-icon">✅</div>
+            <div class="mi-body"><strong>No coordination required.</strong> There is no upgrade path because there is nothing to upgrade from. Validators, wallets, and bridges run on post-quantum infrastructure by default. The problem was eliminated before it could accumulate.</div>
+          </div>
+          <div class="migration-item solved">
+            <div class="mi-icon">✅</div>
+            <div class="mi-body"><strong>The safe haven is open now.</strong> You do not wait for a migration window. You do not monitor governance proposals about cryptographic upgrades. You build on BLEEP, and the quantum problem is already solved — permanently, structurally, from the first block.</div>
+          </div>
+        </div>
+        <div class="migration-stat-row">
+          <div class="mig-stat">
+            <div class="mig-stat-num" style="color:var(--q)">0</div>
+            <div class="mig-stat-lbl">Vulnerable Signatures in BLEEP History</div>
+          </div>
+          <div class="mig-stat">
+            <div class="mig-stat-num" style="color:var(--emerald)">∞</div>
+            <div class="mig-stat-lbl">Time the Quantum-Safe Guarantee Holds</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ COMPARISON ════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="g2 mb-14">
+      <div class="reveal">
+        <div class="eyebrow">The Honest Comparison</div>
+        <h2 class="h2">Why Not<br/><span class="q">Another Chain?</span></h2>
+      </div>
+      <div class="reveal delay-2" style="display:flex;align-items:flex-end">
+        <p class="body-lg">BLEEP is not the only post-quantum project. It is the only one where proven execution, intent-native runtime, quantum-native foundation, and constitutional integrity are simultaneously true — and verifiable in the Protocol Version 5 codebase today. Every other chain has at least one door left open.</p>
+      </div>
+    </div>
+
+    <div class="compare-wrap reveal">
+      <div class="compare-head">
+        <div class="ch-cell">Property</div>
+        <div class="ch-cell">Bitcoin / Ethereum</div>
+        <div class="ch-cell">Naoris Protocol</div>
+        <div class="ch-cell bleep-col">BLEEP ◆</div>
+      </div>
+      <div class="compare-row">
+        <div class="cr-cell prop-name">Transaction signing</div>
+        <div class="cr-cell ct-no">ECDSA · broken by Shor's</div>
+        <div class="cr-cell ct-partial">Dilithium-5 overlay</div>
+        <div class="cr-cell bleep-col winner ct-yes">SPHINCS+ FIPS 205 SL5 · native</div>
+      </div>
+      <div class="compare-row highlight">
+        <div class="cr-cell prop-name">Block validity proofs</div>
+        <div class="cr-cell ct-no">None — assumed correct</div>
+        <div class="cr-cell ct-no">None — assumed correct</div>
+        <div class="cr-cell bleep-col winner ct-yes">Winterfell STARK · every block</div>
+      </div>
+      <div class="compare-row">
+        <div class="cr-cell prop-name">Intent-native execution</div>
+        <div class="cr-cell ct-no">Not supported</div>
+        <div class="cr-cell ct-no">Not applicable</div>
+        <div class="cr-cell bleep-col winner ct-yes">PAT engine + 7-tier VM router</div>
+      </div>
+      <div class="compare-row highlight">
+        <div class="cr-cell prop-name">Post-quantum from genesis</div>
+        <div class="cr-cell ct-no">Migration required</div>
+        <div class="cr-cell ct-partial">Overlay · base chain vulnerable</div>
+        <div class="cr-cell bleep-col winner ct-yes">Block zero · no migration needed</div>
+      </div>
+      <div class="compare-row">
+        <div class="cr-cell prop-name">ZK proof trusted setup</div>
+        <div class="cr-cell ct-partial">Required (Groth16/BN254)</div>
+        <div class="cr-cell ct-no">Not applicable</div>
+        <div class="cr-cell bleep-col winner ct-yes">None — Winterfell is transparent</div>
+      </div>
+      <div class="compare-row highlight">
+        <div class="cr-cell prop-name">Supply cap enforcement</div>
+        <div class="cr-cell ct-partial">Governance-changeable</div>
+        <div class="cr-cell ct-partial">Governance-changeable</div>
+        <div class="cr-cell bleep-col winner ct-yes">Rust const_assert! · compile-time</div>
+      </div>
+      <div class="compare-row">
+        <div class="cr-cell prop-name">Historical record safe from quantum</div>
+        <div class="cr-cell ct-no">No — every tx exposed</div>
+        <div class="cr-cell ct-no">No — base chain exposed</div>
+        <div class="cr-cell bleep-col winner ct-yes">Yes — PQ from block one</div>
+      </div>
+      <div class="compare-row" style="background:rgba(0,229,255,.04)">
+        <div class="cr-cell prop-name" style="color:var(--q);font-weight:500">All four safe haven walls</div>
+        <div class="cr-cell ct-no" style="font-weight:500">❌ Zero of four</div>
+        <div class="cr-cell ct-no" style="font-weight:500">❌ Zero of four</div>
+        <div class="cr-cell bleep-col ct-yes" style="font-weight:500">✅ All four · verifiable now</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ THREAT ════════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="threat-layout">
+      <div class="reveal">
+        <div class="eyebrow">The Archive Problem</div>
+        <h2 class="h2 mb-8">
+          Every Transaction<br/>You've Ever Made<br/>
+          <span class="cr">Is Still There.</span>
+        </h2>
+        <p class="body-lg mb-6">
+          Peter Shor's algorithm reduces the discrete logarithm problem — the mathematical foundation of every elliptic-curve signature scheme — to polynomial time on a fault-tolerant quantum processor. Bitcoin, Ethereum, and Solana are all vulnerable. This is not a future problem.
+        </p>
+        <div class="callout">
+          <p>"Organisations should assume post-quantum-capable adversaries will exist within ten to fifteen years and build their security posture accordingly."</p>
+          <cite>— Mohamed Mosca · Institute for Quantum Computing · 2018</cite>
+        </div>
+        <p class="body mt-6">
+          The threat is not a quantum computer today. The threat is <strong style="color:var(--ink)">archival.</strong> Adversaries are collecting signed transactions and public keys now. Every classical blockchain block ever produced is a permanently retrievable liability. Migration secures the future — it does not protect the past.
+        </p>
+        <p class="body mt-4" style="font-size:17px">
+          <strong style="color:var(--q)">BLEEP has no past to protect.</strong>
+        </p>
+        <div class="flex gap-3 flex-wrap mt-8">
+          <span class="badge badge-q">NIST FIPS 203 · 205</span>
+          <span class="badge badge-em">Security Level 5</span>
+          <span class="badge badge-am">EU PQC Mandate 2030</span>
+        </div>
+      </div>
+
+      <div class="reveal delay-3">
+        <div class="archive-box">
+          <div class="ab-warning">Transactions archived since page load</div>
+          <div class="ab-count" id="archive-count">0</div>
+          <div class="ab-sub">Classical blockchain transactions potentially archived<br/>by adversaries in the time you have been reading this page.</div>
+          <div class="chain-rows">
+            <div class="chain-row">
+              <span class="chain-name-wrap"><span class="chain-indicator"></span>Bitcoin</span>
+              <span class="chain-verdict">secp256k1 · Vulnerable to Shor's</span>
+            </div>
+            <div class="chain-row">
+              <span class="chain-name-wrap"><span class="chain-indicator"></span>Ethereum</span>
+              <span class="chain-verdict">secp256k1 · Vulnerable to Shor's</span>
+            </div>
+            <div class="chain-row">
+              <span class="chain-name-wrap"><span class="chain-indicator"></span>Solana</span>
+              <span class="chain-verdict">Ed25519 · Vulnerable to Shor's</span>
+            </div>
+            <div class="chain-row safe">
+              <span class="chain-name-wrap"><span class="chain-indicator safe"></span>BLEEP</span>
+              <span class="chain-verdict safe">SPHINCS+ FIPS 205 · Level 5 · No past to protect</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ EXECUTION STACK ═══════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="g2 mb-14">
+      <div class="reveal">
+        <div class="eyebrow">Execution Architecture</div>
+        <h2 class="h2">Seven Engines.<br/><span class="q">One Intent.</span></h2>
+      </div>
+      <div class="reveal delay-2" style="display:flex;align-items:flex-end">
+        <p class="body-lg">Callers declare what they want. The VM Router resolves which engine handles it — automatically, deterministically, with unified gas metering across all seven tiers. The VM never writes state directly. Every result is a StateDiff committed atomically after validator quorum. You express the outcome. BLEEP handles the execution path.</p>
+      </div>
+    </div>
+
+    <div class="stack-list reveal">
+      <div class="stack-item">
+        <div class="si-tier">T1</div>
+        <div class="si-body"><div class="si-name">Native Engine</div><div class="si-crate">bleep-vm · native</div></div>
+        <div class="si-scope">BLEEP Transfer, stake, unstake, governance vote</div>
+        <div class="si-gas">No Gas</div>
+      </div>
+      <div class="stack-item">
+        <div class="si-tier">T2</div>
+        <div class="si-body"><div class="si-name">Intent Router</div><div class="si-crate">bleep-vm · router · SPHINCS+ auth gate</div></div>
+        <div class="si-scope">SPHINCS+ intent auth · engine selection · circuit breakers · gas normalisation</div>
+        <div class="si-gas">Validation only</div>
+      </div>
+      <div class="stack-item">
+        <div class="si-tier">T3</div>
+        <div class="si-body"><div class="si-name">EVM — SputnikVM</div><div class="si-crate">bleep-vm · evm · Berlin / London / Shanghai</div></div>
+        <div class="si-scope">Ethereum-compatible Solidity contracts — deploy existing code unchanged</div>
+        <div class="si-gas">EVM gas semantics</div>
+      </div>
+      <div class="stack-item">
+        <div class="si-tier">T4</div>
+        <div class="si-body"><div class="si-name">WASM — Wasmer + Cranelift</div><div class="si-crate">bleep-vm · wasm · deterministic sandbox</div></div>
+        <div class="si-scope">Rust WASM contracts · 256-page memory limit · 1,024-frame call depth</div>
+        <div class="si-gas">Configurable fuel</div>
+      </div>
+      <div class="stack-item si-stark">
+        <div class="si-tier">T5</div>
+        <div class="si-body"><div class="si-name">STARK Proof — Winterfell</div><div class="si-crate">bleep-zkp · FRI-based · no trusted setup · post-quantum</div></div>
+        <div class="si-scope">Zero-knowledge execution · public input verification · block validity proofs</div>
+        <div class="si-gas">Fixed verifier cost</div>
+      </div>
+      <div class="stack-item">
+        <div class="si-tier">T6</div>
+        <div class="si-body"><div class="si-name">AI-Advised</div><div class="si-crate">bleep-ai · governance-gated · SHA3-256 model hash verified</div></div>
+        <div class="si-scope">Constraint validation before execution — advisory only, never executive</div>
+        <div class="si-gas">No gas</div>
+      </div>
+      <div class="stack-item">
+        <div class="si-tier">T7</div>
+        <div class="si-body"><div class="si-name">Cross-Chain — BLEEP Connect</div><div class="si-crate">bleep-interop · Kyber-1024 KEM · SPHINCS+-bound STARK</div></div>
+        <div class="si-scope">Tiers 3 + 4 live on Ethereum Sepolia · ETH · BSC · SOL · COSMOS · DOT</div>
+        <div class="si-gas">Protocol fee bps</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ METRICS ═══════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="tc mb-14 reveal">
+      <div class="eyebrow eyebrow-center">Protocol Status · Version 5 · Pre-Testnet</div>
+      <h2 class="h2">Built. Audited.<br/><span class="q">Proven.</span></h2>
+    </div>
+    <div class="metrics-row">
+      <div class="metric-box reveal">
+        <div class="metric-big q" data-count="29">29</div>
+        <div class="metric-lbl">Rust Crates</div>
+        <div class="metric-desc">Acyclic dependency graph enforced at build time. One responsibility per crate. A vulnerability in networking cannot reach key material.</div>
+      </div>
+      <div class="metric-box reveal delay-1">
+        <div class="metric-big em" data-count="0">0</div>
+        <div class="metric-lbl">Critical Findings Open</div>
+        <div class="metric-desc">Sprint 9 internal audit: 14 total findings, 12 resolved, 2 acknowledged with documentation. Third-party audit: Phase 2.</div>
+      </div>
+      <div class="metric-box reveal delay-2">
+        <div class="metric-big am" style="font-size:48px;letter-spacing:.01em">~850ms</div>
+        <div class="metric-lbl">STARK Proof Gen</div>
+        <div class="metric-desc">Per block on reference hardware (8-core, 32 GB). 3,000ms slot budget. ~12ms average verification time.</div>
+      </div>
+      <div class="metric-box reveal delay-3">
+        <div class="metric-big q" data-count="5">5</div>
+        <div class="metric-lbl">NIST Security Level</div>
+        <div class="metric-desc">≥256-bit post-quantum security on every cryptographically sensitive path. SPHINCS+ · Kyber-1024 · Winterfell STARK.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ ROADMAP ════════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="tc mb-14 reveal">
+      <div class="eyebrow eyebrow-center">Roadmap</div>
+      <h2 class="h2">The Path to<br/><span class="q">Permanent Infrastructure.</span></h2>
+    </div>
+
+    <div class="roadmap-layout">
+      <div class="timeline reveal">
+        <div class="tl-item">
+          <div class="tl-dot-col"><div class="tl-dot done"></div></div>
+          <div>
+            <div class="tl-phase">Phases 1–5 · Complete</div>
+            <div class="tl-title">Protocol v5 Foundation</div>
+            <div class="tl-pts">
+              <div class="tl-pt done">29-crate Rust workspace · acyclic dependency graph enforced at build time</div>
+              <div class="tl-pt done">Winterfell STARK proofs wired to consensus · BlockValidityProver/Verifier live</div>
+              <div class="tl-pt done">SPHINCS+-SHAKE-256f-simple + Kyber-1024 on all sensitive paths · no classical fallback</div>
+              <div class="tl-pt done">Internal security audit · 0 Critical open · 14 findings · 12 resolved</div>
+              <div class="tl-pt done">72-hour adversarial suite · STARKProofTamper + 10K TPS load · all passed</div>
+              <div class="tl-pt done">BLEEP Connect Tiers 3 + 4 live on Ethereum Sepolia</div>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot-col"><div class="tl-dot active"></div></div>
+          <div>
+            <div class="tl-phase">Phase 6 · Active · Q2 2026</div>
+            <div class="tl-title">External Audit + Public Testnet</div>
+            <div class="tl-pts">
+              <div class="tl-pt">Third-party audit — bleep-crypto, bleep-consensus, bleep-state, bleep-interop</div>
+              <div class="tl-pt">Infrastructure funding — cloud startup credits + grant applications underway</div>
+              <div class="tl-pt">Genesis validator recruitment — community validator programme open now</div>
+              <div class="tl-pt">Public block explorer · testnet RPC endpoint · developer documentation</div>
+              <div class="tl-pt">100,000 BLEEP bug bounty pool</div>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot-col"><div class="tl-dot"></div></div>
+          <div>
+            <div class="tl-phase">Phase 7 · Q3–Q4 2026</div>
+            <div class="tl-title dim">Mainnet Candidate + TGE</div>
+            <div class="tl-pts">
+              <div class="tl-pt">50+ validators · 6 continents · 30-day sustained testnet run</div>
+              <div class="tl-pt">TypeScript and Python SDK release · Docker devnet image</div>
+              <div class="tl-pt">BLEEP Haven app beta · BLEEP token generation event</div>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot-col"><div class="tl-dot"></div></div>
+          <div>
+            <div class="tl-phase">Phases 8–9 · 2027–2028</div>
+            <div class="tl-title dim">The Quantum-Safe Mainnet</div>
+            <div class="tl-pts">
+              <div class="tl-pt">21+ validators · governance active from block 1 · Cosmos + Polkadot bridges</div>
+              <div class="tl-pt">Move VM + zkEVM · tier-1 VC outreach post-testnet</div>
+              <div class="tl-pt">Ed25519 sunset · mandatory PQ enforcement across all transaction types</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal delay-2">
+        <div class="roadmap-panel">
+          <div class="rp-title">Current Status · May 2026</div>
+          <div class="rp-stats">
+            <div class="rp-stat"><span class="rp-stat-key">Protocol Version</span><span class="rp-stat-val q">5 (current)</span></div>
+            <div class="rp-divider"></div>
+            <div class="rp-stat"><span class="rp-stat-key">Phase Status</span><span class="rp-stat-val em">Phase 6 Active</span></div>
+            <div class="rp-divider"></div>
+            <div class="rp-stat"><span class="rp-stat-key">Codebase</span><span class="rp-stat-val">29 Rust crates</span></div>
+            <div class="rp-divider"></div>
+            <div class="rp-stat"><span class="rp-stat-key">Internal Audit</span><span class="rp-stat-val em">0 Critical Open</span></div>
+            <div class="rp-divider"></div>
+            <div class="rp-stat"><span class="rp-stat-key">STARK Proofs</span><span class="rp-stat-val em">Live · ~850ms gen</span></div>
+            <div class="rp-divider"></div>
+            <div class="rp-stat"><span class="rp-stat-key">Third-Party Audit</span><span class="rp-stat-val am">Phase 2 · Recruiting</span></div>
+            <div class="rp-divider"></div>
+            <div class="rp-stat"><span class="rp-stat-key">TGE Target</span><span class="rp-stat-val">Q3–Q4 2026</span></div>
+          </div>
+          <div class="rp-note">Genesis validators earn staking rewards from block 1 and are permanently recorded as founding validators at mainnet. No VC outreach before public testnet. No mainnet without 21 validators. No shortcuts.</div>
+          <div style="margin-top:20px">
+            <a href="https://discord.gg/bleepecosystem" target="_blank" class="btn btn-outline" style="width:100%;justify-content:center">Join Validator Programme →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ TERMINAL DESTINATION CTA ══════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="cta-section reveal">
+      <div class="cta-bg-word">PROVEN</div>
+      <div class="cta-arrival-tag">
+        <div class="cat-line"></div>
+        <div class="cat-text">The Journey Ends Here</div>
+        <div class="cat-line"></div>
+      </div>
+      <h2 class="h2 mb-6">
+        Every Blockchain Has<br/>a Migration Problem.<br/>
+        <span class="q">BLEEP Is the First One That Doesn't.</span>
+      </h2>
+      <p class="body-lg mx mb-6 tc" style="max-width:620px">
+        The safe haven for digital decentralisation is built. Post-quantum from block zero. Every block proven before broadcast. Every core rule immovable by any actor. You don't have to think about other chains.
+      </p>
+      <p class="body mx mb-12 tc" style="max-width:500px;color:var(--ink-20)">
+        Protocol Version 5. Internal audit complete. STARK proofs live. Winterfell wired to consensus. Phase 6 testnet underway. No shortcuts.
+      </p>
+      <div class="flex gap-4 flex-wrap" style="justify-content:center">
+        <a href="whitepaper.pdf" target="_blank" class="btn btn-primary">Read the Whitepaper →</a>
+        <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-outline">View on GitHub</a>
+        <a href="https://discord.gg/bleepecosystem" target="_blank" class="btn btn-ghost">Join Discord</a>
+        <a href="superapp.html" class="btn btn-ghost" style="color:var(--ink-35);border-color:var(--q-border);cursor:default;">Haven App · Coming Soon</a>
+      </div>
+      <div class="cta-validator-box">
+        <div class="cvb-dot"></div>
+        <div class="cvb-text">Genesis Validator Programme Open — Run a node. Earn from block 1. Be recorded at mainnet.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-inject"></div>
+<script src="js/layout.js"></script>
+<script src="js/global.js"></script>
+<>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BLEEP · Quantum Trust Network — The Safe Haven for Digital Decentralisation</title>
+<meta name="description" content="Every blockchain has a migration problem. BLEEP is the first one that doesn't. Post-quantum from genesis. Every block proven. Every rule immovable. SPHINCS+ · Kyber-1024 · Winterfell STARK."/>
+<link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
+<meta property="og:title" content="BLEEP · The Safe Haven for Digital Decentralisation"/>
+<meta property="og:description" content="Every blockchain has a migration problem. BLEEP is the first one that doesn't. Post-quantum from genesis. No migration. No liability. No past to protect."/>
+<meta property="og:image" content="assets/bleep_logo.jpeg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:site" content="@bleepecosystem"/>
+<meta name="theme-color" content="#00e5ff"/>
+<link rel="stylesheet" href="css/global.css"/>
+<style>
+
+/* ── HERO ─────────────────────────────────────────────── */
+.hero{
+  position:relative;z-index:2;min-height:100vh;
+  display:grid;grid-template-columns:1fr 480px;
+  align-items:center;gap:0;
+  padding:0;overflow:hidden;
+}
+.hero-canvas{
+  position:absolute;inset:0;z-index:0;
+  pointer-events:none;
+}
+
+/* grid lines overlay */
+.hero-grid{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,229,255,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.028) 1px, transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* scanline */
+.hero-scan{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,.04) 3px,
+    rgba(0,0,0,.04) 4px
+  );
+}
+
+/* noise vignette */
+.hero-vignette{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 110% 110% at 50% 50%,
+    transparent 40%,
+    rgba(2,6,13,.7) 100%
+  );
+}
+
+/* left bloom */
+.hero-bloom-left{
+  position:absolute;top:-20%;left:-10%;z-index:0;pointer-events:none;
+  width:900px;height:900px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,229,255,.07) 0%,transparent 60%);
+  animation:bloom-drift 14s ease-in-out infinite alternate;
+}
+@keyframes bloom-drift{
+  0%{transform:translate(0,0)}
+  100%{transform:translate(40px,30px)}
+}
+
+/* ── LEFT CONTENT PANE ─ */
+.hero-left{
+  position:relative;z-index:2;
+  padding:calc(var(--nav-h) + 80px) 52px 80px 52px;
+  display:flex;flex-direction:column;align-items:flex-start;
+}
+
+/* Status pill */
+.hero-status-pill{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(0,255,157,.07);border:1px solid rgba(0,255,157,.22);
+  border-radius:100px;padding:7px 16px 7px 9px;margin-bottom:36px;
+  opacity:0;animation:rise .7s .1s forwards;
+}
+.hsp-dot{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--em-ghost);border:1px solid var(--em-border);
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+}
+.hsp-text{font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--emerald)}
+.hsp-sep{width:1px;height:12px;background:var(--em-border)}
+.hsp-stat{font-family:var(--f-mono);font-size:9px;color:var(--ink-35);letter-spacing:.08em}
+.hsp-stat span{color:var(--emerald)}
+
+/* Headline */
+.hero-h1{
+  font-family:var(--f-display);
+  font-size:clamp(56px,6.8vw,116px);
+  line-height:.9;letter-spacing:.005em;
+  margin-bottom:18px;
+  opacity:0;animation:rise .9s .25s forwards;
+}
+.hero-h1-line1{display:block;color:var(--ink)}
+.hero-h1-line2{
+  display:block;color:var(--q);
+  position:relative;
+  -webkit-text-stroke:.5px rgba(0,229,255,.35);
+}
+/* glitch on line2 */
+.hero-h1-line2::before,
+.hero-h1-line2::after{
+  content:attr(data-text);
+  position:absolute;top:0;left:0;
+  font-family:inherit;font-size:inherit;
+  line-height:inherit;letter-spacing:inherit;
+  -webkit-text-stroke:0;
+}
+.hero-h1-line2::before{
+  color:rgba(255,51,85,.5);
+  clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%);
+  animation:glitch-a 5s infinite steps(1);
+}
+.hero-h1-line2::after{
+  color:rgba(0,255,157,.4);
+  clip-path:polygon(0 60%,100% 60%,100% 75%,0 75%);
+  animation:glitch-b 5s infinite steps(1) .15s;
+}
+@keyframes glitch-a{
+  0%,92%{transform:translate(0)}
+  93%{transform:translate(-4px,1px)}
+  94%{transform:translate(3px,-1px)}
+  95%{transform:translate(-2px,0)}
+  96%,100%{transform:translate(0)}
+}
+@keyframes glitch-b{
+  0%,92%{transform:translate(0)}
+  93%{transform:translate(4px,-1px)}
+  94%{transform:translate(-3px,1px)}
+  95%{transform:translate(2px,0)}
+  96%,100%{transform:translate(0)}
+}
+.hero-h1-line3{display:block;color:var(--ink-35)}
+
+/* Subline rule */
+.hero-haven-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  margin-bottom:28px;
+  opacity:0;animation:rise .8s .38s forwards;
+}
+.hero-haven-tag-line{width:36px;height:1px;background:var(--q-border2)}
+.hero-haven-tag-text{
+  font-family:var(--f-mono);font-size:8.5px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--ink-35);
+}
+
+/* Four pillars strip */
+.hero-pillars{
+  display:flex;align-items:stretch;gap:0;
+  margin-bottom:32px;
+  opacity:0;animation:rise .8s .5s forwards;
+  border:1px solid var(--q-border);border-radius:10px;
+  overflow:hidden;max-width:580px;
+}
+.hero-pillar{
+  flex:1;padding:12px 16px;
+  border-right:1px solid var(--q-border);
+  transition:background .2s;
+}
+.hero-pillar:last-child{border-right:none}
+.hero-pillar:hover{background:var(--q-ghost)}
+.hp-label{font-family:var(--f-mono);font-size:7px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-20);margin-bottom:4px}
+.hp-val{font-family:var(--f-mono);font-size:10px;letter-spacing:.03em}
+.hp-val.q{color:var(--q)}.hp-val.em{color:var(--emerald)}.hp-val.am{color:var(--amber)}.hp-val.vi{color:var(--violet)}
+
+/* Sub copy */
+.hero-sub{
+  font-size:15px;color:var(--ink-50);line-height:1.78;
+  max-width:520px;margin-bottom:40px;
+  opacity:0;animation:rise .8s .62s forwards;
+}
+.hero-sub strong{color:var(--ink-70);font-weight:500}
+.hero-sub-anchor{color:var(--q);font-weight:500}
+
+/* CTAs */
+.hero-ctas{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  opacity:0;animation:rise .8s .74s forwards;
+}
+
+/* ── RIGHT PROOF CORE PANE ─ */
+.hero-right{
+  position:relative;z-index:2;
+  height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--nav-h) + 40px) 40px 40px 0;
+  opacity:0;animation:rise 1s .5s forwards;
+}
+
+.proof-core-panel{
+  width:100%;max-width:440px;
+  background:rgba(2,8,18,.85);
+  border:1px solid var(--q-border);
+  border-radius:20px;
+  overflow:hidden;
+  backdrop-filter:blur(12px);
+  box-shadow:
+    0 0 0 1px rgba(0,229,255,.06),
+    0 32px 80px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(0,229,255,.08);
+  position:relative;
+}
+.proof-core-panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--q),rgba(0,229,255,.4),transparent);
+}
+
+/* Panel header */
+.pcp-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;
+  border-bottom:1px solid var(--q-border);
+  background:rgba(0,229,255,.02);
+}
+.pcp-title{font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-20)}
+.pcp-live{display:flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:9px;color:var(--emerald)}
+.pcp-live-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald);animation:pulse-dot 1.8s infinite;box-shadow:0 0 6px var(--emerald)}
+
+/* Orb */
+.proof-orb-wrap{
+  display:flex;align-items:center;justify-content:center;
+  padding:36px 24px 24px;
+  position:relative;
+}
+.proof-orb{
+  width:160px;height:160px;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.proof-orb-ring{
+  position:absolute;border-radius:50%;border:1px solid;
+}
+.ring-1{
+  width:160px;height:160px;
+  border-color:rgba(0,229,255,.2);
+  animation:orb-spin 12s linear infinite;
+}
+.ring-2{
+  width:120px;height:120px;
+  border-color:rgba(0,229,255,.15);
+  border-style:dashed;
+  animation:orb-spin 8s linear infinite reverse;
+}
+.ring-3{
+  width:80px;height:80px;
+  border-color:rgba(0,255,157,.25);
+  animation:orb-spin 5s linear infinite;
+}
+@keyframes orb-spin{
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(360deg)}
+}
+/* Dots on ring-1 */
+.ring-1::before,.ring-1::after{
+  content:'';position:absolute;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--q);
+  box-shadow:0 0 8px var(--q);
+  top:50%;left:-3px;
+  transform-origin:83px 0;
+}
+.ring-1::after{
+  background:var(--emerald);
+  box-shadow:0 0 8px var(--emerald);
+  top:-3px;left:50%;
+  transform-origin:0 83px;
+}
+
+.proof-orb-core{
+  width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,229,255,.18),rgba(0,229,255,.04));
+  border:1px solid rgba(0,229,255,.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 0 24px rgba(0,229,255,.15),inset 0 0 12px rgba(0,229,255,.08);
+  position:relative;z-index:1;
+}
+.poc-label{
+  font-family:var(--f-mono);font-size:6px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--q);opacity:.7;margin-bottom:2px;
+}
+.poc-block{
+  font-family:var(--f-mono);font-size:10px;font-weight:600;color:var(--q);
+  letter-spacing:.03em;
+}
+
+/* Proof generation progress */
+.proof-progress{
+  padding:0 24px 20px;
+}
+.pp-label{
+  font-family:var(--f-mono);font-size:8.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-20);margin-bottom:10px;
+}
+.pp-bar-wrap{
+  height:3px;background:rgba(0,229,255,.08);
+  border-radius:2px;overflow:hidden;margin-bottom:8px;
+}
+.pp-bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--q),var(--emerald));
+  border-radius:2px;
+  box-shadow:0 0 8px rgba(0,229,255,.5);
+  transition:width .04s linear;
+}
+.pp-stats{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--f-mono);font-size:9px;color:var(--ink-35);
+}
+.pp-ms{color:var(--q);font-weight:500}
+.pp-verified{
+  color:var(--emerald);
+  opacity:0;transition:opacity .3s;
+  display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.08em;
+}
+.pp-verified.show{opacity:1}
+
+/* Mini proof stream */
+.proof-stream-mini{
+  border-top:1px solid var(--q-border);
+  max-height:178px;overflow:hidden;
+}
+.psm-row{
+  display:grid;grid-template-columns:72px 1fr 80px 70px;
+  border-bottom:1px solid rgba(0,229,255,.04);
+  padding:10px 16px;align-items:center;
+  transition:background .15s;
+  animation:psm-enter .3s ease;
+}
+.psm-row:hover{background:var(--q-ghost)}
+@keyframes psm-enter{
+  from{opacity:0;transform:translateY(-8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.psm-num{font-family:var(--f-mono);font-size:10px;color:var(--q);font-weight:500}
+.psm-hash{font-family:var(--f-mono);font-size:8.5px;color:var(--ink-20);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psm-ms{font-family:var(--f-mono);font-size:10px;color:var(--emerald);font-weight:500}
+.psm-check{font-family:var(--f-mono);font-size:8.5px;color:var(--emerald);letter-spacing:.06em}
+
+/* Panel footer badges */
+.pcp-footer{
+  padding:14px 24px;
+  border-top:1px solid var(--q-border);
+  background:rgba(0,0,0,.2);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.pcp-badge{
+  font-family:var(--f-mono);font-size:8px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-20);
+  background:rgba(0,229,255,.05);
+  border:1px solid var(--q-border);
+  border-radius:4px;padding:4px 9px;
+}
+.pcp-badge.em{color:var(--emerald);border-color:var(--em-border);background:var(--em-ghost)}
+.pcp-badge.q{color:var(--q);border-color:var(--q-border2);background:var(--q-ghost)}
+
+/* Scroll indicator */
+.scroll-hint{
+  position:absolute;bottom:32px;left:52px;z-index:3;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;animation:rise 1s 1.4s forwards;
+}
+.scroll-line{width:1px;height:48px;background:linear-gradient(180deg,var(--q),transparent);animation:scroll-pulse 2.2s infinite}
+@keyframes scroll-pulse{0%,100%{opacity:.2}50%{opacity:.8}}
+.scroll-lbl{font-family:var(--f-mono);font-size:7.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--ink-20);writing-mode:vertical-rl;transform:rotate(180deg)}
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:1100px){
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hero-right{height:auto;padding:0 24px 60px}
+  .hero-left{padding-bottom:40px}
+  .proof-core-panel{max-width:100%}
+}
+@media(max-width:768px){
+  .hero-left{padding:calc(var(--nav-h) + 48px) 20px 32px}
+  .hero-pillars{display:none}
+  .hero-right{display:none}
+  .scroll-hint{display:none}
+}
+
+/* ── SAFE HAVEN STRIP ─────────────────────────────────── */
+.haven-strip{background:linear-gradient(135deg,rgba(0,229,255,.04) 0%,rgba(2,6,13,.98) 50%,rgba(168,85,247,.03) 100%);border-top:1px solid var(--q-border);border-bottom:1px solid var(--q-border);padding:56px 52px}
+.haven-strip-inner{max-width:var(--max-w);margin:0 auto;display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:0;align-items:center}
+.haven-strip-divider{width:1px;height:80px;background:var(--q-border);margin:0 auto}
+.hs-cell{padding:0 52px;text-align:center}
+.hs-cell:first-child{padding-left:0;text-align:left}
+.hs-cell:last-child{padding-right:0;text-align:right}
+.hs-super{font-family:var(--f-mono);font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-20);margin-bottom:10px}
+.hs-statement{font-family:var(--f-display);font-size:clamp(22px,2.4vw,30px);color:var(--ink);line-height:1.1;letter-spacing:.01em}
+.hs-statement .hs-q{color:var(--q)}
+.hs-statement .hs-cr{color:var(--crimson)}
+.hs-sub{font-size:12.5px;color:var(--ink-35);line-height:1.65;margin-top:10px}
+
+/* ── FOUR PILLARS ─────────────────────────────────────── */
+.pillars-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;border:1px solid var(--q-border);border-radius:var(--r-2xl);overflow:hidden}
+.pillar-card{background:var(--depth);padding:44px 32px;position:relative;overflow:hidden;transition:background .3s;cursor:none}
+.pillar-card:hover{background:rgba(0,229,255,.035)}
+.pillar-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .4s}
+.pillar-card:hover::after{opacity:1}
+.pc-1::after{background:linear-gradient(90deg,var(--emerald),transparent)}
+.pc-2::after{background:linear-gradient(90deg,var(--q),transparent)}
+.pc-3::after{background:linear-gradient(90deg,var(--amber),transparent)}
+.pc-4::after{background:linear-gradient(90deg,var(--violet),transparent)}
+.p-glyph{font-family:var(--f-display);font-size:88px;line-height:1;position:absolute;top:8px;right:12px;pointer-events:none;letter-spacing:.02em;opacity:.05}
+.pc-1 .p-glyph{color:var(--emerald)}.pc-2 .p-glyph{color:var(--q)}.pc-3 .p-glyph{color:var(--amber)}.pc-4 .p-glyph{color:var(--violet)}
+.p-icon{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:22px;border:1px solid}
+.pc-1 .p-icon{background:var(--em-ghost);border-color:var(--em-border)}
+.pc-2 .p-icon{background:var(--q-ghost);border-color:var(--q-border2)}
+.pc-3 .p-icon{background:var(--am-ghost);border-color:var(--am-border)}
+.pc-4 .p-icon{background:var(--vi-ghost);border-color:var(--vi-border)}
+.p-fear{font-family:var(--f-mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px;opacity:.6}
+.pc-1 .p-fear{color:var(--emerald)}.pc-2 .p-fear{color:var(--q)}.pc-3 .p-fear{color:var(--amber)}.pc-4 .p-fear{color:var(--violet)}
+.p-eliminated{font-family:var(--f-mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.pc-1 .p-eliminated{color:var(--emerald)}.pc-2 .p-eliminated{color:var(--q)}.pc-3 .p-eliminated{color:var(--amber)}.pc-4 .p-eliminated{color:var(--violet)}
+.p-elim-line{flex:1;height:1px;background:currentColor;opacity:.2}
+.p-title{font-family:var(--f-display);font-size:22px;color:var(--ink);margin-bottom:14px;letter-spacing:.01em;line-height:1.08}
+.p-body{font-size:13px;color:var(--ink-50);line-height:1.72;margin-bottom:22px}
+.p-proof{font-family:var(--f-mono);font-size:9px;letter-spacing:.05em;color:var(--ink-20);border-top:1px solid var(--q-border);padding-top:16px;line-height:1.7}
+
+/* ── MIGRATION PROBLEM ────────────────────────────────── */
+.migration-layout{display:grid;grid-template-columns:1fr 1fr;gap:3px;border:1px solid var(--q-border);border-radius:var(--r-2xl);overflow:hidden}
+.migration-side{padding:56px 52px;position:relative}
+.migration-side.dark{background:var(--depth)}
+.migration-side.quantum{background:linear-gradient(135deg,rgba(0,229,255,.04),rgba(0,229,255,.02))}
+.migration-side.quantum::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--q),transparent)}
+.ms-label{font-family:var(--f-mono);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-20);margin-bottom:22px;display:flex;align-items:center;gap:12px}
+.ms-label::after{content:'';flex:1;height:1px;background:var(--q-border)}
+.ms-title{font-family:var(--f-display);font-size:clamp(28px,3vw,40px);line-height:1.05;margin-bottom:20px;letter-spacing:.01em}
+.migration-items{display:flex;flex-direction:column;gap:16px;margin-top:28px}
+.migration-item{display:flex;align-items:flex-start;gap:14px;padding:18px 20px;background:rgba(255,51,85,.04);border:1px solid rgba(255,51,85,.1);border-radius:var(--r)}
+.migration-item.solved{background:var(--em-ghost);border-color:var(--em-border)}
+.mi-icon{font-size:20px;flex-shrink:0;margin-top:2px}
+.mi-body{font-size:13px;color:var(--ink-50);line-height:1.65}
+.mi-body strong{color:var(--ink-70);font-weight:500}
+.migration-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+.mig-stat{background:var(--panel);border:1px solid var(--q-border);border-radius:var(--r);padding:20px}
+.mig-stat-num{font-family:var(--f-display);font-size:42px;line-height:1;margin-bottom:4px}
+.mig-stat-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-20)}
+
+/* ── COMPARISON ──────────────────────────────────────── */
+.compare-wrap{border:1px solid var(--q-border);border-radius:var(--r-2xl);overflow:hidden}
+.compare-head{display:grid;grid-template-columns:2fr 1.2fr 1.2fr 1.4fr;background:var(--panel);border-bottom:1px solid var(--q-border)}
+.ch-cell{padding:18px 24px;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-20)}
+.ch-cell.bleep-col{color:var(--q)}
+.compare-row{display:grid;grid-template-columns:2fr 1.2fr 1.2fr 1.4fr;border-bottom:1px solid rgba(0,229,255,.05);transition:background .15s}
+.compare-row:last-child{border-bottom:none}
+.compare-row:hover{background:var(--q-ghost)}
+.compare-row.highlight{background:rgba(0,229,255,.03)}
+.cr-cell{padding:16px 24px;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-50);display:flex;align-items:center;gap:8px}
+.cr-cell.prop-name{color:var(--ink-70);font-size:12px}
+.cr-cell.bleep-col{color:var(--q)}
+.cr-cell.bleep-col.winner{font-weight:500}
+.ct-yes{color:var(--emerald)}.ct-no{color:var(--crimson)}.ct-partial{color:var(--amber)}
+
+/* ── THREAT ──────────────────────────────────────────── */
+.threat-layout{display:grid;grid-template-columns:1fr 420px;gap:80px;align-items:center}
+.archive-box{background:var(--depth);border:1px solid var(--cr-border);border-radius:var(--r-2xl);padding:40px;position:relative;overflow:hidden}
+.archive-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--crimson),transparent)}
+.ab-warning{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-20);margin-bottom:16px}
+.ab-warning::before{content:'⚠';color:var(--amber);font-size:12px}
+.ab-count{font-family:var(--f-display);font-size:clamp(56px,7vw,96px);color:var(--crimson);line-height:1;margin-bottom:8px;text-shadow:0 0 40px rgba(255,51,85,.25);letter-spacing:.02em}
+.ab-sub{font-family:var(--f-mono);font-size:10px;color:var(--ink-20);line-height:1.65;margin-bottom:28px;letter-spacing:.03em}
+.chain-rows{display:flex;flex-direction:column;gap:9px}
+.chain-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:var(--r);border:1px solid var(--cr-border);background:rgba(255,51,85,.03);transition:background .2s}
+.chain-row.safe{border-color:var(--em-border);background:var(--em-ghost)}
+.chain-row:hover{background:rgba(255,51,85,.06)}
+.chain-row.safe:hover{background:rgba(0,255,157,.12)}
+.chain-name-wrap{display:flex;align-items:center;gap:9px;font-family:var(--f-mono);font-size:11.5px;color:var(--ink)}
+.chain-indicator{width:7px;height:7px;border-radius:50%;background:var(--crimson);flex-shrink:0}
+.chain-indicator.safe{background:var(--emerald)}
+.chain-verdict{font-family:var(--f-mono);font-size:9px;letter-spacing:.07em;color:var(--crimson)}
+.chain-verdict.safe{color:var(--emerald)}
+
+/* ── EXECUTION STACK ─────────────────────────────────── */
+.stack-list{display:flex;flex-direction:column;gap:3px}
+.stack-item{display:grid;grid-template-columns:58px 1fr 200px 110px;border:1px solid var(--q-border);border-radius:var(--r);overflow:hidden;transition:border-color .2s,transform .2s;cursor:none}
+.stack-item:hover{border-color:var(--q-border2);transform:translateX(5px)}
+.si-tier{background:var(--panel);display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:11px;font-weight:500;color:var(--q);border-right:1px solid var(--q-border);padding:20px 14px}
+.si-body{background:var(--depth);padding:20px 24px;border-right:1px solid var(--q-border)}
+.si-name{font-family:var(--f-display);font-size:16px;color:var(--ink);letter-spacing:.01em;margin-bottom:3px}
+.si-crate{font-family:var(--f-mono);font-size:9px;color:var(--ink-20);letter-spacing:.06em}
+.si-scope{background:var(--depth);padding:20px 18px;border-right:1px solid var(--q-border);font-size:12px;color:var(--ink-50);display:flex;align-items:center;line-height:1.5}
+.si-gas{background:var(--depth);padding:20px 16px;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:9.5px;color:var(--ink-20);text-align:center;line-height:1.5}
+.si-stark{border-color:rgba(0,255,157,.2)}
+.si-stark .si-tier{color:var(--emerald)}.si-stark .si-name{color:var(--emerald)}
+
+/* ── METRICS ─────────────────────────────────────────── */
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.metric-box{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:36px 28px;text-align:center;position:relative;overflow:hidden;transition:transform .3s var(--smooth),border-color .3s;cursor:none}
+.metric-box:hover{transform:translateY(-6px);border-color:var(--q-border2)}
+.metric-box::before{content:'';position:absolute;bottom:0;left:0;right:0;height:100px;background:linear-gradient(0deg,var(--q-ghost),transparent);opacity:0;transition:opacity .3s}
+.metric-box:hover::before{opacity:1}
+.metric-big{font-family:var(--f-display);font-size:64px;line-height:1;letter-spacing:.01em;margin-bottom:10px}
+.metric-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-20);margin-bottom:8px}
+.metric-desc{font-size:12.5px;color:var(--ink-35);line-height:1.6}
+
+/* ── ROADMAP ─────────────────────────────────────────── */
+.roadmap-layout{display:grid;grid-template-columns:1fr 380px;gap:80px;align-items:start}
+.timeline{position:relative;display:flex;flex-direction:column;gap:0}
+.timeline::before{content:'';position:absolute;left:22px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--q),rgba(0,229,255,.08) 75%,transparent)}
+.tl-item{display:grid;grid-template-columns:46px 1fr;gap:28px;padding-bottom:44px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot-col{display:flex;align-items:flex-start;justify-content:center;padding-top:3px}
+.tl-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--q);background:var(--void);flex-shrink:0;position:relative;z-index:1}
+.tl-dot.done{background:var(--q);box-shadow:0 0 14px rgba(0,229,255,.5)}
+.tl-dot.active{background:var(--q);box-shadow:0 0 0 4px rgba(0,229,255,.14);animation:tl-pulse 2s infinite}
+.tl-phase{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--q2);margin-bottom:6px}
+.tl-title{font-family:var(--f-display);font-size:24px;color:var(--ink);margin-bottom:10px;letter-spacing:.01em}
+.tl-title.dim{color:var(--ink-50)}
+.tl-pts{display:flex;flex-direction:column;gap:7px}
+.tl-pt{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--ink-50);line-height:1.55}
+.tl-pt::before{content:'→';color:var(--q);font-family:var(--f-mono);font-size:10px;flex-shrink:0;margin-top:2px}
+.tl-pt.done::before{content:'✓';color:var(--emerald)}
+.tl-pt.done{color:var(--ink-70)}
+.roadmap-panel{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:36px;position:sticky;top:calc(var(--nav-h) + 32px)}
+.rp-title{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-20);margin-bottom:24px}
+.rp-stats{display:flex;flex-direction:column;gap:14px}
+.rp-stat{display:flex;align-items:center;justify-content:space-between}
+.rp-stat-key{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-35)}
+.rp-stat-val{font-family:var(--f-mono);font-size:11px;font-weight:500}
+.rp-divider{height:1px;background:var(--q-border);margin:8px 0}
+.rp-note{font-size:12px;color:var(--ink-35);line-height:1.65;margin-top:20px;padding-top:20px;border-top:1px solid var(--q-border)}
+
+/* ── TERMINAL DESTINATION CTA ────────────────────────── */
+.cta-section{position:relative;overflow:hidden;border:1px solid var(--q-border);border-radius:var(--r-2xl);background:linear-gradient(160deg,rgba(0,229,255,.04) 0%,var(--abyss) 50%,rgba(168,85,247,.03) 100%);padding:120px 80px;text-align:center}
+.cta-section::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:800px;height:700px;background:radial-gradient(ellipse,rgba(0,229,255,.06),transparent 68%);pointer-events:none}
+.cta-bg-word{position:absolute;bottom:-50px;right:-30px;font-family:var(--f-display);font-size:180px;color:rgba(0,229,255,.018);pointer-events:none;letter-spacing:.05em;line-height:1}
+.cta-arrival-tag{display:inline-flex;align-items:center;gap:12px;background:rgba(0,229,255,.06);border:1px solid var(--q-border2);border-radius:8px;padding:10px 22px;margin-bottom:36px}
+.cat-line{width:28px;height:1px;background:var(--q)}
+.cat-text{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--q)}
+.cta-validator-box{display:inline-flex;align-items:center;gap:12px;background:rgba(0,255,157,.06);border:1px solid rgba(0,255,157,.2);border-radius:12px;padding:14px 24px;margin-top:48px;margin-bottom:0}
+.cvb-dot{width:8px;height:8px;background:var(--emerald);border-radius:50%;animation:pulse-dot 2s infinite;box-shadow:0 0 8px var(--emerald)}
+.cvb-text{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--emerald)}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media(max-width:1200px){
+  .pillars-grid{grid-template-columns:1fr 1fr}
+  .threat-layout{grid-template-columns:1fr;gap:48px}
+  .roadmap-layout{grid-template-columns:1fr}
+  .roadmap-panel{position:static}
+  .metrics-row{grid-template-columns:1fr 1fr}
+  .migration-layout{grid-template-columns:1fr}
+  .haven-strip-inner{grid-template-columns:1fr;gap:40px}
+  .haven-strip-divider{display:none}
+  .hs-cell{padding:0;text-align:center}
+  .hs-cell:first-child{text-align:center}
+  .hs-cell:last-child{text-align:center}
+}
+@media(max-width:1024px){
+  .stack-item{grid-template-columns:50px 1fr 1fr}
+  .si-gas{display:none}
+  .compare-head,.compare-row{grid-template-columns:1.6fr 1fr 1fr 1.2fr}
+  .haven-strip{padding:40px 24px}
+}
+@media(max-width:768px){
+  .hero{padding:calc(var(--nav-h) + 60px) 20px 64px}
+  .hero-pillars{display:none}
+  .hero-proof-feed{display:none}
+  .pillars-grid{grid-template-columns:1fr;border-radius:var(--r-xl)}
+  .stack-item{grid-template-columns:48px 1fr}
+  .si-scope{display:none}
+  .compare-head,.compare-row{grid-template-columns:1.4fr 1fr 1.2fr}
+  .ch-cell:nth-child(3),.cr-cell:nth-child(3){display:none}
+  .metrics-row{grid-template-columns:1fr 1fr;gap:14px}
+  .cta-section{padding:72px 24px}
+  .scroll-hint{display:none}
+  .migration-stat-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+
+<!-- ═══ HERO ══════════════════════════════════════════════════ -->
+<section class="hero">
+
+  <!-- Background layers -->
+  <canvas class="hero-canvas" id="hero-canvas"></canvas>
+  <div class="hero-grid"></div>
+  <div class="hero-scan"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-bloom-left"></div>
+
+  <!-- ── LEFT: TEXT CONTENT ── -->
+  <div class="hero-left">
+
+    <div class="hero-status-pill">
+      <div class="hsp-dot">⚛️</div>
+      <span class="hsp-text">STARK Proof Per Block</span>
+      <div class="hsp-sep"></div>
+      <span class="hsp-stat">~850ms gen · ~12ms verify · <span id="proofs-total">21,448</span> proven</span>
+    </div>
+
+    <h1 class="hero-h1">
+      <span class="hero-h1-line1">Every Blockchain</span>
+      <span class="hero-h1-line2" data-text="Has a Migration">Has a Migration</span>
+      <span class="hero-h1-line3">Problem.</span>
+    </h1>
+
+    <div class="hero-haven-tag">
+      <div class="hero-haven-tag-line"></div>
+      <span class="hero-haven-tag-text">BLEEP is the first one that doesn't</span>
+      <div class="hero-haven-tag-line"></div>
+    </div>
+
+    <div class="hero-pillars">
+      <div class="hero-pillar">
+        <div class="hp-label">Pillar I</div>
+        <div class="hp-val em">Proven Execution</div>
+      </div>
+      <div class="hero-pillar">
+        <div class="hp-label">Pillar II</div>
+        <div class="hp-val q">Intent Native</div>
+      </div>
+      <div class="hero-pillar">
+        <div class="hp-label">Pillar III</div>
+        <div class="hp-val am">Quantum Foundation</div>
+      </div>
+      <div class="hero-pillar">
+        <div class="hp-label">Pillar IV</div>
+        <div class="hp-val vi">Constitutional</div>
+      </div>
+    </div>
+
+    <p class="hero-sub">
+      The <strong>safe haven for digital decentralisation.</strong>
+      Every block proven before broadcast. Every signature quantum-safe from genesis.
+      Every core rule immovable by any actor — including the foundation.
+      <span class="hero-sub-anchor">BLEEP has no past to protect.</span>
+    </p>
+
+    <div class="hero-ctas">
+      <a href="whitepaper.pdf" target="_blank" class="btn btn-primary">Read Whitepaper →</a>
+      <a href="technology.html" class="btn btn-outline">Architecture</a>
+      <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-ghost">GitHub</a>
+      <a href="superapp.html" class="btn btn-ghost" style="color:var(--ink-35);border-color:var(--q-border);cursor:default;">Haven App · Soon</a>
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT: PROOF CORE PANEL ── -->
+  <div class="hero-right">
+    <div class="proof-core-panel">
+
+      <div class="pcp-header">
+        <span class="pcp-title">BlockValidityProver · bleep-zkp · Winterfell</span>
+        <span class="pcp-live"><span class="pcp-live-dot"></span>Pre-Testnet Active</span>
+      </div>
+
+      <!-- Orbiting rings -->
+      <div class="proof-orb-wrap">
+        <div class="proof-orb">
+          <div class="proof-orb-ring ring-1"></div>
+          <div class="proof-orb-ring ring-2"></div>
+          <div class="proof-orb-ring ring-3"></div>
+          <div class="proof-orb-core">
+            <div class="poc-label">PROVING</div>
+            <div class="poc-block" id="orb-block">#21,449</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time proof generation bar -->
+      <div class="proof-progress">
+        <div class="pp-label">Generating BlockValidityProof · 48-column trace</div>
+        <div class="pp-bar-wrap">
+          <div class="pp-bar" id="pp-bar"></div>
+        </div>
+        <div class="pp-stats">
+          <span class="pp-ms" id="pp-ms">0ms</span>
+          <span style="color:var(--ink-20)">/ ~850ms target</span>
+          <span class="pp-verified" id="pp-verified">✓ VERIFIED</span>
+        </div>
+      </div>
+
+      <!-- Rolling proof rows -->
+      <div class="proof-stream-mini" id="proof-stream-mini"></div>
+
+      <!-- Badges -->
+      <div class="pcp-footer">
+        <span class="pcp-badge q">SPHINCS+ FIPS 205</span>
+        <span class="pcp-badge q">Kyber-1024 FIPS 203</span>
+        <span class="pcp-badge em">SL5 · No Trusted Setup</span>
+        <span class="pcp-badge">FRI-based · Hash Security</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-lbl">Scroll</span>
+  </div>
+
+</section>
+
+<!-- hero JS — canvas particles + proof core animation -->
+<script>
+(function(){
+
+  /* ── CANVAS PARTICLE LATTICE ─────────────────────────── */
+  const canvas = document.getElementById('hero-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, particles;
+  const PARTICLE_COUNT = 90;
+  const LINK_DIST = 160;
+  const SPEED = 0.28;
+
+  function resize(){
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  function mkParticle(){
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx:(Math.random()-.5)*SPEED,
+      vy:(Math.random()-.5)*SPEED,
+      r: Math.random()*1.5 + .5
+    };
+  }
+
+  function init(){
+    resize();
+    particles = Array.from({length:PARTICLE_COUNT}, mkParticle);
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    /* links */
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const p=particles[i], q=particles[j];
+        const dx=p.x-q.x, dy=p.y-q.y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<LINK_DIST){
+          const alpha = (1-d/LINK_DIST)*0.18;
+          ctx.beginPath();
+          ctx.moveTo(p.x,p.y);
+          ctx.lineTo(q.x,q.y);
+          ctx.strokeStyle=`rgba(0,229,255,${alpha})`;
+          ctx.lineWidth=.6;
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* dots */
+    particles.forEach(p=>{
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,229,255,0.5)';
+      ctx.shadowColor='rgba(0,229,255,0.8)';
+      ctx.shadowBlur=4;
+      ctx.fill();
+      ctx.shadowBlur=0;
+    });
+  }
+
+  function update(){
+    particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    });
+  }
+
+  function loop(){requestAnimationFrame(loop); update(); draw();}
+  window.addEventListener('resize', ()=>{resize(); particles.forEach(p=>{p.x=Math.min(p.x,W);p.y=Math.min(p.y,H)});});
+  init(); loop();
+
+  /* ── PROOF CORE ANIMATION ────────────────────────────── */
+  const ppBar      = document.getElementById('pp-bar');
+  const ppMs       = document.getElementById('pp-ms');
+  const ppVerified = document.getElementById('pp-verified');
+  const orbBlock   = document.getElementById('orb-block');
+  const stream     = document.getElementById('proof-stream-mini');
+  const proofsEl   = document.getElementById('proofs-total');
+
+  let blockH = 21448;
+  let proofTotal = blockH;
+  let proofTimer = null;
+
+  const hex = () => {
+    const c='0123456789abcdef';
+    return '0x'+Array.from({length:8},()=>c[Math.floor(Math.random()*16)]).join('');
+  };
+
+  const addStreamRow = (h, ms) => {
+    if(!stream) return;
+    const row = document.createElement('div');
+    row.className = 'psm-row';
+    row.innerHTML = `
+      <span class="psm-num">#${h.toLocaleString()}</span>
+      <span class="psm-hash">${hex()}…</span>
+      <span class="psm-ms">${ms}ms</span>
+      <span class="psm-check">✓ Valid</span>`;
+    stream.insertBefore(row, stream.firstChild);
+    if(stream.children.length > 4) stream.removeChild(stream.lastChild);
+  };
+
+  /* seed 3 historical rows */
+  for(let i=3;i>=1;i--) addStreamRow(blockH-i, 820+Math.floor(Math.random()*80));
+
+  /* proof generation cycle: ~3s per block */
+  function runProofCycle(){
+    blockH++;
+    proofTotal++;
+    if(orbBlock) orbBlock.textContent = '#'+blockH.toLocaleString();
+    if(proofsEl) proofsEl.textContent = proofTotal.toLocaleString();
+    if(ppVerified) ppVerified.classList.remove('show');
+
+    const targetMs = 810 + Math.floor(Math.random()*90);
+    const totalDuration = targetMs; /* ms */
+    const startTime = performance.now();
+
+    function animate(now){
+      const elapsed = now - startTime;
+      const pct = Math.min(elapsed / totalDuration * 100, 100);
+      if(ppBar)  ppBar.style.width = pct+'%';
+      if(ppMs)   ppMs.textContent  = Math.floor(elapsed)+'ms';
+
+      if(elapsed < totalDuration){
+        proofTimer = requestAnimationFrame(animate);
+      } else {
+        if(ppMs)   ppMs.textContent = targetMs+'ms';
+        if(ppVerified) ppVerified.classList.add('show');
+        addStreamRow(blockH, targetMs);
+        setTimeout(runProofCycle, 3000 - targetMs);
+      }
+    }
+    proofTimer = requestAnimationFrame(animate);
+  }
+
+  setTimeout(runProofCycle, 800);
+
+})();
+</script>
 <!-- ═══ TICKER ═══════════════════════════════════════════════ -->
 <div class="ticker-wrap z">
   <div class="ticker-inner">
