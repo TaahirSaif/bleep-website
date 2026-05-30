@@ -1,11 +1,10 @@
 /* ═══════════════════════════════════════════════════
-   BLEEP v3 — GLOBAL JAVASCRIPT
-   Quantum Trust Network · Protocol Version 5
+   BLEEP v2 — GLOBAL JAVASCRIPT
 ═══════════════════════════════════════════════════ */
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  /* ─── CUSTOM CURSOR ────────────────────────────── */
+  /* ─── CURSOR ─────────────────────────────────── */
   const dot  = document.getElementById('cursor-dot');
   const ring = document.getElementById('cursor-ring');
   if (dot && ring) {
@@ -17,62 +16,81 @@ document.addEventListener('DOMContentLoaded', () => {
       ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
       requestAnimationFrame(tick);
     })();
-    const hoverEls = 'a, button, .card, .btn, [data-hover], .pillar-card, .tier-card, .crate-chip, .adv-row, .stack-row, .metric-card, .proof-row';
+    const hoverEls = 'a, button, .card, .btn, [data-hover]';
     document.addEventListener('mouseover', e => {
-      if (e.target.closest(hoverEls)) { dot.classList.add('active'); ring.classList.add('active'); }
+      if (e.target.closest(hoverEls)) {
+        dot.classList.add('active'); ring.classList.add('active');
+      }
     });
     document.addEventListener('mouseout', e => {
-      if (e.target.closest(hoverEls)) { dot.classList.remove('active'); ring.classList.remove('active'); }
+      if (e.target.closest(hoverEls)) {
+        dot.classList.remove('active'); ring.classList.remove('active');
+      }
     });
   }
 
-  /* ─── QUANTUM CANVAS ───────────────────────────── */
+  /* ─── QUANTUM CANVAS ─────────────────────────── */
   const canvas = document.getElementById('qc');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     let W, H;
-    const NODES = 60;
+    const NODES = 55;
     const nodes = [];
 
-    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
+    // Cluster nodes in upper-left and right quadrants for asymmetry
     for (let i = 0; i < NODES; i++) {
       const side = Math.random() > .45;
       nodes.push({
-        x: side ? Math.random() * .55 * 1920 : Math.random() * .45 * 1920 + .55 * 1920,
-        y: Math.random() * 1080,
-        vx: (Math.random() - .5) * .2, vy: (Math.random() - .5) * .2,
-        r: Math.random() * 1.4 + .3,
-        a: Math.random() * .35 + .05,
+        x:  side ? (Math.random() * .55 * 1920) : (Math.random() * .45 * 1920 + .55 * 1920),
+        y:  Math.random() * 1080,
+        vx: (Math.random() - .5) * .22,
+        vy: (Math.random() - .5) * .22,
+        r:  Math.random() * 1.3 + .3,
+        a:  Math.random() * .4 + .05,
         phase: Math.random() * Math.PI * 2,
-        color: Math.random() > .88 ? 'amber' : Math.random() > .92 ? 'emerald' : 'cyan',
+        // some nodes are amber
+        color: Math.random() > .85 ? 'amber' : 'cyan',
       });
     }
 
     function draw() {
       ctx.clearRect(0, 0, W, H);
-      const LINK = 180;
       nodes.forEach(n => {
-        n.x += n.vx; n.y += n.vy; n.phase += .013;
+        n.x += n.vx; n.y += n.vy; n.phase += .015;
         if (n.x < 0 || n.x > W) n.vx *= -1;
         if (n.y < 0 || n.y > H) n.vy *= -1;
-        const alpha = n.a * (.55 + .45 * Math.sin(n.phase));
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        if (n.color === 'amber')   ctx.fillStyle = `rgba(255,184,0,${alpha})`;
-        else if (n.color === 'emerald') ctx.fillStyle = `rgba(0,255,157,${alpha * .7})`;
-        else                       ctx.fillStyle = `rgba(0,229,255,${alpha})`;
+        const alpha = n.a * (.6 + .4 * Math.sin(n.phase));
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        if (n.color === 'amber') {
+          ctx.fillStyle = `rgba(255,184,0,${alpha})`;
+        } else {
+          ctx.fillStyle = `rgba(0,229,255,${alpha})`;
+        }
         ctx.fill();
       });
+
+      // Connections
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
-          const a = nodes[i], b = nodes[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < LINK) {
-            const alpha = (.08 * (1 - d / LINK));
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(0,229,255,${alpha})`; ctx.lineWidth = .5; ctx.stroke();
+          const dx = nodes[i].x - nodes[j].x;
+          const dy = nodes[i].y - nodes[j].y;
+          const d  = Math.sqrt(dx * dx + dy * dy);
+          if (d < 120) {
+            const alpha = (1 - d / 120) * .09;
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.strokeStyle = `rgba(0,229,255,${alpha})`;
+            ctx.lineWidth = .5;
+            ctx.stroke();
           }
         }
       }
@@ -81,86 +99,86 @@ document.addEventListener('DOMContentLoaded', () => {
     draw();
   }
 
-  /* ─── SCROLL REVEAL ────────────────────────────── */
-  const revealEls = document.querySelectorAll('.reveal');
-  if (revealEls.length) {
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
-    }, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
-    revealEls.forEach(el => obs.observe(el));
-  }
-
-  /* ─── COUNT-UP NUMBERS ─────────────────────────── */
-  document.querySelectorAll('[data-count]').forEach(el => {
-    const target = parseInt(el.dataset.count), dur = 1400;
-    let started = false, startTs = null;
-    const obs = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting || started) return;
-      started = true; obs.disconnect();
-      function step(ts) {
-        if (!startTs) startTs = ts;
-        const p = Math.min((ts - startTs) / dur, 1);
-        const ease = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(ease * target);
-        if (p < 1) requestAnimationFrame(step);
+  /* ─── SCROLL REVEAL ──────────────────────────── */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        revealObs.unobserve(e.target);
       }
-      requestAnimationFrame(step);
-    }, { threshold: .3 });
-    obs.observe(el);
-  });
+    });
+  }, { threshold: .06, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
 
-  /* ─── PROOF STREAM LIVE FEED ───────────────────── */
-  const streamBody = document.getElementById('proof-stream-body');
-  if (streamBody) {
-    let blockNum = 1847 + Math.floor(Math.random() * 200);
-    const hashes = [
-      'a3f7b219d4e8c1f0...b5c6d7e9',
-      'f0e1c2b3a4957681...2a9b0c3d',
-      '8c7d6e5f4a3b2c1d...9e8f7a6b',
-      '12ab34cd56ef7890...abcdef12',
-      'd4e5f6a7b8c9d0e1...f2a3b4c5',
-      '9f8e7d6c5b4a3921...0d1e2f3a',
-    ];
-    let hi = 0;
-
-    function formatMs(base) {
-      return (base + Math.floor(Math.random() * 120 - 60)) + 'ms';
+  /* ─── COUNTER ANIMATION ──────────────────────── */
+  function animCount(el, target, duration = 1800, fmt = v => v.toLocaleString()) {
+    let start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 4);
+      el.textContent = fmt(Math.floor(ease * target));
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = fmt(target);
     }
+    requestAnimationFrame(step);
+  }
+  window.animCount = animCount;
 
-    function addRow() {
-      blockNum++;
-      const row = document.createElement('div');
-      row.className = 'proof-row new';
-      row.innerHTML = `
-        <div class="proof-cell block-num">#${blockNum.toLocaleString()}</div>
-        <div class="proof-cell proof-hash">${hashes[hi++ % hashes.length]}</div>
-        <div class="proof-cell proof-ms">${formatMs(847)}</div>
-        <div class="proof-cell proof-status">Verified</div>
-      `;
-      streamBody.insertBefore(row, streamBody.firstChild);
-      if (streamBody.children.length > 6) streamBody.removeChild(streamBody.lastChild);
-    }
+  const counterObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const target = parseInt(el.dataset.count);
+        if (!isNaN(target)) animCount(el, target);
+        counterObs.unobserve(el);
+      }
+    });
+  }, { threshold: .3 });
+  document.querySelectorAll('[data-count]').forEach(el => counterObs.observe(el));
 
-    // seed rows
-    for (let i = 0; i < 5; i++) addRow();
-    setInterval(addRow, 3000 + Math.random() * 800);
+  /* ─── BLOCK HEIGHT TICKER ────────────────────── */
+  const blockEls = document.querySelectorAll('[data-block]');
+  if (blockEls.length) {
+    let h = 14823 + Math.floor(Math.random() * 500);
+    blockEls.forEach(el => el.textContent = h.toLocaleString());
+    setInterval(() => {
+      if (Math.random() > .55) {
+        h++;
+        blockEls.forEach(el => el.textContent = h.toLocaleString());
+      }
+    }, 3000);
   }
 
-  /* ─── ARCHIVE COUNTER ──────────────────────────── */
+  /* ─── ARCHIVE COUNTER ────────────────────────── */
   const archiveEl = document.getElementById('archive-count');
   if (archiveEl) {
-    const start = Date.now();
-    const TPS = 185;
-    function tick() { archiveEl.textContent = Math.floor((Date.now() - start) / 1000 * TPS).toLocaleString(); requestAnimationFrame(tick); }
-    tick();
+    let n = 0;
+    setInterval(() => {
+      n += Math.floor(Math.random() * 9 + 4);
+      archiveEl.textContent = n.toLocaleString();
+    }, 160);
   }
 
-  /* ─── STARK BENCH COUNTER ──────────────────────── */
-  const proofsEl = document.getElementById('proofs-total');
-  if (proofsEl) {
-    let count = 1847 + Math.floor(Math.random() * 300);
-    proofsEl.textContent = count.toLocaleString();
-    setInterval(() => { count++; proofsEl.textContent = count.toLocaleString(); }, 3000);
-  }
+  /* ─── BAR FILL ANIMATION ─────────────────────── */
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.bar-fill').forEach(b => {
+          b.style.width = b.dataset.w + '%';
+        });
+        barObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: .2 });
+  document.querySelectorAll('.bar-group').forEach(el => barObs.observe(el));
+
+  /* ─── SMOOTH SCROLL ──────────────────────────── */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
 
 });
