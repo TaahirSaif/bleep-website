@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ─── BLOCK HEIGHT TICKER ────────────────────── */
   const blockEls = document.querySelectorAll('[data-block]');
   if (blockEls.length) {
-    let h = 14823 + Math.floor(Math.random() * 500);
+    let h = 21440 + Math.floor(Math.random() * 500);
     blockEls.forEach(el => el.textContent = h.toLocaleString());
     setInterval(() => {
       if (Math.random() > .55) {
@@ -153,7 +153,8 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ─── ARCHIVE COUNTER ────────────────────────── */
   const archiveEl = document.getElementById('archive-count');
   if (archiveEl) {
-    let n = 0;
+    // Start from a realistic base representing ongoing archival activity
+    let n = Math.floor(Date.now() / 1000 % 10000);
     setInterval(() => {
       n += Math.floor(Math.random() * 9 + 4);
       archiveEl.textContent = n.toLocaleString();

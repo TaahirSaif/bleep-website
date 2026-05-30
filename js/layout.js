@@ -27,12 +27,12 @@ const NAV_HTML = `
   <div class="nav-right">
     <div class="nav-status">
       <span class="nav-status-dot"></span>
-      Testnet Live
+      Pre-Testnet
     </div>
-    <a href="haven-app.html" class="btn-nav" style="background:linear-gradient(135deg,#00e5ff,#00b8d9);">
-      ⚡ Launch App
+    <a href="superapp.html" class="btn-nav" style="background:linear-gradient(135deg,#00e5ff,#00b8d9);">
+      Haven App
     </a>
-    <a href="https://drive.google.com/file/d/1Uu4pGVgU3CxtcZViEPpWF8UKeBt1I5tb/view"
+    <a href="whitepaper.pdf"
        target="_blank" class="btn-nav" style="background:transparent;color:#00e5ff;border:1px solid rgba(0,229,255,0.3);">
       Whitepaper
     </a>
@@ -52,8 +52,8 @@ const NAV_HTML = `
   <a href="developers.html">Developers</a>
   <a href="team.html">Team</a>
   <a href="blog.html">Blog</a>
-  <a href="haven-app.html" style="color:#00e5ff;font-weight:500;">⚡ Launch App</a>
-  <a href="https://drive.google.com/file/d/1Uu4pGVgU3CxtcZViEPpWF8UKeBt1I5tb/view" target="_blank">Whitepaper ↗</a>
+  <a href="superapp.html" style="color:#00e5ff;font-weight:500;">Haven App</a>
+  <a href="whitepaper.pdf" target="_blank">Whitepaper ↗</a>
 </div>
 `;
 
@@ -67,30 +67,29 @@ const FOOTER_HTML = `
           <span class="nav-logo-wordmark">BLEEP<em>.</em></span>
         </a>
         <p class="footer-brand-desc">
-          A Post-Quantum Cryptographic Foundation for Secure Decentralized Execution.
+          The safe haven for digital decentralisation. Post-quantum from genesis — no migration, no liability, no past to protect.
           SPHINCS+ · Kyber-1024 · Winterfell STARK · FIPS 203 · FIPS 205.
         </p>
         <div class="flex gap-3 mt-6" style="flex-wrap:wrap">
           <span class="badge badge-q">FIPS 203 · 205</span>
           <span class="badge badge-am">Security Level 5</span>
-          <span class="badge badge-em">Audit Complete</span>
+          <span class="badge badge-em">Internal Audit Done</span>
         </div>
         <div style="margin-top:20px">
-          <a href="haven-app.html"
-             style="display:inline-flex;align-items:center;gap:8px;background:#00e5ff;color:#000408;
-                    padding:11px 22px;border-radius:8px;font-family:inherit;font-size:10px;
+          <a href="superapp.html"
+             style="display:inline-flex;align-items:center;gap:8px;background:transparent;color:#00e5ff;
+                    border:1px solid rgba(0,229,255,0.3);padding:11px 22px;border-radius:8px;
+                    font-family:inherit;font-size:10px;
                     font-weight:500;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
-                    transition:all .2s;"
-             onmouseover="this.style.background='#33eeff'"
-             onmouseout="this.style.background='#00e5ff'">
-            ⚡ Launch BLEEP Haven App
+                    transition:all .2s;">
+            Haven App · Coming Soon
           </a>
         </div>
       </div>
       <div class="footer-col">
         <h5>Protocol</h5>
         <ul>
-          <li><a href="https://drive.google.com/file/d/1Uu4pGVgU3CxtcZViEPpWF8UKeBt1I5tb/view" target="_blank">Whitepaper</a></li>
+          <li><a href="whitepaper.pdf" target="_blank">Whitepaper</a></li>
           <li><a href="technology.html">Architecture</a></li>
           <li><a href="bridge.html">BLEEP Connect</a></li>
           <li><a href="ecosystem.html">Tokenomics</a></li>
@@ -100,7 +99,7 @@ const FOOTER_HTML = `
       <div class="footer-col">
         <h5>Product</h5>
         <ul>
-          <li><a href="haven-app.html">⚡ Launch Haven App</a></li>
+          <li><a href="superapp.html">Haven App · Coming Soon</a></li>
           <li><a href="superapp.html">About Haven</a></li>
           <li><a href="superapp.html#modules">6 Modules</a></li>
           <li><a href="superapp.html#roadmap">Roadmap</a></li>
@@ -123,8 +122,8 @@ const FOOTER_HTML = `
       <div class="footer-copy">© 2026 BLEEP Project · Apache 2.0 · Protocol Version 5 · Quantum Trust Network</div>
       <div class="footer-badges">
         <span class="badge badge-q">99.4% Rust</span>
-        <span class="badge badge-em badge-live">Testnet Live</span>
-        <span class="badge badge-q">Haven App Live</span>
+        <span class="badge badge-em">Pre-Testnet Active</span>
+        <span class="badge badge-q">Haven: Coming Soon</span>
       </div>
     </div>
   </div>
