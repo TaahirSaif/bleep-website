@@ -683,3 +683,59 @@ footer {
   .h1 { font-size: clamp(42px, 12vw, 72px); }
   .h2 { font-size: clamp(32px, 9vw, 56px); }
 }
+
+
+
+/* ─── LIVE TICKER (HERO STRIP) ─────────────────────────────── */
+.ticker-wrap{
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-top: 1px solid var(--q-border);
+  border-bottom: 1px solid var(--q-border);
+  background: rgba(0, 4, 8, 0.6);
+  backdrop-filter: blur(12px);
+  z-index: 2;
+}
+
+.ticker-inner{
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  white-space: nowrap;
+  width: max-content;
+  animation: ticker-scroll 42s linear infinite;
+}
+
+.ticker-item{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--ink-45);
+}
+
+.t-highlight{
+  color: var(--q);
+  font-weight: 500;
+}
+
+.t-dot{
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--q);
+  opacity: .6;
+  flex-shrink: 0;
+}
+
+.ticker-wrap:hover .ticker-inner{
+  animation-play-state: paused;
+}
+
+@keyframes ticker-scroll{
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
