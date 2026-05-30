@@ -3,127 +3,233 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Team — BLEEP Quantum Trust Network</title>
-<meta name="description" content="Muhammad Attahir — founder and sole author of the BLEEP Quantum Trust Network. 846 commits. Protocol Version 5. Self-funded. Post-quantum from genesis."/>
+<title>BLEEP · Team — Built by Cryptographers</title>
+<meta name="description" content="Muhammad Attahir, Hameeda Muhammad, Halima Abdulazeez. Advised by Prof. Isa Ali Pantami. The team behind the BLEEP Quantum Trust Network."/>
 <link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
 <meta name="theme-color" content="#00e5ff"/>
 <link rel="stylesheet" href="css/global.css"/>
 <style>
-.page-hero{padding:calc(var(--nav-h)+96px) 0 80px;position:relative;z-index:2;overflow:hidden}
-.ph-bloom-team{position:absolute;top:-15%;left:-5%;width:600px;height:600px;background:radial-gradient(ellipse,rgba(0,229,255,.04),transparent 62%);pointer-events:none}
-.hero-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--q);margin-bottom:22px;display:flex;align-items:center;gap:10px}
-.hero-kicker::before{content:'';display:inline-block;width:28px;height:1px;background:var(--q)}
-.big-title{font-family:var(--f-display);font-size:clamp(64px,9vw,148px);line-height:.9;letter-spacing:.01em;margin-bottom:28px}
 
-/* Founder card */
-.founder-layout{display:grid;grid-template-columns:400px 1fr;gap:72px;align-items:start}
-.founder-avatar-wrap{position:relative}
-.founder-avatar-frame{width:100%;aspect-ratio:1;border:1px solid var(--q-border2);border-radius:var(--r-2xl);overflow:hidden;background:var(--depth);display:flex;align-items:center;justify-content:center;position:relative}
-.founder-avatar-frame::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 30%,rgba(0,229,255,.06),transparent 60%)}
-.founder-avatar-initials{font-family:var(--f-display);font-size:96px;color:var(--q);opacity:.3;letter-spacing:.05em}
-.founder-badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.founder-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.founder-stat{background:var(--panel);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:16px;text-align:center}
-.fs-val{font-family:var(--f-display);font-size:28px;color:var(--q);margin-bottom:4px}
-.fs-lbl{font-family:var(--f-mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20)}
+/* TEAM CARDS */
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:28px;}
+.member-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:40px 36px;position:relative;overflow:hidden;transition:transform .3s var(--smooth),border-color .3s,box-shadow .3s;cursor:none;}
+.member-card:hover{transform:translateY(-7px);border-color:var(--q-border2);box-shadow:0 28px 72px rgba(0,0,0,.6),0 0 56px rgba(0,229,255,.07);}
+.member-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--q),rgba(0,229,255,.15));}
 
-.founder-name{font-family:var(--f-display);font-size:56px;color:var(--ink);line-height:.95;letter-spacing:.01em;margin-bottom:8px}
-.founder-title{font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--q);margin-bottom:28px}
-.founder-bio{font-size:15px;color:var(--ink-50);line-height:1.8;margin-bottom:28px}
-.founder-bio p{margin-bottom:16px}
-.founder-bio strong{color:var(--ink-70);font-weight:500}
-.founder-philosophy{border-left:3px solid var(--q);padding:20px 24px;background:var(--q-ghost);border-radius:0 var(--r-lg) var(--r-lg) 0;margin:28px 0;font-family:var(--f-serif);font-size:16px;line-height:1.72;color:var(--ink-70);font-style:italic}
-.founder-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+/* Big letter avatar */
+.member-avatar{
+  width:72px;height:72px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-display);font-size:28px;
+  margin-bottom:24px;
+  border:2px solid var(--q-border);
+  background:linear-gradient(135deg,var(--q-ghost),var(--panel));
+  color:var(--q);
+  box-shadow:0 0 24px rgba(0,229,255,.12);
+}
+.member-name{font-family:var(--f-display);font-size:26px;color:var(--ink);margin-bottom:4px;letter-spacing:.01em;}
+.member-role{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--q);margin-bottom:22px;}
+.member-divider{height:1px;background:var(--q-border);margin-bottom:22px;}
+.member-points{display:flex;flex-direction:column;gap:10px;}
+.member-point{font-size:13.5px;color:var(--ink-45);line-height:1.65;display:flex;gap:10px;align-items:flex-start;}
+.member-point::before{content:'·';color:var(--q);font-size:18px;flex-shrink:0;line-height:1.3;}
+.member-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;}
 
-/* Build stats */
-.build-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.bs-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:32px 24px;text-align:center;transition:border-color .3s,transform .3s var(--smooth);cursor:none}
-.bs-card:hover{border-color:var(--q-border2);transform:translateY(-4px)}
-.bs-num{font-family:var(--f-display);font-size:56px;line-height:1;margin-bottom:8px;letter-spacing:.01em}
-.bs-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);margin-bottom:8px}
-.bs-desc{font-size:12px;color:var(--ink-35);line-height:1.6}
+/* ADVISOR */
+.advisor-card{
+  background:var(--depth);
+  border:1px solid var(--am-border);
+  border-radius:var(--r-xl);
+  padding:56px;
+  display:grid;grid-template-columns:120px 1fr;
+  gap:48px;align-items:center;
+  position:relative;overflow:hidden;
+  transition:border-color .3s;cursor:none;
+}
+.advisor-card:hover{border-color:rgba(255,184,0,.4);}
+.advisor-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.advisor-avatar{
+  width:120px;height:120px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-display);font-size:40px;
+  color:var(--amber);
+  border:2px solid var(--am-border);
+  background:linear-gradient(135deg,var(--am-ghost),var(--panel));
+  flex-shrink:0;
+  box-shadow:0 0 32px rgba(255,184,0,.15);
+}
+.advisor-label{
+  font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--amber);background:var(--am-ghost);border:1px solid var(--am-border);
+  padding:4px 12px;border-radius:4px;display:inline-block;margin-bottom:14px;
+}
+.advisor-name{font-family:var(--f-display);font-size:36px;color:var(--ink);margin-bottom:8px;letter-spacing:.01em;}
+.advisor-title{font-size:15px;color:var(--ink-45);line-height:1.75;margin-bottom:18px;max-width:680px;}
+.advisor-link{
+  font-family:var(--f-mono);font-size:11px;color:var(--amber);
+  text-decoration:none;letter-spacing:.06em;
+  border-bottom:1px solid rgba(255,184,0,.3);padding-bottom:2px;
+  display:inline-block;transition:border-color .2s,color .2s;
+}
+.advisor-link:hover{color:#ffcc44;border-color:var(--amber);}
 
-/* Open roles */
-.roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.role-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:32px;transition:border-color .3s;cursor:none}
-.role-card:hover{border-color:var(--q-border2)}
-.role-type{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-20);margin-bottom:10px}
-.role-title{font-family:var(--f-display);font-size:22px;color:var(--ink);margin-bottom:12px;letter-spacing:.01em}
-.role-desc{font-size:13px;color:var(--ink-50);line-height:1.7;margin-bottom:16px}
-.role-skills{display:flex;flex-wrap:wrap;gap:7px}
-.role-skill{font-family:var(--f-mono);font-size:9px;letter-spacing:.06em;color:var(--ink-35);background:var(--panel);border:1px solid var(--q-border);padding:4px 10px;border-radius:5px}
-.role-note{font-family:var(--f-mono);font-size:9.5px;color:var(--amber);margin-top:14px;display:flex;align-items:center;gap:7px}
-.role-note::before{content:'◦';font-size:14px}
+/* VALUES */
+.values-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.value-card{
+  background:var(--depth);border:1px solid var(--q-border);
+  border-radius:var(--r-lg);padding:32px;text-align:center;
+  transition:transform .25s var(--smooth),border-color .25s;cursor:none;
+}
+.value-card:hover{transform:translateY(-4px);border-color:var(--q-border2);}
+.value-icon{font-size:36px;margin-bottom:16px;display:block;}
+.value-title{font-family:var(--f-display);font-size:18px;color:var(--ink);margin-bottom:8px;letter-spacing:.01em;}
+.value-desc{font-size:13px;color:var(--ink-45);line-height:1.65;}
 
-/* values */
-.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.val-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:28px}
-.val-icon{font-size:24px;margin-bottom:14px}
-.val-title{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:10px;letter-spacing:.01em}
-.val-desc{font-size:13px;color:var(--ink-50);line-height:1.7}
+/* ROLES */
+.roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.role-card{
+  background:var(--depth);border:1px solid var(--q-border);
+  border-radius:var(--r-lg);padding:32px;
+  display:flex;align-items:flex-start;gap:22px;
+  transition:border-color .25s,transform .25s var(--smooth);cursor:none;
+}
+.role-card:hover{border-color:var(--q-border2);transform:translateX(4px);}
+.role-icon{
+  width:52px;height:52px;border-radius:12px;
+  background:var(--q-ghost);border:1px solid var(--q-border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+}
+.role-title{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:4px;letter-spacing:.01em;}
+.role-type{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--q);margin-bottom:10px;}
+.role-desc{font-size:13px;color:var(--ink-45);line-height:1.65;}
 
-@media(max-width:1200px){.founder-layout{grid-template-columns:320px 1fr;gap:48px}.build-stats{grid-template-columns:1fr 1fr}}
-@media(max-width:1024px){.founder-layout{grid-template-columns:1fr}.founder-avatar-wrap{max-width:360px}.roles-grid{grid-template-columns:1fr}}
-@media(max-width:768px){.build-stats{grid-template-columns:1fr 1fr}.values-grid{grid-template-columns:1fr}}
+/* STAT STRIP */
+.team-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.ts-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:28px;text-align:center;}
+.ts-num{font-family:var(--f-display);font-size:52px;line-height:1;margin-bottom:6px;}
+.ts-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);}
+
+@media(max-width:1024px){
+  .team-grid{grid-template-columns:1fr 1fr;}
+  .advisor-card{grid-template-columns:1fr;gap:28px;}
+  .values-grid{grid-template-columns:1fr 1fr;}
+  .team-stats{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:768px){
+  .team-grid{grid-template-columns:1fr;}
+  .roles-grid{grid-template-columns:1fr;}
+  .values-grid{grid-template-columns:1fr 1fr;}
+}
 </style>
 </head>
 <body>
 <div id="nav-inject"></div>
 
-<section class="page-hero z">
-  <div class="ph-bloom-team"></div>
+<!-- HERO -->
+<section class="page-hero tc z">
   <div class="wrap">
-    <div class="hero-kicker">Team · Self-Funded · Open Source</div>
-    <h1 class="big-title reveal">One Builder.<br/><span class="q">One Protocol.</span></h1>
-    <p class="body-lg reveal delay-1" style="max-width:580px;margin-bottom:36px">
-      BLEEP is self-funded and built by a single author. 846 commits. 19 crates. Protocol Version 5. No VC, no team of 40 engineers — just relentless engineering discipline and the conviction that the quantum era required a different kind of blockchain.
+    <div class="eyebrow eyebrow-center">The Team</div>
+    <h1 class="h1 mb-6">Built by<br/><span class="q">Cryptographers.</span></h1>
+    <p class="body-lg mx tc" style="max-width:560px">
+      Protocol engineers, quantum cryptographers, and smart contract architects.
+      Advised by a former government minister of digital economy.
     </p>
   </div>
 </section>
 
 <hr class="rule z"/>
 
-<!-- FOUNDER -->
+<!-- STATS STRIP -->
+<section class="sec-sm z">
+  <div class="wrap">
+    <div class="team-stats">
+      <div class="ts-card reveal">
+        <div class="ts-num q">19</div>
+        <div class="ts-label">Rust Crates Authored</div>
+      </div>
+      <div class="ts-card reveal delay-1">
+        <div class="ts-num em">5</div>
+        <div class="ts-label">NIST Security Level</div>
+      </div>
+      <div class="ts-card reveal delay-2">
+        <div class="ts-num am">14</div>
+        <div class="ts-label">Audit Findings Resolved</div>
+      </div>
+      <div class="ts-card reveal delay-3">
+        <div class="ts-num q">4</div>
+        <div class="ts-label">Team Members</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- TEAM CARDS -->
 <section class="sec z">
   <div class="wrap">
-    <div class="founder-layout reveal">
-      <div class="founder-avatar-wrap">
-        <div class="founder-avatar-frame">
-          <div class="founder-avatar-initials">MA</div>
+    <div class="eyebrow reveal">Core Team</div>
+    <h2 class="h2 mb-12 reveal">The People Behind<br/><span class="q">the Protocol.</span></h2>
+
+    <div class="team-grid">
+      <!-- Muhammad Attahir -->
+      <div class="member-card reveal">
+        <div class="member-avatar">MA</div>
+        <div class="member-name">Muhammad Attahir</div>
+        <div class="member-role">Protocol Engineering Lead</div>
+        <div class="member-divider"></div>
+        <div class="member-points">
+          <div class="member-point">Architect of the 19-crate BLEEP Rust workspace and acyclic dependency graph</div>
+          <div class="member-point">Designed the SPHINCS+ + Kyber-1024 integration with no classical fallback paths</div>
+          <div class="member-point">Wired Winterfell STARK prover and verifier to the consensus pipeline at Protocol Version 5</div>
+          <div class="member-point">Resolved both Critical audit findings — hardcoded TPS benchmark and Groth16 XOR placeholder</div>
         </div>
-        <div class="founder-badge-row">
-          <span class="badge badge-q">Founder</span>
-          <span class="badge badge-q">Sole Author</span>
-          <span class="badge badge-em">Protocol v5</span>
-        </div>
-        <div class="founder-stat-grid">
-          <div class="founder-stat"><div class="fs-val" data-count="846">0</div><div class="fs-lbl">Commits</div></div>
-          <div class="founder-stat"><div class="fs-val" data-count="19">0</div><div class="fs-lbl">Crates</div></div>
-          <div class="founder-stat"><div class="fs-val" data-count="5">0</div><div class="fs-lbl">Phases Done</div></div>
-          <div class="founder-stat"><div class="fs-val" data-count="0">0</div><div class="fs-lbl">Critical Open</div></div>
+        <div class="member-tags">
+          <span class="badge badge-q">Rust</span>
+          <span class="badge badge-q">Systems Design</span>
+          <span class="badge badge-em">BFT Consensus</span>
+          <span class="badge badge-am">ZK Proofs</span>
         </div>
       </div>
 
-      <div>
-        <div class="founder-name">Muhammad<br/>Attahir</div>
-        <div class="founder-title">Founder · Protocol Architect · BLEEP Quantum Trust Network</div>
-
-        <div class="founder-bio">
-          <p>I built BLEEP because I believed — and still believe — that the correct time to establish post-quantum cryptographic foundations is <strong>before a protocol accumulates economic value and ecosystem dependencies</strong>, not after. The harvest-now, decrypt-later threat is not speculative. Every transaction on classical chains is a growing liability. BLEEP has none.</p>
-
-          <p>The protocol is self-funded and written in Rust — <strong>99.4% Rust</strong> across 19 crates with an acyclic dependency graph enforced at build time. The SPHINCS+ signatures, Kyber-1024 key encapsulation, and Winterfell STARK block validity proofs are not roadmap items. They are live in the Protocol Version 5 codebase, benchmarked, audited, and adversarially tested across a 72-hour continuous chaos suite.</p>
-
-          <p>BLEEP is not "another L1." It is the first execution network where <strong>every block ships with a mathematical proof of its own correctness</strong> — where block correctness is not assumed, it is proven. No trusted setup. No classical fallback. No migration path needed.</p>
+      <!-- Hameeda Muhammad -->
+      <div class="member-card reveal delay-2">
+        <div class="member-avatar" style="background:linear-gradient(135deg,var(--am-ghost),var(--panel));color:var(--amber);border-color:var(--am-border);">HM</div>
+        <div class="member-name">Hameeda Muhammad</div>
+        <div class="member-role" style="color:var(--amber)">Quantum Cryptography</div>
+        <div class="member-divider" style="background:var(--am-border)"></div>
+        <div class="member-points">
+          <div class="member-point">Deep expertise in NIST post-quantum standardisation process and FIPS 203/205 compliance</div>
+          <div class="member-point">Specified the post-quantum boundary — every operation that must remain free of classical primitives</div>
+          <div class="member-point">Designed key material lifecycle using zeroize::Zeroizing with zeroing on drop via derive macro</div>
+          <div class="member-point">Research lead on hash-based signature aggregation for large validator set scalability</div>
         </div>
-
-        <div class="founder-philosophy">
-          "The blockchain ecosystem has been accumulating a cryptographic debt since 2009. Every elliptic-curve transaction is a promise that the math underneath won't be broken before the value disappears. BLEEP is what happens when you stop making that promise and start building for the era that's actually arriving."
+        <div class="member-tags">
+          <span class="badge badge-am">FIPS 203</span>
+          <span class="badge badge-am">FIPS 205</span>
+          <span class="badge badge-q">Lattice Crypto</span>
+          <span class="badge badge-q">Hash-Based Sigs</span>
         </div>
+      </div>
 
-        <div class="founder-links">
-          <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-outline">GitHub Repository →</a>
-          <a href="https://twitter.com/BleepEcosystem" target="_blank" class="btn btn-ghost">@BleepEcosystem</a>
-          <a href="mailto:security@bleepecosystem.com" class="btn btn-ghost">Contact</a>
+      <!-- Halima Abdulazeez -->
+      <div class="member-card reveal delay-3">
+        <div class="member-avatar" style="background:linear-gradient(135deg,var(--em-ghost),var(--panel));color:var(--emerald);border-color:var(--em-border);">HA</div>
+        <div class="member-name">Halima Abdulazeez</div>
+        <div class="member-role" style="color:var(--emerald)">Smart Contracts</div>
+        <div class="member-divider" style="background:var(--em-border)"></div>
+        <div class="member-points">
+          <div class="member-point">Designed the PAT (Programmable Asset Token) registry and execution semantics</div>
+          <div class="member-point">Built the ZKVotingEngine with VoteCommitment double-vote prevention and nonce replay resistance</div>
+          <div class="member-point">Implemented LiveGovernanceEngine with six-stage proposal lifecycle and constitutional guard</div>
+          <div class="member-point">Authored ForklessUpgradeEngine with monotonic version progression and hash-committed upgrades</div>
+        </div>
+        <div class="member-tags">
+          <span class="badge badge-em">Smart Contracts</span>
+          <span class="badge badge-em">ZK Voting</span>
+          <span class="badge badge-q">Governance</span>
+          <span class="badge badge-am">EVM/WASM</span>
         </div>
       </div>
     </div>
@@ -132,33 +238,28 @@
 
 <hr class="rule z"/>
 
-<!-- BUILD STATS -->
+<!-- ADVISOR -->
 <section class="sec z">
   <div class="wrap">
-    <div class="tc mb-12 reveal">
-      <div class="eyebrow eyebrow-center">What One Person Built</div>
-      <h2 class="h2">The Numbers<br/><span class="q">Don't Lie.</span></h2>
-    </div>
-    <div class="build-stats reveal">
-      <div class="bs-card">
-        <div class="bs-num q" data-count="846">0</div>
-        <div class="bs-lbl">Git Commits</div>
-        <div class="bs-desc">From workspace initialisation to Protocol Version 5. Each commit moving the protocol forward.</div>
-      </div>
-      <div class="bs-card">
-        <div class="bs-num em" data-count="19">0</div>
-        <div class="bs-lbl">Rust Crates</div>
-        <div class="bs-desc">Acyclic dependency graph. One responsibility per crate. Enforced at build time.</div>
-      </div>
-      <div class="bs-card">
-        <div class="bs-num am" style="font-size:44px;letter-spacing:.01em">16,127</div>
-        <div class="bs-lbl">Lines Audited</div>
-        <div class="bs-desc">Lines of Rust reviewed in the Sprint 9 internal security audit across six critical crates.</div>
-      </div>
-      <div class="bs-card">
-        <div class="bs-num" data-count="72">0</div>
-        <div class="bs-lbl">Hour Chaos Suite</div>
-        <div class="bs-desc">72-hour continuous adversarial test run. All 16 scenarios including STARKProofTamper passed.</div>
+    <div class="eyebrow reveal">Advisory</div>
+    <h2 class="h2 mb-12 reveal">Government-Level<br/><span class="am">Expertise.</span></h2>
+    <div class="advisor-card reveal">
+      <div class="advisor-avatar">IP</div>
+      <div>
+        <div class="advisor-label">Cybersecurity Advisor</div>
+        <div class="advisor-name">Prof. Isa Ali Pantami</div>
+        <p class="advisor-title">
+          Professor of Cybersecurity and former Nigerian Minister of Communications and Digital Economy (2019–2023).
+          During his tenure, Prof. Pantami drove national digital transformation strategy, oversaw Nigeria's cybersecurity policy
+          framework, and championed the adoption of international cryptographic standards across government infrastructure.
+          His direct experience with post-quantum migration challenges at the nation-state level informs BLEEP's positioning
+          as a genesis-native quantum-safe protocol.
+        </p>
+        <div class="flex gap-4 flex-wrap">
+          <span class="badge badge-am">Former Federal Minister</span>
+          <span class="badge badge-am">Cybersecurity Policy</span>
+          <span class="badge badge-am">Digital Economy</span>
+        </div>
       </div>
     </div>
   </div>
@@ -170,39 +271,29 @@
 <section class="sec z">
   <div class="wrap">
     <div class="tc mb-12 reveal">
-      <div class="eyebrow eyebrow-center">Engineering Philosophy</div>
-      <h2 class="h2">How This<br/><span class="q">Gets Built Right.</span></h2>
+      <div class="eyebrow eyebrow-center">How We Work</div>
+      <h2 class="h2">Our Operating<br/><span class="q">Principles.</span></h2>
     </div>
-    <div class="values-grid reveal">
-      <div class="val-card">
-        <div class="val-icon">🔬</div>
-        <div class="val-title">Honest About Limitations</div>
-        <div class="val-desc">SPHINCS+ signatures are 7,856 bytes. TPS figures are simulated, not measured. Ed25519 is present on non-sensitive paths until Phase 9. BLEEP documents its tradeoffs in the whitepaper, the roadmap, and the codebase — not in fine print.</div>
+    <div class="values-grid">
+      <div class="value-card reveal">
+        <span class="value-icon">🔬</span>
+        <div class="value-title">Spec-First</div>
+        <p class="value-desc">Every implementation decision is grounded in the protocol specification. No code ships without a corresponding spec entry. No hype. No approximations.</p>
       </div>
-      <div class="val-card">
-        <div class="val-icon">🏛️</div>
-        <div class="val-title">Constitutional Over Governance</div>
-        <div class="val-desc">The four most important parameters — supply cap, inflation ceiling, finality threshold, fee burn floor — are enforced at compile time. No governance vote can change them. The compiler is the constitution, not a committee.</div>
+      <div class="value-card reveal delay-1">
+        <span class="value-icon">🔒</span>
+        <div class="value-title">Safety over Speed</div>
+        <p class="value-desc">Where a choice exists between safety and liveliness, BLEEP chooses safety. A node that cannot progress safely halts rather than diverging.</p>
       </div>
-      <div class="val-card">
-        <div class="val-icon">🔐</div>
-        <div class="val-title">Security Is the Protocol</div>
-        <div class="val-desc">Post-quantum security is not a feature layer on top of BLEEP. It is the protocol itself. Remove SPHINCS+ and there is no authentication. Remove Winterfell and there is no proven execution. Security is architectural, not additive.</div>
+      <div class="value-card reveal delay-2">
+        <span class="value-icon">📋</span>
+        <div class="value-title">Auditability First</div>
+        <p class="value-desc">Every security-relevant event is written to a tamper-evident SHA3-256 Merkle-chained audit log. Restarts don't erase history.</p>
       </div>
-      <div class="val-card">
-        <div class="val-icon">📐</div>
-        <div class="val-title">Determinism Is Non-Negotiable</div>
-        <div class="val-desc">Non-determinism on any consensus-critical path is classified as a protocol bug. Identical inputs must produce identical outputs on every honest node. STARK proof generation satisfies this: verified empirically across seven testnet validators.</div>
-      </div>
-      <div class="val-card">
-        <div class="val-icon">⚡</div>
-        <div class="val-title">Ship Before Fundraise</div>
-        <div class="val-desc">The codebase, the whitepaper, the audit, and the documentation all precede the funding round. Investors see a working protocol with proven properties — not a pitch deck. Credibility comes from the code, not the investor list.</div>
-      </div>
-      <div class="val-card">
-        <div class="val-icon">🌍</div>
-        <div class="val-title">Open Source Always</div>
-        <div class="val-desc">Core protocol is Apache 2.0. bleep-ai is MIT. bleep-vm is BSL-1.1 converting to Apache 2.0 in 2028. The PQ boundary is verifiable by anyone with the codebase. Open source is not a marketing choice — it is a trust mechanism.</div>
+      <div class="value-card reveal delay-3">
+        <span class="value-icon">🌍</span>
+        <div class="value-title">No Shortcuts</div>
+        <p class="value-desc">No third-party audit, no public testnet. No public testnet, no tier-1 VC outreach. Milestones are prerequisites, not suggestions.</p>
       </div>
     </div>
   </div>
@@ -213,56 +304,52 @@
 <!-- OPEN ROLES -->
 <section class="sec z">
   <div class="wrap">
-    <div class="g2 mb-12">
-      <div class="reveal">
-        <div class="eyebrow">Open Roles</div>
-        <h2 class="h2">Come Build<br/><span class="q">What Matters.</span></h2>
+    <div class="eyebrow reveal">Join the Team</div>
+    <h2 class="h2 mb-4 reveal">Open <span class="q">Positions.</span></h2>
+    <p class="body mb-12 reveal" style="max-width:560px">
+      We're building the most important cryptographic infrastructure of the next decade.
+      If you're obsessed with correctness, reach out.
+    </p>
+    <div class="roles-grid">
+      <div class="role-card reveal">
+        <div class="role-icon">⚙️</div>
+        <div>
+          <div class="role-title">Protocol Engineer</div>
+          <div class="role-type">Full-Time · Remote</div>
+          <p class="role-desc">Deep Rust expertise. BFT consensus, cryptographic libraries, distributed systems. Experience with pqcrypto or Winterfell a strong advantage.</p>
+        </div>
       </div>
-      <div class="reveal delay-2" style="display:flex;align-items:flex-end">
-        <p class="body-lg">BLEEP is pre-revenue and pre-VC. These roles are early-stage, equity/token-based, and suited to engineers who want to build something that genuinely matters and are comfortable with the frontier.</p>
+      <div class="role-card reveal delay-1">
+        <div class="role-icon">🔐</div>
+        <div>
+          <div class="role-title">Cryptography Researcher</div>
+          <div class="role-type">Full-Time · Remote</div>
+          <p class="role-desc">Post-quantum cryptography research background. NIST PQC standards, lattice-based or hash-based constructions. PhD preferred but not required.</p>
+        </div>
+      </div>
+      <div class="role-card reveal delay-2">
+        <div class="role-icon">📱</div>
+        <div>
+          <div class="role-title">Mobile Engineer</div>
+          <div class="role-type">Full-Time · Remote</div>
+          <p class="role-desc">React Native or Flutter for BLEEP Haven. Progressive disclosure UX, wallet integration, cross-platform. Experience with crypto wallets strongly preferred.</p>
+        </div>
+      </div>
+      <div class="role-card reveal delay-3">
+        <div class="role-icon">🌐</div>
+        <div>
+          <div class="role-title">Developer Relations</div>
+          <div class="role-type">Full-Time · Remote</div>
+          <p class="role-desc">Technical writer and ecosystem builder. SDK documentation, developer tutorials, community growth. Must be able to run a Rust node from source.</p>
+        </div>
       </div>
     </div>
-    <div class="roles-grid reveal">
-      <div class="role-card">
-        <div class="role-type">Engineering · Protocol</div>
-        <div class="role-title">Post-Quantum Cryptography Engineer</div>
-        <p class="role-desc">Harden the cryptographic subsystem. Extend the SPHINCS+ and Kyber-1024 primitive usage. Work on Phase 9 Ed25519 sunset. Contribute to hash-based signature aggregation research. Review the Sprint 9 audit findings and open the Phase 6 third-party audit.</p>
-        <div class="role-skills">
-          <span class="role-skill">Rust</span><span class="role-skill">SPHINCS+</span><span class="role-skill">Kyber</span><span class="role-skill">NIST PQC</span><span class="role-skill">bleep-crypto</span>
-        </div>
-        <div class="role-note">Token compensation · remote · self-directed</div>
-      </div>
-      <div class="role-card">
-        <div class="role-type">Engineering · ZK</div>
-        <div class="role-title">Winterfell STARK Engineer</div>
-        <p class="role-desc">Optimise the BlockValidityAir constraint system. Work on proof size reduction for cross-chain bridge Tier 3. Explore recursive STARK composition for batch block proof aggregation. Extend the adversarial test suite for the STARK pipeline.</p>
-        <div class="role-skills">
-          <span class="role-skill">Rust</span><span class="role-skill">Winterfell</span><span class="role-skill">FRI</span><span class="role-skill">AIR constraints</span><span class="role-skill">bleep-zkp</span>
-        </div>
-        <div class="role-note">Token compensation · remote · self-directed</div>
-      </div>
-      <div class="role-card">
-        <div class="role-type">Engineering · Infrastructure</div>
-        <div class="role-title">Developer Experience Engineer</div>
-        <p class="role-desc">Build the TypeScript and Python SDK wrappers. Write the Docker devnet one-command image. Build the public block explorer. Create the developer documentation site. Make BLEEP's 46 endpoints accessible to the next 1,000 developers.</p>
-        <div class="role-skills">
-          <span class="role-skill">TypeScript</span><span class="role-skill">Python</span><span class="role-skill">Docker</span><span class="role-skill">React</span><span class="role-skill">RPC APIs</span>
-        </div>
-        <div class="role-note">Token compensation · remote · self-directed</div>
-      </div>
-      <div class="role-card">
-        <div class="role-type">Research · Strategy</div>
-        <div class="role-title">Protocol Researcher / Ecosystem Lead</div>
-        <p class="role-desc">Drive grant applications to EU Horizon Europe, Ethereum Foundation ESP, and DARPA. Build relationships with post-quantum cryptography researchers. Engage government PQC mandate timelines. Document BLEEP's positioning against the competitive landscape.</p>
-        <div class="role-skills">
-          <span class="role-skill">PQC research</span><span class="role-skill">Grant writing</span><span class="role-skill">Policy</span><span class="role-skill">Web3 strategy</span>
-        </div>
-        <div class="role-note">Token compensation · remote · self-directed</div>
-      </div>
-    </div>
-    <div class="tc mt-10 reveal delay-2">
-      <p class="body" style="margin-bottom:20px">Interested in any of these? Reach out directly — no formal application process yet.</p>
-      <a href="mailto:security@bleepecosystem.com" class="btn btn-outline">Get in Touch →</a>
+
+    <!-- CTA -->
+    <div style="margin-top:48px;background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:48px;text-align:center;" class="reveal">
+      <h3 class="h3 mb-4">Ready to build the quantum-safe future?</h3>
+      <p class="body mb-8 mx tc" style="max-width:460px">Send your background and what draws you to post-quantum cryptography.</p>
+      <a href="mailto:team@bleepecosystem.com" class="btn btn-primary">Get in Touch</a>
     </div>
   </div>
 </section>

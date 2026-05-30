@@ -3,136 +3,153 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Developers — BLEEP Quantum Trust Network</title>
-<meta name="description" content="Build on BLEEP. EVM + WASM + intent-native execution. Post-quantum from genesis. 46 RPC endpoints. Testnet faucet. TypeScript/Python SDKs incoming."/>
+<title>BLEEP · Developers — RPC Reference & Quickstart</title>
+<meta name="description" content="46 JSON-RPC endpoints. Cargo quickstart in 3 commands. Full RPC reference and build instructions for the BLEEP Quantum Trust Network."/>
 <link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
 <meta name="theme-color" content="#00e5ff"/>
 <link rel="stylesheet" href="css/global.css"/>
 <style>
-.page-hero{padding:calc(var(--nav-h)+96px) 0 80px;position:relative;z-index:2;overflow:hidden}
-.ph-bloom-dev{position:absolute;top:-15%;right:-5%;width:700px;height:600px;background:radial-gradient(ellipse,rgba(0,255,157,.04),transparent 64%);pointer-events:none}
-.hero-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--emerald);margin-bottom:22px;display:flex;align-items:center;gap:10px}
-.hero-kicker::before{content:'';display:inline-block;width:28px;height:1px;background:var(--emerald)}
-.big-title{font-family:var(--f-display);font-size:clamp(64px,9vw,148px);line-height:.9;letter-spacing:.01em;margin-bottom:28px}
 
-/* terminal hero */
-.dev-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;margin-top:64px}
+/* QUICKSTART STEPS */
+.qs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:56px;}
+.qs-step{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:32px;position:relative;overflow:hidden;transition:border-color .25s;cursor:none;}
+.qs-step:hover{border-color:var(--q-border2);}
+.qs-num{font-family:var(--f-display);font-size:80px;line-height:1;color:rgba(0,229,255,.06);position:absolute;top:12px;right:16px;pointer-events:none;}
+.qs-title{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:10px;letter-spacing:.01em;}
+.qs-desc{font-size:13px;color:var(--ink-45);line-height:1.65;margin-bottom:14px;}
+.qs-code{background:#04090f;border:1px solid rgba(0,229,255,.14);border-radius:8px;padding:13px 16px;font-family:var(--f-mono);font-size:11.5px;color:var(--q);word-break:break-all;line-height:1.6;}
 
-/* path cards */
-.paths-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.path-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:36px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s var(--smooth);cursor:none}
-.path-card:hover{border-color:var(--q-border2);transform:translateY(-5px)}
-.path-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .3s}
-.path-card:hover::before{opacity:1}
-.pc-evm::before{background:linear-gradient(90deg,#79c0ff,transparent)}
-.pc-wasm::before{background:linear-gradient(90deg,var(--violet),transparent)}
-.pc-intent::before{background:linear-gradient(90deg,var(--q),transparent)}
-.path-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:22px;border:1px solid}
-.pc-evm .path-icon{background:rgba(121,192,255,.07);border-color:rgba(121,192,255,.22)}
-.pc-wasm .path-icon{background:var(--vi-ghost);border-color:var(--vi-border)}
-.pc-intent .path-icon{background:var(--q-ghost);border-color:var(--q-border2)}
-.path-kicker{font-family:var(--f-mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
-.pc-evm .path-kicker{color:#79c0ff}.pc-wasm .path-kicker{color:var(--violet)}.pc-intent .path-kicker{color:var(--q)}
-.path-title{font-family:var(--f-display);font-size:24px;color:var(--ink);margin-bottom:12px;letter-spacing:.01em}
-.path-body{font-size:13px;color:var(--ink-50);line-height:1.72;margin-bottom:20px}
-.path-chips{display:flex;flex-wrap:wrap;gap:7px}
-.path-chip{font-family:var(--f-mono);font-size:9px;letter-spacing:.08em;padding:4px 10px;border-radius:5px;border:1px solid var(--q-border);color:var(--ink-35)}
+/* DEV LAYOUT */
+.dev-layout{display:grid;grid-template-columns:220px 1fr;gap:52px;align-items:start;}
+.dev-sidebar{position:sticky;top:calc(var(--nav-h)+24px);}
+.sidebar-nav{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:22px;}
+.sidebar-nav h5{font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--q);margin-bottom:16px;}
+.sidebar-nav ul{list-style:none;display:flex;flex-direction:column;gap:2px;}
+.sidebar-nav a{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-45);text-decoration:none;padding:8px 11px;border-radius:8px;transition:color .2s,background .2s;cursor:none;}
+.sidebar-nav a:hover{color:var(--q);background:var(--q-ghost);}
 
-/* RPC explorer */
-.rpc-explorer{background:var(--abyss);border:1px solid var(--q-border);border-radius:var(--r-2xl);overflow:hidden}
-.rpc-header{display:flex;align-items:center;justify-content:space-between;padding:22px 32px;background:var(--panel);border-bottom:1px solid var(--q-border)}
-.rpc-search{display:flex;align-items:center;gap:10px;background:var(--depth);border:1px solid var(--q-border);border-radius:8px;padding:8px 14px;font-family:var(--f-mono);font-size:11px;color:var(--ink-35);width:240px}
-.rpc-cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.rpc-col{padding:24px 0;border-right:1px solid var(--q-border)}
-.rpc-col:last-child{border-right:none}
-.rpc-group-label{font-family:var(--f-mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-20);padding:0 24px;margin-bottom:10px;margin-top:4px}
-.rpc-ep{display:flex;align-items:center;gap:12px;padding:10px 24px;transition:background .15s;cursor:none}
-.rpc-ep:hover{background:var(--q-ghost)}
-.rpc-method{font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;font-weight:500;padding:3px 8px;border-radius:4px;flex-shrink:0}
-.m-get{background:var(--em-ghost);border:1px solid var(--em-border);color:var(--emerald)}
-.m-post{background:var(--am-ghost);border:1px solid var(--am-border);color:var(--amber)}
-.rpc-path{font-family:var(--f-mono);font-size:11px;color:var(--ink-50);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rpc-desc{font-size:11px;color:var(--ink-20);margin-left:auto;flex-shrink:0}
+/* RPC TABLE */
+.rpc-section{margin-bottom:52px;}
+.rpc-section-header{display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--q-border);}
+.rpc-section-title{font-family:var(--f-display);font-size:22px;color:var(--ink);letter-spacing:.01em;}
+.rpc-count{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--ink-20);}
+.rpc-table{width:100%;border-collapse:collapse;}
+.rpc-table tr{border-bottom:1px solid rgba(0,229,255,.06);transition:background .15s;}
+.rpc-table tr:hover{background:var(--q-ghost);}
+.rpc-table td{padding:12px 14px;vertical-align:top;}
+.rpc-method{font-family:var(--f-mono);font-size:9.5px;font-weight:500;letter-spacing:.06em;padding:2px 8px;border-radius:4px;}
+.method-get{color:var(--emerald);background:var(--em-ghost);border:1px solid var(--em-border);}
+.method-post{color:var(--amber);background:var(--am-ghost);border:1px solid var(--am-border);}
+.method-ws{color:var(--violet);background:var(--vi-ghost);border:1px solid rgba(168,85,247,.18);}
+.rpc-path{font-family:var(--f-mono);font-size:12px;color:var(--q);}
+.rpc-desc{font-size:13px;color:var(--ink-45);}
 
-/* SDK status */
-.sdk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.sdk-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:28px;text-align:center;transition:border-color .3s,transform .3s var(--smooth);cursor:none}
-.sdk-card:hover{border-color:var(--q-border2);transform:translateY(-4px)}
-.sdk-lang{font-size:36px;margin-bottom:12px}
-.sdk-name{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:6px;letter-spacing:.01em}
-.sdk-status{font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
-.sdk-status.live{color:var(--emerald)}.sdk-status.soon{color:var(--amber)}.sdk-status.planned{color:var(--ink-20)}
+/* SDK STATUS */
+.sdk-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+.sdk-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:28px;text-align:center;transition:transform .25s var(--smooth);cursor:none;}
+.sdk-card:hover{transform:translateY(-4px);}
+.sdk-lang{font-size:44px;display:block;margin-bottom:14px;}
+.sdk-title{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:6px;}
+.sdk-status{font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px;}
+.sdk-desc{font-size:12.5px;color:var(--ink-45);line-height:1.65;}
 
-/* Quickstart steps */
-.qs-steps{display:flex;flex-direction:column;gap:20px}
-.qs-step{display:grid;grid-template-columns:52px 1fr;gap:24px;align-items:start}
-.qs-num{width:52px;height:52px;border-radius:14px;background:var(--q-ghost);border:1px solid var(--q-border2);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-size:22px;color:var(--q);flex-shrink:0}
-.qs-content{padding-top:6px}
-.qs-title{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:8px;letter-spacing:.01em}
-.qs-body{font-size:13.5px;color:var(--ink-50);line-height:1.7;margin-bottom:12px}
+/* FAUCET */
+.faucet-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:44px;display:flex;align-items:center;gap:40px;flex-wrap:wrap;}
+.faucet-icon{font-size:56px;flex-shrink:0;}
+.faucet-code{font-family:var(--f-mono);font-size:12px;color:var(--q);background:#04090f;border:1px solid var(--q-border);border-radius:8px;padding:12px 18px;margin-top:14px;display:inline-block;}
 
-/* bounty */
-.bounty-banner{background:linear-gradient(135deg,rgba(255,184,0,.06),rgba(0,229,255,.04));border:1px solid var(--am-border);border-radius:var(--r-xl);padding:40px 48px;display:flex;align-items:center;justify-content:space-between;gap:32px}
-.bb-left{flex:1}
-.bb-amount{font-family:var(--f-display);font-size:52px;color:var(--amber);line-height:1;margin-bottom:6px}
-.bb-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
-.bb-desc{font-size:14px;color:var(--ink-50);line-height:1.65;max-width:480px}
-
-@media(max-width:1200px){.paths-grid{grid-template-columns:1fr 1fr}.sdk-grid{grid-template-columns:1fr 1fr}.rpc-cols{grid-template-columns:1fr}}
-@media(max-width:1024px){.dev-hero-grid{grid-template-columns:1fr}.bounty-banner{flex-direction:column}}
-@media(max-width:768px){.paths-grid{grid-template-columns:1fr}.sdk-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:1024px){
+  .dev-layout{grid-template-columns:1fr;}
+  .dev-sidebar{position:static;}
+  .qs-grid{grid-template-columns:1fr 1fr;}
+  .sdk-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:768px){
+  .qs-grid{grid-template-columns:1fr;}
+  .sdk-grid{grid-template-columns:1fr;}
+  .faucet-card{flex-direction:column;gap:24px;}
+}
 </style>
 </head>
 <body>
 <div id="nav-inject"></div>
 
 <section class="page-hero z">
-  <div class="ph-bloom-dev"></div>
   <div class="wrap">
-    <div class="hero-kicker">Developer Documentation · Protocol Version 5</div>
-    <h1 class="big-title reveal">Build on<br/><span class="em">Proven Ground.</span></h1>
+    <div class="eyebrow">Developers</div>
+    <h1 class="h1 mb-6">Build on Quantum-Safe<br/><span class="q">Infrastructure.</span></h1>
+    <p class="body-lg" style="max-width:620px">
+      46 RPC endpoints. 3-command Cargo quickstart. Full Rust source on GitHub.
+      TypeScript and Python SDKs in development. Node running in under five minutes.
+    </p>
+    <div class="flex gap-4 flex-wrap mt-8">
+      <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-primary">View on GitHub</a>
+      <a href="#quickstart" class="btn btn-outline">Quickstart</a>
+      <a href="#rpc" class="btn btn-ghost">RPC Reference</a>
+    </div>
+  </div>
+</section>
 
-    <div class="dev-hero-grid">
-      <div class="reveal delay-1">
-        <p class="body-lg mb-6">Deploy EVM Solidity contracts unchanged. Write Rust WASM contracts with a deterministic sandbox. Express any operation as an intent — the 7-tier VM router resolves execution automatically. Every output is post-quantum authenticated.</p>
-        <p class="body mb-8">BLEEP is pre-mainnet. The tooling is early and honest about it. The architecture is the most rigorous post-quantum L1 foundation being built in 2026. Getting in now means you help shape the developer experience before it hardens.</p>
-        <div class="flex gap-3 flex-wrap">
-          <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-primary">GitHub Repository →</a>
-          <a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/BUILDING.md" target="_blank" class="btn btn-outline">Build Guide</a>
-          <a href="https://discord.gg/bleepecosystem" target="_blank" class="btn btn-ghost">Join Discord</a>
-        </div>
+<hr class="rule z"/>
+
+<!-- QUICKSTART -->
+<section class="sec z" id="quickstart">
+  <div class="wrap">
+    <div class="eyebrow reveal">Quickstart</div>
+    <h2 class="h2 mb-12 reveal">Node Running in<br/><span class="q">3 Commands.</span></h2>
+    <div class="qs-grid">
+      <div class="qs-step reveal">
+        <div class="qs-num">1</div>
+        <div class="qs-title">Clone the Repository</div>
+        <p class="qs-desc">The complete 19-crate workspace. Rust stable required.</p>
+        <div class="qs-code">git clone https://github.com/BleepEcosystem/BLEEP-v1.git && cd BLEEP-v1</div>
       </div>
-      <div class="reveal delay-3">
-        <div class="terminal">
-          <div class="terminal-bar">
-            <div class="terminal-dot td-red"></div>
-            <div class="terminal-dot td-yellow"></div>
-            <div class="terminal-dot td-green"></div>
-            <span class="terminal-title">bleep-quickstart · Protocol v5</span>
-          </div>
-          <div class="terminal-body">
-<span class="t-comment"># Install system dependencies</span>
-<span class="t-cmd">$ sudo apt install build-essential cmake clang</span>
-<span class="t-cmd">$   librocksdb-dev protobuf-compiler nasm</span>
+      <div class="qs-step reveal delay-1">
+        <div class="qs-num">2</div>
+        <div class="qs-title">Build the Node</div>
+        <p class="qs-desc">Full workspace build. Compiles all 19 crates in dependency order.</p>
+        <div class="qs-code">cargo build --workspace --release</div>
+      </div>
+      <div class="qs-step reveal delay-2">
+        <div class="qs-num">3</div>
+        <div class="qs-title">Start a Local Node</div>
+        <p class="qs-desc">Single-node devnet with all 46 RPC endpoints live on port 3030.</p>
+        <div class="qs-code">cargo run --bin bleep-node -- --config config/devnet.toml</div>
+      </div>
+    </div>
 
-<span class="t-comment"># Clone and build</span>
-<span class="t-cmd">$ git clone https://github.com/BleepEcosystem/BLEEP-v1</span>
-<span class="t-cmd">$ cd BLEEP-v1 && cargo build --release --bin bleep</span>
-
-<span class="t-comment"># Run development node</span>
-<span class="t-cmd">$ ./target/release/bleep \</span>
-<span class="t-cmd">    --config config/testnet_config.json</span>
-
-<span class="t-out">[6c/16] ✅ STARK prover self-test PASSED (~847ms)</span>
-<span class="t-out">[16/16] ✅ JSON-RPC on 0.0.0.0:8545 — 46 endpoints</span>
-
-<span class="t-comment"># Get test BLEEP from faucet</span>
-<span class="t-cmd">$ curl -X POST http://localhost:8545/faucet/\</span>
-<span class="t-cmd">    BLEEP1your_address_here</span>
-<span class="t-out">{"amount_bleep":10,"status":"sent"}</span>
-<span class="t-cursor"></span>
-          </div>
-        </div>
+    <!-- Terminal -->
+    <div class="terminal reveal">
+      <div class="term-bar">
+        <div class="term-dots"><span></span><span></span><span></span></div>
+        <div class="term-title">bleep-node — devnet</div>
+      </div>
+      <div class="term-body">
+        <span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">cargo run --bin bleep-node -- --config config/devnet.toml</span></span>
+        <span class="t-line t-dim">   Compiling bleep-crypto v0.5.0</span>
+        <span class="t-line t-dim">   Compiling bleep-zkp v0.5.0</span>
+        <span class="t-line t-dim">   Compiling bleep-consensus v0.5.0</span>
+        <span class="t-line t-dim">   Compiling bleep-node v0.5.0</span>
+        <span class="t-line t-ok">    Finished release [optimized] target(s)</span>
+        <span class="t-line"> </span>
+        <span class="t-line t-info">[ BLEEP ] Protocol Version 5 — Quantum Trust Network</span>
+        <span class="t-line t-info">[ BLEEP ] Generating SPHINCS+ keypair ... <span class="t-ok">done (32ms)</span></span>
+        <span class="t-line t-info">[ BLEEP ] Generating Kyber-1024 keypair ... <span class="t-ok">done (8ms)</span></span>
+        <span class="t-line t-info">[ BLEEP ] Opening RocksDB column families ... <span class="t-ok">done</span></span>
+        <span class="t-line t-info">[ BLEEP ] Winterfell STARK self-test prove-verify ... <span class="t-ok">passed (847ms)</span></span>
+        <span class="t-line t-info">[ BLEEP ] Confirming 46 RPC endpoints active ...</span>
+        <span class="t-line t-key">[ BLEEP ] Node ready — Block Height: 0 — Validators: 1 (devnet)</span>
+        <span class="t-line t-ok">[ BLEEP ] RPC listening on http://localhost:3030</span>
+        <span class="t-line"> </span>
+        <span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">curl http://localhost:3030/rpc/node/status</span></span>
+        <span class="t-line t-key">{</span>
+        <span class="t-line t-key">&nbsp;&nbsp;"version": "5.0.0",</span>
+        <span class="t-line t-key">&nbsp;&nbsp;"block_height": 0,</span>
+        <span class="t-line t-key">&nbsp;&nbsp;"signature": "SPHINCS+-SHAKE-256f-simple",</span>
+        <span class="t-line t-key">&nbsp;&nbsp;"kem": "Kyber-1024/ML-KEM-1024",</span>
+        <span class="t-line t-key">&nbsp;&nbsp;"zk_proof_system": "Winterfell-STARK",</span>
+        <span class="t-line t-key">&nbsp;&nbsp;"status": "ready"</span>
+        <span class="t-line t-key">}</span>
       </div>
     </div>
   </div>
@@ -140,228 +157,144 @@
 
 <hr class="rule z"/>
 
-<!-- BUILD PATHS -->
-<section class="sec z">
+<!-- RPC REFERENCE -->
+<section class="sec z" id="rpc">
   <div class="wrap">
-    <div class="tc mb-12 reveal">
-      <div class="eyebrow eyebrow-center">Build Paths</div>
-      <h2 class="h2">Three Ways to<br/><span class="q">Deploy on BLEEP.</span></h2>
-      <p class="body-lg mx mt-5 tc" style="max-width:580px">
-        Every path is post-quantum authenticated end-to-end. Choose the engine that fits your use case.
-      </p>
-    </div>
-    <div class="paths-grid reveal">
-      <div class="path-card pc-evm">
-        <div class="path-icon">⬡</div>
-        <div class="path-kicker">Path A — EVM</div>
-        <div class="path-title">Deploy Solidity Unchanged</div>
-        <p class="path-body">BLEEP's EVM engine (revm) is Berlin/London/Shanghai compatible. Existing Solidity and Vyper contracts deploy without modification. Ethereum tooling — Hardhat, Foundry, ethers.js — works against BLEEP's EVM RPC.</p>
-        <div class="path-chips">
-          <span class="path-chip">Solidity</span>
-          <span class="path-chip">Vyper</span>
-          <span class="path-chip">Hardhat</span>
-          <span class="path-chip">Foundry</span>
-          <span class="path-chip">revm</span>
-          <span class="path-chip">EVM gas semantics</span>
-        </div>
-      </div>
-      <div class="path-card pc-wasm">
-        <div class="path-icon">🦀</div>
-        <div class="path-kicker">Path B — WASM</div>
-        <div class="path-title">Write in Rust, Compile to WASM</div>
-        <p class="path-body">High-performance contracts in Rust compiled to WebAssembly. Deterministic sandbox with Wasmer 4.2 + Cranelift JIT. 256-page memory limit, 1,024-frame call depth, host API whitelist. No filesystem, no network, fully reproducible.</p>
-        <div class="path-chips">
-          <span class="path-chip">Rust</span>
-          <span class="path-chip">WASM</span>
-          <span class="path-chip">Wasmer 4.2</span>
-          <span class="path-chip">Cranelift JIT</span>
-          <span class="path-chip">wasm-pack</span>
-        </div>
-      </div>
-      <div class="path-card pc-intent">
-        <div class="path-icon">⚡</div>
-        <div class="path-kicker">Path C — Intent Native</div>
-        <div class="path-title">Express What You Want</div>
-        <p class="path-body">Use the PAT engine and intent API to declare outcomes — TransferIntent, CrossChainIntent, ZkVerifyIntent — without specifying bytecode, engine, or gas parameters manually. Ideal for autonomous AI agents and complex multi-step operations.</p>
-        <div class="path-chips">
-          <span class="path-chip">PAT Engine</span>
-          <span class="path-chip">IntentKind</span>
-          <span class="path-chip">Auto routing</span>
-          <span class="path-chip">Unified gas</span>
-          <span class="path-chip">AI agents</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    <div class="eyebrow reveal">RPC Reference</div>
+    <h2 class="h2 mb-12 reveal">46 Endpoints.<br/><span class="q">Full Coverage.</span></h2>
+    <div class="dev-layout">
 
-<hr class="rule z"/>
+      <!-- Sidebar -->
+      <div class="dev-sidebar reveal">
+        <div class="sidebar-nav">
+          <h5>Sections</h5>
+          <ul>
+            <li><a href="#rpc-node">Node</a></li>
+            <li><a href="#rpc-chain">Chain</a></li>
+            <li><a href="#rpc-tx">Transactions</a></li>
+            <li><a href="#rpc-account">Accounts</a></li>
+            <li><a href="#rpc-consensus">Consensus</a></li>
+            <li><a href="#rpc-bridge">Bridge</a></li>
+            <li><a href="#rpc-governance">Governance</a></li>
+            <li><a href="#rpc-crypto">Cryptography</a></li>
+          </ul>
+        </div>
+      </div>
 
-<!-- QUICKSTART STEPS -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="g2 mb-14">
-      <div class="reveal">
-        <div class="eyebrow">Quickstart</div>
-        <h2 class="h2">Node Up in<br/><span class="q">Under an Hour.</span></h2>
-      </div>
-      <div class="reveal delay-2" style="display:flex;align-items:flex-end">
-        <p class="body-lg">Tested on Ubuntu 22.04 LTS. The STARK proof backend requires <code style="font-family:var(--f-mono);color:var(--q);font-size:13px">nasm</code> — install it first or the BlockValidityProver self-test will fail at startup.</p>
-      </div>
-    </div>
-    <div class="g2" style="gap:80px;align-items:start">
-      <div class="qs-steps reveal">
-        <div class="qs-step">
-          <div class="qs-num">1</div>
-          <div class="qs-content">
-            <div class="qs-title">Install Dependencies</div>
-            <p class="qs-body">System packages including librocksdb-dev, protobuf-compiler, and nasm (required for Winterfell FRI backend). Then install the Rust toolchain via rustup.</p>
-          </div>
-        </div>
-        <div class="qs-step">
-          <div class="qs-num">2</div>
-          <div class="qs-content">
-            <div class="qs-title">Clone and Build</div>
-            <p class="qs-body"><code style="font-family:var(--f-mono);color:var(--q);font-size:13px">cargo build --release --bin bleep</code> — first build takes 3–8 minutes. The <code style="font-family:var(--f-mono);color:var(--q);font-size:13px">rust-toolchain.toml</code> pins the exact compiler version.</p>
-          </div>
-        </div>
-        <div class="qs-step">
-          <div class="qs-num">3</div>
-          <div class="qs-content">
-            <div class="qs-title">Run the Node</div>
-            <p class="qs-body">Pass the testnet config to use pre-testnet genesis parameters. Watch the 16-step startup sequence — particularly step 6c where the STARK prover runs its self-test prove-verify cycle.</p>
-          </div>
-        </div>
-        <div class="qs-step">
-          <div class="qs-num">4</div>
-          <div class="qs-content">
-            <div class="qs-title">Create Wallet + Get Testnet BLEEP</div>
-            <p class="qs-body">The CLI generates a SPHINCS+-SHAKE-256f-simple keypair and derives your BLEEP address. The faucet distributes 10 BLEEP per address per 24 hours.</p>
-          </div>
-        </div>
-        <div class="qs-step">
-          <div class="qs-num">5</div>
-          <div class="qs-content">
-            <div class="qs-title">Deploy Your First Contract</div>
-            <p class="qs-body">EVM: point Hardhat at <code style="font-family:var(--f-mono);color:var(--q);font-size:13px">http://localhost:8545</code> with chainId <code style="font-family:var(--f-mono);color:var(--q);font-size:13px">0x424c4550</code>. WASM: compile with <code style="font-family:var(--f-mono);color:var(--q);font-size:13px">wasm32-unknown-unknown</code> target and deploy via POST /rpc/contract/deploy.</p>
-          </div>
-        </div>
-      </div>
-      <div class="reveal delay-3">
-        <div class="terminal">
-          <div class="terminal-bar">
-            <div class="terminal-dot td-red"></div>
-            <div class="terminal-dot td-yellow"></div>
-            <div class="terminal-dot td-green"></div>
-            <span class="terminal-title">deploy_evm.js · Hardhat · BLEEP EVM</span>
-          </div>
-          <div class="terminal-body">
-<span class="t-comment">// hardhat.config.js</span>
-<span class="t-str">networks</span>: {
-  <span class="t-str">bleep_local</span>: {
-    <span class="t-str">url</span>: <span class="t-out">"http://127.0.0.1:8545"</span>,
-    <span class="t-str">chainId</span>: <span class="t-num">0x424c4550</span>,
-    <span class="t-str">accounts</span>: [process.env.<span class="t-cmd">BLEEP_PRIVATE_KEY</span>]
-  }
-}
+      <!-- Tables -->
+      <div class="reveal delay-2">
 
-<span class="t-comment">// deploy.js</span>
-<span class="t-cmd">const</span> BleepToken = <span class="t-cmd">await</span> ethers.getContractFactory(
-  <span class="t-out">"BleepToken"</span>
-);
-<span class="t-cmd">const</span> token = <span class="t-cmd">await</span> BleepToken.deploy(<span class="t-num">1_000_000</span>);
-<span class="t-cmd">await</span> token.waitForDeployment();
-
-console.log(<span class="t-out">"✅ Deployed:"</span>, <span class="t-cmd">await</span> token.getAddress());
-
-<span class="t-comment">// Run</span>
-<span class="t-cmd">$ npx hardhat run deploy.js --network bleep_local</span>
-<span class="t-out">✅ Deployed: 0xYourContractAddress...</span>
-<span class="t-cursor"></span>
+        <div class="rpc-section" id="rpc-node">
+          <div class="rpc-section-header">
+            <div class="rpc-section-title">Node</div>
+            <span class="rpc-count">6 endpoints</span>
           </div>
+          <table class="rpc-table">
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/node/status</td><td class="rpc-desc">Node version, block height, cryptographic config, readiness state</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/node/peers</td><td class="rpc-desc">Connected peer list with SPHINCS+ public key hashes and latency</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/node/metrics</td><td class="rpc-desc">TPS, mempool depth, STARK proof generation time, uptime</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/node/audit-log</td><td class="rpc-desc">Last N tamper-evident audit log entries (SHA3-256 Merkle-chained)</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/node/config</td><td class="rpc-desc">Active node configuration and protocol parameters</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/node/shutdown</td><td class="rpc-desc">Graceful shutdown — requires admin JWT with appropriate role</td></tr>
+          </table>
         </div>
-        <div class="terminal mt-4">
-          <div class="terminal-bar">
-            <div class="terminal-dot td-red"></div>
-            <div class="terminal-dot td-yellow"></div>
-            <div class="terminal-dot td-green"></div>
-            <span class="terminal-title">health_check.sh · RPC status</span>
-          </div>
-          <div class="terminal-body">
-<span class="t-cmd">$ curl http://localhost:8545/rpc/health | jq .</span>
-{
-  <span class="t-str">"status"</span>: <span class="t-out">"ok"</span>,
-  <span class="t-str">"protocol_version"</span>: <span class="t-num">5</span>,
-  <span class="t-str">"peers"</span>: <span class="t-num">7</span>,
-  <span class="t-str">"block_height"</span>: <span class="t-num">1847</span>,
-  <span class="t-str">"stark_prover"</span>: <span class="t-out">"ready"</span>,
-  <span class="t-str">"last_proof_ms"</span>: <span class="t-num">847</span>
-}
-<span class="t-cursor"></span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<hr class="rule z"/>
+        <div class="rpc-section" id="rpc-chain">
+          <div class="rpc-section-header">
+            <div class="rpc-section-title">Chain</div>
+            <span class="rpc-count">7 endpoints</span>
+          </div>
+          <table class="rpc-table">
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/chain/latest-block</td><td class="rpc-desc">Most recent finalised block with SPHINCS+ signature and STARK proof hash</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/chain/block/:height</td><td class="rpc-desc">Block by height — full header, transaction list, SMT root, proof reference</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/chain/block-hash/:hash</td><td class="rpc-desc">Block by SHA3-256 block hash</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/chain/epoch</td><td class="rpc-desc">Current epoch ID, block range, validator set, next rotation ETA</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/chain/state-root</td><td class="rpc-desc">Current Sparse Merkle Trie root commitment (SHA3-256)</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/chain/shard/:id</td><td class="rpc-desc">Shard status, block height, validator subset, and transaction throughput</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/chain/finality</td><td class="rpc-desc">Finality status of a block — BFT precommit weight and irreversibility flag</td></tr>
+          </table>
+        </div>
 
-<!-- RPC ENDPOINTS -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="g2 mb-12">
-      <div class="reveal">
-        <div class="eyebrow">RPC API</div>
-        <h2 class="h2">46 Endpoints.<br/><span class="q">All Active at Boot.</span></h2>
-      </div>
-      <div class="reveal delay-2" style="display:flex;align-items:flex-end">
-        <p class="body-lg">All 46 JSON-RPC endpoints are confirmed active before the node emits its readiness signal. 64KB POST body limit enforced at the Warp layer. Prometheus metrics at /metrics.</p>
-      </div>
-    </div>
-    <div class="rpc-explorer reveal">
-      <div class="rpc-header">
-        <span style="font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-35)">JSON-RPC · http://localhost:8545 · 46 endpoints</span>
-        <div class="badge badge-em badge-live">All active at startup</div>
-      </div>
-      <div class="rpc-cols">
-        <div class="rpc-col">
-          <div class="rpc-group-label" style="margin-top:16px">Core</div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/health</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/block/latest</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/block/{index}</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/state/{address}</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/proof/{address}</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-post">POST</span><span class="rpc-path">/rpc/tx/submit</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/validator/list</span></div>
-          <div class="rpc-group-label" style="margin-top:16px">Economics</div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/economics/supply</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/economics/distribution</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/oracle/price/BLEEP%2FUSD</span></div>
-          <div class="rpc-group-label" style="margin-top:16px">Governance</div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/governance/proposals</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-post">POST</span><span class="rpc-path">/rpc/governance/propose</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-post">POST</span><span class="rpc-path">/rpc/governance/vote</span></div>
+        <div class="rpc-section" id="rpc-tx">
+          <div class="rpc-section-header">
+            <div class="rpc-section-title">Transactions</div>
+            <span class="rpc-count">8 endpoints</span>
+          </div>
+          <table class="rpc-table">
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/tx/submit</td><td class="rpc-desc">Submit SPHINCS+-signed transaction to mempool. Nonce, balance, and signature checked.</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/tx/:hash</td><td class="rpc-desc">Transaction status, inclusion block, execution result, and gas used</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/tx/mempool</td><td class="rpc-desc">Current mempool — pending transactions ordered by fee descending</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/tx/simulate</td><td class="rpc-desc">Simulate transaction execution — returns gas estimate and outcome without broadcasting</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/tx/history/:address</td><td class="rpc-desc">Transaction history for address — paginated, newest first</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/tx/proof/:hash</td><td class="rpc-desc">SMT inclusion proof (8,192 bytes) for a confirmed transaction</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/tx/batch</td><td class="rpc-desc">Submit up to 256 transactions in a single API call</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/tx/fee-estimate</td><td class="rpc-desc">Current base fee and priority fee recommendations by confirmation target</td></tr>
+          </table>
         </div>
-        <div class="rpc-col">
-          <div class="rpc-group-label" style="margin-top:16px">BLEEP Connect</div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/connect/intents/pending</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-post">POST</span><span class="rpc-path">/rpc/connect/intent</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/layer3/intents</span></div>
-          <div class="rpc-group-label" style="margin-top:16px">Contracts</div>
-          <div class="rpc-ep"><span class="rpc-method m-post">POST</span><span class="rpc-path">/rpc/contract/deploy</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-post">POST</span><span class="rpc-path">/rpc/contract/call</span></div>
-          <div class="rpc-group-label" style="margin-top:16px">Developer Tools</div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/explorer</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-post">POST</span><span class="rpc-path">/faucet/{address}</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/metrics</span></div>
-          <div class="rpc-group-label" style="margin-top:16px">AI + Security</div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/ai/attestations/{epoch}</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/audit/report</span></div>
-          <div class="rpc-ep"><span class="rpc-method m-get">GET</span><span class="rpc-path">/rpc/benchmark/latest</span></div>
+
+        <div class="rpc-section" id="rpc-consensus">
+          <div class="rpc-section-header">
+            <div class="rpc-section-title">Consensus &amp; Validators</div>
+            <span class="rpc-count">8 endpoints</span>
+          </div>
+          <table class="rpc-table">
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/validators</td><td class="rpc-desc">Active validator set — SPHINCS+ key hashes, stake, and uptime</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/validators/:id</td><td class="rpc-desc">Single validator detail — commission, slashing history, rewards earned</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/stake</td><td class="rpc-desc">Delegate stake to a validator</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/unstake</td><td class="rpc-desc">Initiate unstaking — subject to epoch unbonding period</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/consensus/state</td><td class="rpc-desc">Current BFT consensus round, prevotes, precommits, and supermajority status</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/consensus/stark-proof/:block</td><td class="rpc-desc">Retrieve Winterfell STARK block validity proof for independent verification</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/slashing/evidence</td><td class="rpc-desc">Slashing evidence committed to audit log — double-signs and equivocations</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/rewards/:address</td><td class="rpc-desc">Accumulated staking rewards for an address; claimable balance</td></tr>
+          </table>
         </div>
-      </div>
-    </div>
+
+        <div class="rpc-section" id="rpc-bridge">
+          <div class="rpc-section-header">
+            <div class="rpc-section-title">BLEEP Connect Bridge</div>
+            <span class="rpc-count">6 endpoints</span>
+          </div>
+          <table class="rpc-table">
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/bridge/intent</td><td class="rpc-desc">Submit cross-chain intent — auto-routed to appropriate tier</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/bridge/intent/:id</td><td class="rpc-desc">Intent status, selected tier, proof reference, and settlement ETA</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/bridge/proof/:batch</td><td class="rpc-desc">STARK proof for a Tier 3 intent batch (SPHINCS+-bound)</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/bridge/executors</td><td class="rpc-desc">Active Tier 4 executor list — bond amounts and timeout records</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/bridge/quote</td><td class="rpc-desc">Fee quote for a cross-chain transfer by amount and destination chain</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/bridge/supported-chains</td><td class="rpc-desc">Supported destination chains, current status, and recommended tier</td></tr>
+          </table>
+        </div>
+
+        <div class="rpc-section" id="rpc-governance">
+          <div class="rpc-section-header">
+            <div class="rpc-section-title">Governance</div>
+            <span class="rpc-count">5 endpoints</span>
+          </div>
+          <table class="rpc-table">
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/governance/proposals</td><td class="rpc-desc">All proposals — active, passed, rejected — with current vote tally</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/governance/submit</td><td class="rpc-desc">Submit governance proposal (requires 10,000 BLEEP deposit + SPHINCS+ signature)</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/governance/vote</td><td class="rpc-desc">Cast ZK-encrypted stake-weighted vote (EncryptedBallot struct)</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/governance/proposal/:id</td><td class="rpc-desc">Proposal detail — lifecycle stage, vote counts, AIConstraintValidator pre-flight result</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/governance/constitution</td><td class="rpc-desc">Constitutional parameters and their compile-time enforcement source constants</td></tr>
+          </table>
+        </div>
+
+        <div class="rpc-section" id="rpc-crypto">
+          <div class="rpc-section-header">
+            <div class="rpc-section-title">Cryptography Utilities</div>
+            <span class="rpc-count">6 endpoints</span>
+          </div>
+          <table class="rpc-table">
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/crypto/verify-sig</td><td class="rpc-desc">Verify SPHINCS+-SHAKE-256f-simple signature against public key and message</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/crypto/verify-stark</td><td class="rpc-desc">Verify Winterfell STARK block validity proof using only public inputs</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/crypto/kem-encapsulate</td><td class="rpc-desc">Kyber-1024 key encapsulation against a validator public key</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/crypto/smt-proof/:address</td><td class="rpc-desc">Sparse Merkle Trie membership proof for an address (8,192 bytes fixed)</td></tr>
+            <tr><td><span class="rpc-method method-post">POST</span></td><td class="rpc-path">/rpc/crypto/hash</td><td class="rpc-desc">SHA3-256 or BLAKE3 hash of arbitrary input data</td></tr>
+            <tr><td><span class="rpc-method method-get">GET</span></td><td class="rpc-path">/rpc/crypto/params</td><td class="rpc-desc">All cryptographic parameters — key sizes, signature sizes, security levels</td></tr>
+          </table>
+        </div>
+
+      </div><!-- /reveal -->
+    </div><!-- /dev-layout -->
   </div>
 </section>
 
@@ -370,34 +303,26 @@ console.log(<span class="t-out">"✅ Deployed:"</span>, <span class="t-cmd">awai
 <!-- SDK STATUS -->
 <section class="sec z">
   <div class="wrap">
-    <div class="tc mb-12 reveal">
-      <div class="eyebrow eyebrow-center">SDK Status</div>
-      <h2 class="h2">Tooling<br/><span class="q">Roadmap.</span></h2>
-    </div>
-    <div class="sdk-grid reveal">
-      <div class="sdk-card">
-        <div class="sdk-lang">🦀</div>
-        <div class="sdk-name">Rust CLI</div>
-        <div class="sdk-status live">Live</div>
-        <p class="body" style="margin-top:10px">bleep-cli wraps all 46 endpoints. Validator staking, governance voting, AI attestation, faucet, wallet management.</p>
+    <div class="eyebrow reveal">SDKs</div>
+    <h2 class="h2 mb-12 reveal">Client Libraries<br/><span class="q">in Development.</span></h2>
+    <div class="sdk-grid">
+      <div class="sdk-card reveal">
+        <span class="sdk-lang">🦀</span>
+        <div class="sdk-title">Rust SDK</div>
+        <div class="sdk-status" style="color:var(--emerald)">Available — Source</div>
+        <p class="sdk-desc">Full workspace source. All 19 crates directly importable as library dependencies via Cargo.</p>
       </div>
-      <div class="sdk-card">
-        <div class="sdk-lang">📜</div>
-        <div class="sdk-name">TypeScript</div>
-        <div class="sdk-status soon">Phase 7 (Q3 2026)</div>
-        <p class="body" style="margin-top:10px">Full RPC wrapper. TypeScript-first. Browser and Node.js compatible. Signing utilities for SPHINCS+ wallets.</p>
+      <div class="sdk-card reveal delay-1">
+        <span class="sdk-lang">🟦</span>
+        <div class="sdk-title">TypeScript SDK</div>
+        <div class="sdk-status" style="color:var(--amber)">In Development</div>
+        <p class="sdk-desc">Wraps all 46 RPC endpoints. Wallet integration, transaction signing helpers, and bridge utilities.</p>
       </div>
-      <div class="sdk-card">
-        <div class="sdk-lang">🐍</div>
-        <div class="sdk-name">Python</div>
-        <div class="sdk-status soon">Phase 7 (Q3 2026)</div>
-        <p class="body" style="margin-top:10px">Python SDK for data analysis, AI agent integration, and scripting workflows against the BLEEP RPC API.</p>
-      </div>
-      <div class="sdk-card">
-        <div class="sdk-lang">🐳</div>
-        <div class="sdk-name">Docker Devnet</div>
-        <div class="sdk-status soon">Phase 7 (Q3 2026)</div>
-        <p class="body" style="margin-top:10px">One-command local 4-validator devnet. docker compose up. Includes block explorer, faucet, and pre-funded accounts.</p>
+      <div class="sdk-card reveal delay-2">
+        <span class="sdk-lang">🐍</span>
+        <div class="sdk-title">Python SDK</div>
+        <div class="sdk-status" style="color:var(--amber)">In Development</div>
+        <p class="sdk-desc">Research and data tooling focus. Transaction analysis, validator monitoring, and STARK proof verification.</p>
       </div>
     </div>
   </div>
@@ -405,19 +330,22 @@ console.log(<span class="t-out">"✅ Deployed:"</span>, <span class="t-cmd">awai
 
 <hr class="rule z"/>
 
-<!-- BUG BOUNTY -->
+<!-- FAUCET -->
 <section class="sec z">
-  <div class="wrap reveal">
-    <div class="bounty-banner">
-      <div class="bb-left">
-        <div class="bb-label">Public Testnet Bug Bounty</div>
-        <div class="bb-amount">100,000</div>
-        <div style="font-family:var(--f-mono);font-size:14px;color:var(--amber);margin-bottom:16px">BLEEP</div>
-        <p class="bb-desc">Opening at public testnet launch (Phase 6). All critical paths in scope: bleep-crypto, bleep-consensus, bleep-state, bleep-interop. Pre-testnet responsible disclosure is welcome and will receive priority consideration.</p>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:12px;flex-shrink:0">
-        <a href="mailto:security@bleepecosystem.com" class="btn btn-outline">Report a Vulnerability</a>
-        <a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/SECURITY.md" target="_blank" class="btn btn-ghost">Security Policy</a>
+  <div class="wrap">
+    <div class="faucet-card reveal">
+      <div class="faucet-icon">🚰</div>
+      <div>
+        <h3 class="h3 mb-3">Testnet Faucet</h3>
+        <p class="body" style="max-width:520px">
+          Get testnet BLEEP for development. The faucet dispenses 1,000 BLEEP per address per epoch.
+          Available after public testnet launch.
+        </p>
+        <div class="faucet-code">POST /rpc/faucet/drip · { "address": "bleep1..." }</div>
+        <div class="flex gap-3 flex-wrap mt-5">
+          <span class="badge badge-am">Public Testnet — Phase 3</span>
+          <span class="badge badge-q">100K BLEEP Bug Bounty Pool</span>
+        </div>
       </div>
     </div>
   </div>
