@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BLEEP Haven · Post-Quantum Super App</title>
+<meta name="description" content="Six modules. Progressive disclosure. Every operation post-quantum secured. BLEEP Haven — the only blockchain interface with an unconditional quantum-safe guarantee. Coming soon."/>
+<link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
+<meta name="theme-color" content="#00e5ff"/>
+<link rel="stylesheet" href="css/global.css"/>
+<style>
+
+/* ── HERO LAUNCH CARD ───────────────────────────────────── */
+.launch-card{
+  background:linear-gradient(135deg,rgba(0,229,255,0.06) 0%,rgba(2,6,13,0.95) 60%,rgba(168,85,247,0.04) 100%);
+  border:1px solid var(--q-border2);border-radius:var(--r-xl);
+  padding:72px 80px;text-align:center;position:relative;overflow:hidden;
+  margin-top:48px;
+}
+.launch-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent);}
+.launch-card::after{content:'HAVEN';position:absolute;bottom:-40px;right:-20px;font-family:'Bebas Neue',sans-serif;font-size:200px;color:rgba(0,229,255,0.025);pointer-events:none;letter-spacing:.04em;line-height:1;}
+.launch-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  background:var(--q);color:var(--void);
+  font-family:var(--f-mono);font-size:13px;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
+  border-radius:10px;padding:18px 40px;
+  transition:all .25s var(--smooth);
+  box-shadow:0 0 40px rgba(0,229,255,0.25);
+  position:relative;overflow:hidden;
+}
+.launch-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 55%);}
+.launch-btn:hover{background:#33eeff;transform:translateY(-3px);box-shadow:0 12px 48px rgba(0,229,255,0.5);}
+.launch-btn-pulse{
+  width:10px;height:10px;border-radius:50%;background:var(--void);
+  animation:pulse-dot 2s infinite;flex-shrink:0;
+}
+
+/* ── APP PREVIEW FRAME ──────────────────────────────────── */
+.app-frame-wrap{
+  position:relative;border-radius:var(--r-xl);overflow:hidden;
+  border:1px solid var(--q-border);
+  box-shadow:0 40px 120px rgba(0,0,0,0.8),0 0 80px rgba(0,229,255,0.08);
+  margin:64px 0;
+}
+.app-frame-bar{
+  background:#0b1525;padding:14px 20px;
+  display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--q-border);
+}
+.app-frame-dots{display:flex;gap:7px;}
+.app-frame-dots span{width:12px;height:12px;border-radius:50%;}
+.app-frame-dots span:nth-child(1){background:#ff5f57;}
+.app-frame-dots span:nth-child(2){background:#febc2e;}
+.app-frame-dots span:nth-child(3){background:#28c840;}
+.app-frame-url{
+  flex:1;background:var(--depth);border:1px solid var(--q-border);
+  border-radius:7px;padding:7px 14px;
+  font-family:var(--f-mono);font-size:11px;color:var(--ink-45);
+  display:flex;align-items:center;gap:8px;
+}
+.app-frame-url::before{content:'🔒';font-size:10px;}
+.app-frame-launch{
+  font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--void);background:var(--q);border:none;border-radius:7px;padding:7px 16px;
+  text-decoration:none;cursor:pointer;transition:background .2s;
+}
+.app-frame-launch:hover{background:#33eeff;}
+.app-iframe{width:100%;height:620px;border:none;display:block;background:var(--void);}
+
+/* ── FEATURE GRID ───────────────────────────────────────── */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.feat-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:32px;position:relative;overflow:hidden;transition:transform .3s var(--smooth),border-color .3s,box-shadow .3s;cursor:pointer;text-decoration:none;display:block;}
+.feat-card:hover{transform:translateY(-6px);border-color:var(--q-border2);box-shadow:0 20px 56px rgba(0,0,0,0.5),0 0 40px rgba(0,229,255,0.07);}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;transition:opacity .3s;opacity:0;}
+.feat-card:hover::before{opacity:1;}
+.fc-1::before{background:linear-gradient(90deg,var(--q),transparent);}
+.fc-2::before{background:linear-gradient(90deg,var(--amber),transparent);}
+.fc-3::before{background:linear-gradient(90deg,var(--emerald),transparent);}
+.fc-4::before{background:linear-gradient(90deg,var(--violet),transparent);}
+.fc-5::before{background:linear-gradient(90deg,var(--crimson),transparent);}
+.fc-6::before{background:linear-gradient(90deg,#22d3ee,transparent);}
+.feat-num{font-family:var(--f-display);font-size:60px;color:rgba(0,229,255,0.05);position:absolute;top:10px;right:14px;line-height:1;pointer-events:none;}
+.feat-icon{width:48px;height:48px;border-radius:12px;background:var(--q-ghost);border:1px solid var(--q-border);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px;}
+.feat-mod{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-20);margin-bottom:6px;}
+.feat-title{font-family:var(--f-display);font-size:22px;color:var(--ink);margin-bottom:10px;letter-spacing:.01em;}
+.feat-desc{font-size:13.5px;color:var(--ink-45);line-height:1.7;margin-bottom:16px;}
+.feat-tags{display:flex;flex-wrap:wrap;gap:6px;}
+
+/* ── DISCLOSURE LAYERS ──────────────────────────────────── */
+.layer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border-radius:var(--r-xl);overflow:hidden;}
+.layer-cell{background:var(--depth);padding:40px 36px;position:relative;overflow:hidden;transition:background .3s;cursor:pointer;}
+.layer-cell:hover{background:rgba(0,229,255,0.04);}
+.layer-cell::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.lc-q::before{background:var(--q);}
+.lc-am::before{background:var(--amber);}
+.lc-em::before{background:var(--emerald);}
+.layer-word{font-family:var(--f-display);font-size:56px;line-height:1;margin-bottom:6px;}
+.layer-unlock{font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-20);margin-bottom:18px;}
+.layer-items{display:flex;flex-direction:column;gap:8px;}
+.layer-item{font-size:13px;color:var(--ink-45);display:flex;gap:8px;align-items:flex-start;line-height:1.55;}
+.layer-item::before{content:'→';color:var(--q);font-family:var(--f-mono);font-size:10px;flex-shrink:0;margin-top:2px;}
+
+/* ── SEGMENTS ───────────────────────────────────────────── */
+.seg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.seg-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:34px;transition:transform .25s var(--smooth),border-color .25s;cursor:pointer;}
+.seg-card:hover{transform:translateY(-4px);border-color:var(--q-border2);}
+.seg-icon{font-size:38px;margin-bottom:18px;display:block;}
+.seg-name{font-family:var(--f-display);font-size:22px;color:var(--ink);margin-bottom:4px;letter-spacing:.01em;}
+.seg-role{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--q);margin-bottom:14px;}
+.seg-desc{font-size:13.5px;color:var(--ink-45);line-height:1.7;margin-bottom:16px;}
+.seg-ul{display:flex;flex-direction:column;gap:7px;}
+.seg-li{font-size:12.5px;color:var(--ink-45);display:flex;gap:8px;}
+.seg-li::before{content:'✓';color:var(--emerald);font-size:11px;flex-shrink:0;margin-top:1px;}
+
+/* ── STATS ──────────────────────────────────────────────── */
+.app-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
+.ast{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:22px;text-align:center;}
+.ast-num{font-family:var(--f-display);font-size:42px;line-height:1;margin-bottom:5px;}
+.ast-label{font-family:var(--f-mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);}
+
+/* ── ROADMAP ────────────────────────────────────────────── */
+.rm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.rm-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:26px;}
+.rm-phase{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px;}
+.rm-title{font-family:var(--f-display);font-size:19px;margin-bottom:10px;letter-spacing:.01em;}
+.rm-items{display:flex;flex-direction:column;gap:7px;}
+.rm-item{font-size:12.5px;color:var(--ink-20);display:flex;gap:8px;line-height:1.55;}
+.rm-item::before{content:'·';color:var(--q);flex-shrink:0;}
+.rm-item.done{color:var(--ink-45);}
+.rm-item.done::before{content:'✓';color:var(--emerald);}
+
+/* ── NAME ORIGIN ────────────────────────────────────────── */
+.name-card{background:var(--depth);border:1px solid var(--am-border);border-radius:var(--r-xl);padding:56px;position:relative;overflow:hidden;}
+.name-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.name-bg{font-family:var(--f-display);font-size:clamp(80px,12vw,180px);color:rgba(255,184,0,0.04);position:absolute;bottom:-20px;right:-10px;pointer-events:none;letter-spacing:.04em;line-height:1;}
+
+@media(max-width:1200px){.feat-grid{grid-template-columns:1fr 1fr;}.app-stats{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:1024px){.layer-grid{grid-template-columns:1fr;}.seg-grid{grid-template-columns:1fr 1fr;}.rm-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.feat-grid{grid-template-columns:1fr;}.seg-grid{grid-template-columns:1fr;}.app-stats{grid-template-columns:repeat(2,1fr);}.launch-card{padding:48px 28px;}.app-iframe{height:480px;}.rm-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════ -->
+<section class="page-hero tc z">
+  <div class="wrap">
+    <div class="eyebrow eyebrow-center">
+      <span style="width:5px;height:5px;background:var(--q);border-radius:50%;animation:pulse-dot 2s infinite;"></span>
+      BLEEP Haven · Super App · Coming Soon
+    </div>
+    <h1 class="h1 mb-6">
+      The Safe Interface for a<br/>
+      <span class="q">Quantum-Threatened World.</span>
+    </h1>
+    <p class="body-lg mx tc mb-8" style="max-width:600px">
+      Six modules. Three disclosure layers. Every operation post-quantum secured —
+      invisibly, permanently. The only blockchain app with an unconditional
+      SPHINCS+ guarantee from the first keystroke.
+    </p>
+
+    <!-- Launch card -->
+    <div class="launch-card reveal">
+      <div style="display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--emerald);background:var(--em-ghost);border:1px solid var(--em-border);padding:6px 14px;border-radius:5px;margin-bottom:28px;">
+        <span style="width:5px;height:5px;background:var(--emerald);border-radius:50%;animation:pulse-dot 2s infinite;"></span>
+        All 6 Modules Designed · Protocol Version 5
+      </div>
+      <h2 class="h2 mb-6">Launch BLEEP Haven.<br/><span class="q">Right Now.</span></h2>
+      <p class="body mx tc mb-10" style="max-width:500px;position:relative;z-index:1">
+        Quantum Wallet · Bridge · Governance · Staking · PAT Studio · STARK Explorer.
+        Full progressive disclosure. No signup required for this demo.
+      </p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1">
+        <a href="superapp.html#coming-soon" class="launch-btn" style="background:rgba(0,229,255,0.12);color:var(--q);border:1px solid rgba(0,229,255,0.3);cursor:default;pointer-events:none;">
+          <span class="launch-btn-pulse"></span>
+          ⚡ Launch Haven App
+        </a>
+        <a href="#preview" class="btn btn-outline">Preview Below</a>
+      </div>
+      <div style="display:flex;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap;position:relative;z-index:1">
+        <span class="badge badge-q">SPHINCS+ · FIPS 205</span>
+        <span class="badge badge-am">Kyber-1024 · FIPS 203</span>
+        <span class="badge badge-em">Winterfell STARK</span>
+        <span class="badge badge-q">Security Level 5</span>
+        <span class="badge badge-em">ZK Private Voting</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ APP PREVIEW IFRAME ══════════════════════════════════════ -->
+<section class="sec-sm z" id="preview">
+  <div class="wrap">
+    <div class="eyebrow reveal tc" style="justify-content:center">Live Preview</div>
+    <h2 class="h2 mb-4 reveal tc">Try It <span class="q">Right Here.</span></h2>
+    <p class="body mb-10 reveal tc mx" style="max-width:560px">
+      The full BLEEP Haven app runs embedded below. All six modules are active.
+      Use the disclosure layer switcher in the sidebar to unlock progressive features.
+    </p>
+
+    <div class="app-frame-wrap reveal">
+      <div class="app-frame-bar">
+        <div class="app-frame-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="app-frame-url">
+          bleepecosystem.com/haven-app.html
+        </div>
+        <a href="superapp.html#coming-soon" target="_blank" class="app-frame-launch" style="background:rgba(0,229,255,0.15);color:var(--q);cursor:default;pointer-events:none;">Open Full Screen ↗</a>
+      </div>
+      <iframe
+        src="haven-app.html"
+        class="app-iframe"
+        title="BLEEP Haven App"
+        loading="lazy"
+        allow="fullscreen">
+      </iframe>
+    </div>
+
+    <p class="mono tc mt-4" style="font-size:10px;color:var(--ink-20)">
+      Embedded preview · All modules fully functional · Click "Open Full Screen" for the best experience
+    </p>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ APP STATS ════════════════════════════════════════════════ -->
+<section class="sec-sm z">
+  <div class="wrap">
+    <div class="app-stats">
+      <div class="ast reveal"><div class="ast-num q" data-count="6">0</div><div class="ast-label">Modules</div></div>
+      <div class="ast reveal delay-1"><div class="ast-num am" data-count="3">0</div><div class="ast-label">Disclosure Layers</div></div>
+      <div class="ast reveal delay-2"><div class="ast-num em" data-count="46">0</div><div class="ast-label">RPC Endpoints</div></div>
+      <div class="ast reveal delay-3"><div class="ast-num q" data-count="4">0</div><div class="ast-label">Bridge Tiers</div></div>
+      <div class="ast reveal delay-4"><div class="ast-num em" data-count="5">0</div><div class="ast-label">NIST Level</div></div>
+      <div class="ast reveal delay-5"><div class="ast-num am" data-count="29">0</div><div class="ast-label">Rust Crates</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ WHY HAVEN ════════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="name-card reveal">
+      <div class="name-bg">HAVEN</div>
+      <div class="eyebrow">Why "Haven"</div>
+      <h2 class="h2 mt-4 mb-6">The Name Carries<br/><span class="am">the Thesis.</span></h2>
+      <p class="body-lg" style="max-width:700px">
+        BLEEP's core claim is that it is the <strong style="color:var(--ink)">safe haven for digital decentralisation</strong> —
+        a protocol where no past transaction can be retroactively broken and no future upgrade can compromise the present.
+        BLEEP Haven embeds this thesis into every user interaction. When someone opens the app, they are in a haven.
+        The word functions as implicit positioning in every conversation, every screenshot, every app store listing.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
+        <span class="badge badge-am">Safe Haven for Digital Decentralisation</span>
+        <span class="badge badge-q">No Migration · No Legacy Paths</span>
+        <span class="badge badge-em">Quantum-Safe from Genesis</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ PROGRESSIVE DISCLOSURE ══════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="eyebrow reveal">Progressive Disclosure</div>
+    <h2 class="h2 mb-4 reveal">Complexity Unlocks<br/><span class="q">When You're Ready.</span></h2>
+    <p class="body mb-12 reveal" style="max-width:600px">
+      New users see a wallet. The full depth of seven VM layers, four bridge tiers, ZK voting,
+      and self-healing infrastructure is always present — never overwhelming until the user has earned it.
+    </p>
+    <div class="layer-grid reveal" style="border:1px solid var(--q-border);">
+      <div class="layer-cell lc-q" onclick="window.location='haven-app.html'">
+        <div class="layer-word q">CORE</div>
+        <div class="layer-unlock">Unlocked at signup</div>
+        <div class="layer-items">
+          <div class="layer-item">Quantum-safe wallet with SPHINCS+ signing</div>
+          <div class="layer-item">Portfolio dashboard — balances, history, P&amp;L</div>
+          <div class="layer-item">Send / Receive with address book</div>
+          <div class="layer-item">Fiat on-ramp integration</div>
+          <div class="layer-item">Transaction history with STARK proof status</div>
+          <div class="layer-item">Security status panel — quantum guarantee indicator</div>
+        </div>
+      </div>
+      <div class="layer-cell lc-am" onclick="window.location='haven-app.html'">
+        <div class="layer-word am">ACTIVE</div>
+        <div class="layer-unlock">Unlocked after 5 transactions</div>
+        <div class="layer-items">
+          <div class="layer-item">BLEEP Connect bridge — all 4 tiers</div>
+          <div class="layer-item">Staking — delegate to validators, view APR</div>
+          <div class="layer-item">PAT (Programmable Asset Token) creation</div>
+          <div class="layer-item">Governance proposal browser and voting UI</div>
+          <div class="layer-item">ZK-private EncryptedBallot submission</div>
+          <div class="layer-item">Epoch rewards dashboard</div>
+        </div>
+      </div>
+      <div class="layer-cell lc-em" onclick="window.location='haven-app.html'">
+        <div class="layer-word em">ADVANCED</div>
+        <div class="layer-unlock">Power user — full access</div>
+        <div class="layer-items">
+          <div class="layer-item">Validator node operations panel</div>
+          <div class="layer-item">STARK proof explorer — verify block proofs</div>
+          <div class="layer-item">Developer tools — RPC console, tx simulator</div>
+          <div class="layer-item">SHA3-256 audit log browser</div>
+          <div class="layer-item">10-shard monitoring dashboard</div>
+          <div class="layer-item">DeterministicInferenceEngine advisory outputs</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:28px">
+      <a href="superapp.html#coming-soon" class="btn btn-primary">
+        ⚡ Switch Layers in the Live App
+      </a>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ SIX MODULES ══════════════════════════════════════════════ -->
+<section class="sec z" id="modules">
+  <div class="wrap">
+    <div class="eyebrow reveal">Six Modules</div>
+    <h2 class="h2 mb-12 reveal">Every Interaction.<br/><span class="q">One App.</span></h2>
+    <div class="feat-grid">
+
+      <a href="superapp.html#coming-soon" class="feat-card fc-1 reveal">
+        <div class="feat-num">01</div>
+        <div class="feat-icon">💎</div>
+        <div class="feat-mod">Module 01</div>
+        <div class="feat-title">Quantum Wallet</div>
+        <p class="feat-desc">The world's only consumer wallet with an unconditional post-quantum security guarantee. Every key generated at NIST Security Level 5. Every transaction SPHINCS+-signed.</p>
+        <div class="feat-tags"><span class="badge badge-q">FIPS 205</span><span class="badge badge-q">7,856-byte sig</span><span class="badge badge-em">Zeroize on lock</span></div>
+      </a>
+
+      <a href="superapp.html#coming-soon" class="feat-card fc-2 reveal delay-1">
+        <div class="feat-num">02</div>
+        <div class="feat-icon" style="background:var(--am-ghost);border-color:var(--am-border)">⛓</div>
+        <div class="feat-mod">Module 02</div>
+        <div class="feat-title">Bridge Interface</div>
+        <p class="feat-desc">Cross-chain to ETH, BSC, SOL, COSMOS, DOT. Automatic tier selection. No privileged operator. Tier 3 uses SPHINCS+-bound Winterfell STARK proofs.</p>
+        <div class="feat-tags"><span class="badge badge-am">4 Tiers</span><span class="badge badge-q">STARK Proofs</span><span class="badge badge-am">No Multisig</span></div>
+      </a>
+
+      <a href="superapp.html#coming-soon" class="feat-card fc-3 reveal delay-2">
+        <div class="feat-num">03</div>
+        <div class="feat-icon" style="background:var(--em-ghost);border-color:var(--em-border)">🏛️</div>
+        <div class="feat-mod">Module 03</div>
+        <div class="feat-title">Governance Studio</div>
+        <p class="feat-desc">Full governance with ZK-private EncryptedBallot voting. AIConstraintValidator pre-flight. Constitutional guard. Six-stage lifecycle from submit to record.</p>
+        <div class="feat-tags"><span class="badge badge-em">ZK Private</span><span class="badge badge-am">AI Pre-flight</span><span class="badge badge-q">6 Stages</span></div>
+      </a>
+
+      <a href="superapp.html#coming-soon" class="feat-card fc-4 reveal">
+        <div class="feat-num">04</div>
+        <div class="feat-icon" style="background:var(--vi-ghost);border-color:rgba(168,85,247,0.2)">📊</div>
+        <div class="feat-mod">Module 04</div>
+        <div class="feat-title">Staking Dashboard</div>
+        <p class="feat-desc">Delegate to validators, monitor APR and slashing risk, claim epoch rewards. Full validator detail — uptime, commission, slash history, SPHINCS+ key hash.</p>
+        <div class="feat-tags"><span class="badge badge-q">Epoch Rewards</span><span class="badge badge-em">Live APR</span><span class="badge badge-am">Slash Monitor</span></div>
+      </a>
+
+      <a href="superapp.html#coming-soon" class="feat-card fc-5 reveal delay-1">
+        <div class="feat-num">05</div>
+        <div class="feat-icon" style="background:var(--cr-ghost);border-color:rgba(255,51,85,0.18)">🎨</div>
+        <div class="feat-mod">Module 05</div>
+        <div class="feat-title">PAT Studio</div>
+        <p class="feat-desc">Create, deploy, and manage Programmable Asset Tokens. Native, WASM (Wasmi), or EVM (SputnikVM) execution. BLAKE3 content-addressed on-chain metadata.</p>
+        <div class="feat-tags"><span class="badge badge-q">3 Engines</span><span class="badge badge-em">No-Code Deploy</span><span class="badge badge-am">Vesting</span></div>
+      </a>
+
+      <a href="superapp.html#coming-soon" class="feat-card fc-6 reveal delay-2">
+        <div class="feat-num">06</div>
+        <div class="feat-icon" style="background:rgba(34,211,238,0.06);border-color:rgba(34,211,238,0.18)">🔍</div>
+        <div class="feat-mod">Module 06</div>
+        <div class="feat-title">STARK Explorer</div>
+        <p class="feat-desc">Block explorer with independent STARK proof verification, SHA3-256 audit log browser, and real-time 10-shard monitoring. Download and verify proofs yourself.</p>
+        <div class="feat-tags"><span class="badge badge-em">Verify Proofs</span><span class="badge badge-q">10 Shards</span><span class="badge badge-am">Audit Log</span></div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ USER SEGMENTS ════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div class="eyebrow reveal">Three Audiences</div>
+    <h2 class="h2 mb-12 reveal">Built for Everyone.<br/><span class="q">From Beginner to Institution.</span></h2>
+    <div class="seg-grid">
+      <div class="seg-card reveal" onclick="window.location='haven-app.html'">
+        <span class="seg-icon">👤</span>
+        <div class="seg-name">Mainstream</div>
+        <div class="seg-role">Core Layer · On signup</div>
+        <p class="seg-desc">No blockchain knowledge required. The quantum-safe guarantee is invisible — it just works. Familiar UX patterns, biometric unlock, fiat amounts shown.</p>
+        <div class="seg-ul">
+          <div class="seg-li">Never sees "SPHINCS+" or "Kyber-1024"</div>
+          <div class="seg-li">Simple send/receive with contact book</div>
+          <div class="seg-li">Quantum Safe badge — no explanation needed</div>
+          <div class="seg-li">Fiat on-ramp without complexity</div>
+        </div>
+      </div>
+      <div class="seg-card reveal delay-1" onclick="window.location='haven-app.html'">
+        <span class="seg-icon">⚡</span>
+        <div class="seg-name">Crypto-Native</div>
+        <div class="seg-role">Active Layer · After 5 txns</div>
+        <p class="seg-desc">DeFi users, traders, and governance participants. Understands bridges, staking, and proposals. Wants full control without overwhelming depth.</p>
+        <div class="seg-ul">
+          <div class="seg-li">Full bridge UI with 4-tier selection</div>
+          <div class="seg-li">Validator delegation and APR comparison</div>
+          <div class="seg-li">ZK-private governance voting</div>
+          <div class="seg-li">PAT creation and management</div>
+        </div>
+      </div>
+      <div class="seg-card reveal delay-2" onclick="window.location='haven-app.html'">
+        <span class="seg-icon">🏦</span>
+        <div class="seg-name">Institutional</div>
+        <div class="seg-role">Advanced Layer · Power user</div>
+        <p class="seg-desc">Funds, custodians, and enterprises requiring FIPS compliance, audit trails, and direct cryptographic verification. Need provability, not trust.</p>
+        <div class="seg-ul">
+          <div class="seg-li">FIPS 203/205 compliance documentation</div>
+          <div class="seg-li">STARK proof download and independent verification</div>
+          <div class="seg-li">Full SHA3-256 audit log export</div>
+          <div class="seg-li">Multi-sig workflows and role-based access</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ ROADMAP ══════════════════════════════════════════════════ -->
+<section class="sec z" id="roadmap">
+  <div class="wrap">
+    <div class="g2 mb-12">
+      <div class="reveal"><div class="eyebrow">App Roadmap</div><h2 class="h2">BLEEP Haven<br/><span class="q">Release Timeline.</span></h2></div>
+      <div class="reveal delay-2" style="display:flex;align-items:flex-end">
+        <p class="body-lg">App development tracks the protocol milestones. No production launch before mainnet. No shortcuts.</p>
+      </div>
+    </div>
+    <div class="rm-grid reveal">
+      <div class="rm-card" style="border-color:var(--em-border)">
+        <div class="rm-phase" style="color:var(--emerald)">Phase 1 — Complete</div>
+        <div class="rm-title" style="color:var(--ink)">Proposal &amp; Architecture</div>
+        <div class="rm-items">
+          <div class="rm-item done">Progressive disclosure architecture specified</div>
+          <div class="rm-item done">Six-module breakdown finalised</div>
+          <div class="rm-item done">BLEEP Haven name and positioning confirmed</div>
+          <div class="rm-item done">Full working demo app built</div>
+        </div>
+      </div>
+      <div class="rm-card" style="border-color:var(--am-border)">
+        <div class="rm-phase" style="color:var(--amber)">Phase 2 — Active</div>
+        <div class="rm-title" style="color:var(--ink)">Core Development</div>
+        <div class="rm-items">
+          <div class="rm-item">React Native / Flutter cross-platform build</div>
+          <div class="rm-item">TypeScript SDK wrapping all 46 RPC endpoints</div>
+          <div class="rm-item">Hardware wallet integration (PQ bridge)</div>
+          <div class="rm-item">App Store / Play Store preparation</div>
+        </div>
+      </div>
+      <div class="rm-card">
+        <div class="rm-phase" style="color:var(--ink-20)">Phase 3 — Testnet</div>
+        <div class="rm-title" style="color:var(--ink-45)">Public Beta</div>
+        <div class="rm-items">
+          <div class="rm-item">Public beta alongside 50-validator testnet</div>
+          <div class="rm-item">All 6 modules live on testnet BLEEP</div>
+          <div class="rm-item">100,000 BLEEP bug bounty programme</div>
+          <div class="rm-item">iOS TestFlight + Android APK</div>
+        </div>
+      </div>
+      <div class="rm-card">
+        <div class="rm-phase" style="color:var(--ink-20)">Phase 4 — Mainnet</div>
+        <div class="rm-title" style="color:var(--ink-45)">Production Launch</div>
+        <div class="rm-items">
+          <div class="rm-item">iOS, Android, and web production release</div>
+          <div class="rm-item">Full institutional tier with compliance docs</div>
+          <div class="rm-item">App Store listing — "BLEEP Haven"</div>
+          <div class="rm-item">DeterministicInferenceEngine Phase 4 active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- ═══ FINAL CTA ════════════════════════════════════════════════ -->
+<section class="sec z">
+  <div class="wrap">
+    <div style="background:linear-gradient(135deg,rgba(0,229,255,0.05) 0%,rgba(2,6,13,0.97) 100%);border:1px solid var(--q-border2);border-radius:var(--r-xl);padding:88px 80px;text-align:center;position:relative;overflow:hidden;" class="reveal">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent)"></div>
+      <div style="position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:500px;height:500px;background:radial-gradient(ellipse,rgba(0,229,255,0.07),transparent 70%);pointer-events:none"></div>
+      <div class="eyebrow eyebrow-center" style="margin-bottom:20px">Ready</div>
+      <h2 class="h2 mb-8">Open the App.<br/><span class="q">Stay Quantum Safe.</span></h2>
+      <p class="body-lg mx tc mb-12" style="max-width:500px">
+        Every transaction. Every bridge. Every vote. Every key.
+        Post-quantum secured — invisibly, permanently, from block zero.
+      </p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a href="superapp.html#coming-soon" class="launch-btn" style="background:rgba(0,229,255,0.12);color:var(--q);border:1px solid rgba(0,229,255,0.3);cursor:default;pointer-events:none;">
+          <span class="launch-btn-pulse"></span>
+          ⚡ Launch BLEEP Haven
+        </a>
+        <a href="technology.html" class="btn btn-outline">Read the Architecture</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-inject"></div>
+<script src="js/layout.js"></script>
+<script src="js/global.js"></script>
+</body>
+</html>
