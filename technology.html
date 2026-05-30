@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>BLEEP · Technology — Post-Quantum Architecture</title>
-<meta name="description" content="SPHINCS+, Kyber-1024, Winterfell STARK. 19 Rust crates. Security Level 5. Independent audit complete. The full technical architecture of the BLEEP Quantum Trust Network."/>
+<meta name="description" content="SPHINCS+, Kyber-1024, Winterfell STARK. 29 Rust crates. Security Level 5. Internal security audit complete. The full technical architecture of the BLEEP Quantum Trust Network."/>
 <link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
 <meta name="theme-color" content="#00e5ff"/>
 <link rel="stylesheet" href="css/global.css"/>
@@ -104,7 +104,7 @@
     <h1 class="h1 mb-6">Post-Quantum<br/><span class="q">Architecture.</span></h1>
     <p class="body-lg" style="max-width:620px">
       SPHINCS+-SHAKE-256f-simple · Kyber-1024/ML-KEM-1024 · Winterfell STARK proofs.
-      19 Rust crates. Security Level 5 on every cryptographically sensitive path.
+      29 Rust crates. Security Level 5 on every cryptographically sensitive path.
       No classical fallback. No trusted setup. No exceptions.
     </p>
     <div class="flex gap-4 flex-wrap mt-8">
@@ -196,7 +196,7 @@
 <section class="sec z" id="audit">
   <div class="wrap">
     <div class="eyebrow reveal">Security Audit</div>
-    <h2 class="h2 mb-12 reveal">Independent Review.<br/><span class="em">0 Critical Open.</span></h2>
+    <h2 class="h2 mb-12 reveal">Internal Security Review.<br/><span class="em">0 Critical Open.</span></h2>
     <div class="audit-stats">
       <div class="audit-stat reveal">
         <div class="audit-stat-num sev-critical">2</div>
@@ -235,6 +235,9 @@
           <tr style="font-weight:600"><td style="color:var(--ink)">Total</td><td style="color:var(--ink)">14</td><td style="color:var(--emerald)">12</td><td>2</td><td style="color:var(--emerald)">Cleared for mainnet preparation</td></tr>
         </tbody>
       </table>
+      <p style="margin-top:20px;font-family:var(--f-mono);font-size:10px;color:var(--ink-20);letter-spacing:.04em;line-height:1.7;">
+        Sprint 9 internal review across 16,127 lines of Rust in six crates. Independent third-party audit by Trail of Bits / Zellic / OtterSec is active in Phase 2 — see roadmap.
+      </p>
     </div>
   </div>
 </section>
@@ -268,8 +271,8 @@
 <section class="sec z">
   <div class="wrap">
     <div class="eyebrow reveal">Codebase</div>
-    <h2 class="h2 mb-4 reveal">19 Rust Crates.<br/><span class="q">Acyclic Graph.</span></h2>
-    <p class="body mb-10 reveal" style="max-width:580px">Each crate has a single defined responsibility. The inter-crate dependency graph is acyclic, enforced at build time. A vulnerability in networking cannot directly access private key material.</p>
+    <h2 class="h2 mb-4 reveal">29 Rust Crates.<br/><span class="q">Acyclic Graph.</span></h2>
+    <p class="body mb-10 reveal" style="max-width:580px">29 crates, each with a single defined responsibility. The inter-crate dependency graph is acyclic, enforced at build time. A vulnerability in networking cannot directly access private key material.</p>
     <div class="crates-grid reveal">
       <div class="crate-chip">bleep-crypto<div class="crate-chip-sub">SPHINCS+, Kyber-1024, AES-GCM, SHA3</div></div>
       <div class="crate-chip">bleep-zkp<div class="crate-chip-sub">Winterfell STARK prover + verifier</div></div>
@@ -290,6 +293,16 @@
       <div class="crate-chip">bleep-node<div class="crate-chip-sub">16-step startup sequence</div></div>
       <div class="crate-chip">bleep-genesis<div class="crate-chip-sub">Genesis block, vesting contracts</div></div>
       <div class="crate-chip">bleep-testnet<div class="crate-chip-sub">7-validator adversarial suite</div></div>
+      <div class="crate-chip">bleep-cli<div class="crate-chip-sub">Command-line interface, dev tooling</div></div>
+      <div class="crate-chip">bleep-core<div class="crate-chip-sub">Shared types, error definitions, constants</div></div>
+      <div class="crate-chip">bleep-telemetry<div class="crate-chip-sub">Metrics, tracing, observability</div></div>
+      <div class="crate-chip">bleep-connect-core<div class="crate-chip-sub">Cross-chain coordinator, intent dispatch</div></div>
+      <div class="crate-chip">bleep-connect-types<div class="crate-chip-sub">Cross-chain message types, ABI defs</div></div>
+      <div class="crate-chip">bleep-connect-crypto<div class="crate-chip-sub">Bridge SPHINCS+ binding, STARK transcripts</div></div>
+      <div class="crate-chip">bleep-connect-adapters<div class="crate-chip-sub">Chain-specific adapters (ETH, SOL, COSMOS)</div></div>
+      <div class="crate-chip">bleep-connect-executor<div class="crate-chip-sub">Tier 4 executor auction, slash-bond logic</div></div>
+      <div class="crate-chip">bleep-connect-layer3-zkproof<div class="crate-chip-sub">Tier 3 ZK proof bridge, nullifier store</div></div>
+      <div class="crate-chip">bleep-connect-layer4-instant<div class="crate-chip-sub">Tier 4 instant relay, 200ms execution</div></div>
     </div>
   </div>
 </section>
