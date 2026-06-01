@@ -60,6 +60,71 @@
   );
 }
 
+/* ── HERO TITLE OVERLAY (above canvas) ── */
+.hero-title-overlay{
+  position:absolute;
+  top:0;left:0;right:0;
+  z-index:4;
+  pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding-top:calc(var(--nav-h, 72px) + 36px);
+  text-align:center;
+  opacity:0;
+  animation:rise 1s .05s forwards;
+}
+.hto-eyebrow{
+  font-family:var(--f-mono, monospace);
+  font-size:8.5px;letter-spacing:.32em;text-transform:uppercase;
+  color:rgba(0,229,255,.55);
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:14px;
+}
+.hto-eyebrow::before,.hto-eyebrow::after{
+  content:'';display:block;width:40px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.4));
+}
+.hto-eyebrow::after{
+  background:linear-gradient(90deg,rgba(0,229,255,.4),transparent);
+}
+.hto-title{
+  font-family:var(--f-display, serif);
+  font-size:clamp(38px,5.2vw,86px);
+  line-height:.92;letter-spacing:.01em;
+  color:var(--ink, #e8edf5);
+  text-shadow:0 0 80px rgba(0,229,255,.18),0 2px 40px rgba(0,0,0,.8);
+  margin-bottom:20px;
+}
+.hto-title .hto-brand{
+  display:block;
+  color:var(--q, #00e5ff);
+  -webkit-text-stroke:.5px rgba(0,229,255,.3);
+  text-shadow:0 0 60px rgba(0,229,255,.35),0 0 120px rgba(0,229,255,.1);
+}
+.hto-pillars{
+  display:flex;align-items:center;gap:0;
+  border:1px solid rgba(0,229,255,.14);
+  border-radius:8px;
+  overflow:hidden;
+  backdrop-filter:blur(6px);
+  background:rgba(2,8,18,.45);
+}
+.hto-pillar{
+  padding:9px 22px;
+  border-right:1px solid rgba(0,229,255,.1);
+  font-family:var(--f-mono, monospace);
+  font-size:8px;letter-spacing:.18em;text-transform:uppercase;
+}
+.hto-pillar:last-child{border-right:none}
+.hto-pillar.em{color:var(--emerald, #00ff9d)}
+.hto-pillar.q{color:var(--q, #00e5ff)}
+.hto-pillar.am{color:var(--amber, #f59e0b)}
+.hto-pillar.vi{color:var(--violet, #a855f7)}
+@media(max-width:768px){
+  .hto-title{font-size:clamp(28px,8vw,48px)}
+  .hto-pillars{flex-wrap:wrap;max-width:320px}
+  .hto-pillar{flex:1 0 45%;border-bottom:1px solid rgba(0,229,255,.1)}
+}
+
 /* left bloom */
 .hero-bloom-left{
   position:absolute;top:-20%;left:-10%;z-index:0;pointer-events:none;
@@ -593,6 +658,21 @@
   <div class="hero-vignette"></div>
   <div class="hero-bloom-left"></div>
 
+
+  <!-- ── PROJECT TITLE OVERLAY (above canvas animation) ── -->
+  <div class="hero-title-overlay">
+    <div class="hto-eyebrow">Quantum Trust Network</div>
+    <div class="hto-title">
+      <span class="hto-brand">BLEEP</span>
+      Quantum Trust Network
+    </div>
+    <div class="hto-pillars">
+      <div class="hto-pillar em">Proven Execution</div>
+      <div class="hto-pillar q">Intent Native</div>
+      <div class="hto-pillar am">Quantum Foundation</div>
+      <div class="hto-pillar vi">Constitutional</div>
+    </div>
+  </div>
   <!-- ── LEFT: TEXT CONTENT ── -->
   <div class="hero-left">
 
