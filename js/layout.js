@@ -16,10 +16,10 @@ const NAV_HTML = `
   <ul class="nav-links">
     <li><a href="index.html">Home</a></li>
     <li><a href="technology.html">Technology</a></li>
-    <li><a href="superapp.html">Haven</a></li>
     <li><a href="bridge.html">Bridge</a></li>
     <li><a href="ecosystem.html">Ecosystem</a></li>
     <li><a href="developers.html">Developers</a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/RESEARCH.md" target="_blank" style="color:var(--amber)">Research ↗</a></li>
     <li><a href="team.html">Team</a></li>
     <li><a href="blog.html">Blog</a></li>
   </ul>
@@ -46,10 +46,10 @@ const NAV_HTML = `
 <div class="mobile-menu">
   <a href="index.html">Home</a>
   <a href="technology.html">Technology</a>
-  <a href="superapp.html">Haven App</a>
   <a href="bridge.html">Bridge</a>
   <a href="ecosystem.html">Ecosystem</a>
   <a href="developers.html">Developers</a>
+  <a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/RESEARCH.md" target="_blank">Research ↗</a>
   <a href="team.html">Team</a>
   <a href="blog.html">Blog</a>
   <a href="superapp.html" style="color:#00e5ff;font-weight:500;">Haven App</a>
@@ -67,7 +67,7 @@ const FOOTER_HTML = `
           <span class="nav-logo-wordmark">BLEEP<em>.</em></span>
         </a>
         <p class="footer-brand-desc">
-          The safe haven for digital decentralisation. Post-quantum from genesis — no migration, no liability, no past to protect.
+          A distributed execution environment investigating STARK-based block validity proofs and NIST-finalized post-quantum cryptography from genesis. Every block proven before broadcast. No migration required — by design.
           SPHINCS+ · Kyber-1024 · Winterfell STARK · FIPS 203 · FIPS 205.
         </p>
         <div class="flex gap-3 mt-6" style="flex-wrap:wrap">
