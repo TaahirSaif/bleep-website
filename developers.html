@@ -107,7 +107,7 @@
       <div class="qs-step reveal delay-1">
         <div class="qs-num">2</div>
         <div class="qs-title">Build the Node</div>
-        <p class="qs-desc">Full workspace build. Compiles all 19 crates in dependency order.</p>
+        <p class="qs-desc">Full workspace build. Compiles all 29 crates in dependency order.</p>
         <div class="qs-code">cargo build --workspace --release</div>
       </div>
       <div class="qs-step reveal delay-2">
@@ -310,7 +310,7 @@
         <span class="sdk-lang">🦀</span>
         <div class="sdk-title">Rust SDK</div>
         <div class="sdk-status" style="color:var(--emerald)">Available — Source</div>
-        <p class="sdk-desc">Full workspace source. All 19 crates directly importable as library dependencies via Cargo.</p>
+        <p class="sdk-desc">Full workspace source. All 29 crates directly importable as library dependencies via Cargo.</p>
       </div>
       <div class="sdk-card reveal delay-1">
         <span class="sdk-lang">🟦</span>
@@ -345,6 +345,76 @@
         <div class="flex gap-3 flex-wrap mt-5">
           <span class="badge badge-am">Public Testnet — Phase 3</span>
           <span class="badge badge-q">100K BLEEP Bug Bounty Pool</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" style="padding-top:80px;padding-bottom:120px">
+  <div class="wrap">
+    <style>
+      .research-lane{display:grid;grid-template-columns:1fr 1fr;gap:3px;border:1px solid rgba(255,184,0,.2);border-radius:var(--r-2xl);overflow:hidden}
+      .rl-left{background:linear-gradient(160deg,rgba(255,184,0,.05),var(--depth));padding:56px 52px}
+      .rl-right{background:var(--depth);padding:56px 52px;border-left:1px solid rgba(255,184,0,.15)}
+      .rl-tag{font-family:var(--f-mono);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);background:rgba(255,184,0,.06);border:1px solid rgba(255,184,0,.2);padding:4px 10px;border-radius:4px;margin-bottom:28px;display:inline-block}
+      .rl-h{font-family:var(--f-display);font-size:clamp(36px,3.5vw,52px);line-height:1.05;color:var(--amber);margin-bottom:20px}
+      .rl-body{font-size:14px;color:var(--ink-45);line-height:1.8;margin-bottom:32px}
+      .rl-body strong{color:var(--ink-70)}
+      .rl-finding{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--ink-08)}
+      .rl-finding:last-child{border-bottom:none}
+      .rl-num{font-family:var(--f-display);font-size:32px;color:var(--amber);opacity:.6;line-height:1;min-width:40px}
+      .rl-finding-text{font-size:13px;color:var(--ink-45);line-height:1.7}
+      .rl-finding-text strong{color:var(--ink-70);font-size:13.5px;display:block;margin-bottom:4px}
+      .rl-link{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(255,184,0,.3);background:rgba(255,184,0,.05);padding:13px 22px;border-radius:9px;text-decoration:none;transition:all .2s;margin-top:24px}
+      .rl-link:hover{background:rgba(255,184,0,.1);border-color:var(--amber);transform:translateY(-2px)}
+      @media(max-width:900px){.research-lane{grid-template-columns:1fr}.rl-right{border-left:none;border-top:1px solid rgba(255,184,0,.15)}}
+      @media(max-width:768px){.rl-left,.rl-right{padding:40px 28px}}
+    </style>
+
+    <div class="research-lane reveal">
+      <div class="rl-left">
+        <div class="rl-tag">⚗ Research</div>
+        <div class="rl-h">Open Questions.<br/>Live Data.</div>
+        <p class="rl-body">
+          BLEEP generates empirical data on the practical cost of combining STARK-based execution proofs with NIST-finalized post-quantum primitives in a live consensus environment. If you're evaluating BLEEP for research purposes — including grant applications, academic study, or Ethereum-ecosystem alignment — <strong>RESEARCH.md is the document to read first.</strong>
+        </p>
+        <p class="rl-body">
+          The SPHINCS+ verifier Solidity contract is deployed on Ethereum Sepolia and callable without a trusted operator. Contract address and ABI: <code style="font-family:var(--f-mono);font-size:11.5px;color:var(--amber)">docs/bridge/sepolia_contracts.md</code>
+        </p>
+        <a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/RESEARCH.md" target="_blank" class="rl-link">↗ Read RESEARCH.md on GitHub</a>
+      </div>
+
+      <div class="rl-right">
+        <div class="rl-tag" style="color:var(--ink-45);border-color:var(--ink-08);background:transparent">Open Research Questions</div>
+        <div class="rl-finding">
+          <div class="rl-num">01</div>
+          <div class="rl-finding-text">
+            <strong>STARK proof generation under distributed adversarial conditions</strong>
+            Does the ~850ms average hold under real geographic distribution, hardware heterogeneity, and network jitter at ≥50 validators across ≥6 continents?
+          </div>
+        </div>
+        <div class="rl-finding">
+          <div class="rl-num">02</div>
+          <div class="rl-finding-text">
+            <strong>Hash-based signature aggregation</strong>
+            Can Merkle-based multi-signature schemes reduce the ~204 MB per-block signature overhead by O(log n) while preserving FIPS 205 security assumptions?
+          </div>
+        </div>
+        <div class="rl-finding">
+          <div class="rl-num">03</div>
+          <div class="rl-finding-text">
+            <strong>On-chain PQ signature verification gas costs</strong>
+            What are the gas costs of SPHINCS+ verification in the Sepolia verifier contract, and how do they scale with validator set size at mainnet gas prices?
+          </div>
+        </div>
+        <div class="rl-finding">
+          <div class="rl-num">04</div>
+          <div class="rl-finding-text">
+            <strong>BFT liveness under PQ bandwidth overhead</strong>
+            Does the 49,856-byte SPHINCS+ block signature materially affect BFT liveness at realistic network conditions compared to 64-byte ECDSA signatures?
+          </div>
         </div>
       </div>
     </div>

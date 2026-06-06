@@ -103,9 +103,8 @@
     <div class="eyebrow">Technology</div>
     <h1 class="h1 mb-6">Post-Quantum<br/><span class="q">Architecture.</span></h1>
     <p class="body-lg" style="max-width:620px">
-      SPHINCS+-SHAKE-256f-simple · Kyber-1024/ML-KEM-1024 · Winterfell STARK proofs.
-      29 Rust crates. Security Level 5 on every cryptographically sensitive path.
-      No classical fallback. No trusted setup. No exceptions.
+      BLEEP's cryptographic model was designed once and will not need to be redesigned. NIST-finalized post-quantum primitives at Security Level 5 are the only constructions on any sensitive path. Winterfell STARK block validity proofs require no trusted setup and reduce to hash collision resistance.
+      Every parameter on this page is drawn from the Protocol Version 5 Rust source — not estimates.
     </p>
     <div class="flex gap-4 flex-wrap mt-8">
       <span class="badge badge-q">FIPS 205 · SLH-DSA</span>
@@ -132,8 +131,8 @@
         <div class="param-mini-grid">
           <div class="param-mini"><div class="pm-label">Variant</div><div class="pm-val pm-q">SHAKE-256f-simple</div></div>
           <div class="param-mini"><div class="pm-label">Security Level</div><div class="pm-val pm-q">Level 5 (≥256-bit PQ)</div></div>
-          <div class="param-mini"><div class="pm-label">Public Key</div><div class="pm-val pm-wh">32 bytes</div></div>
-          <div class="param-mini"><div class="pm-label">Signature Size</div><div class="pm-val pm-wh">7,856 bytes</div></div>
+          <div class="param-mini"><div class="pm-label">Public Key</div><div class="pm-val pm-wh">64 bytes</div></div>
+          <div class="param-mini"><div class="pm-label">Signature Size</div><div class="pm-val pm-wh">49,856 bytes</div></div>
         </div>
       </div>
       <div class="crypto-card cc-kyber reveal delay-2">
@@ -236,7 +235,7 @@
         </tbody>
       </table>
       <p style="margin-top:20px;font-family:var(--f-mono);font-size:10px;color:var(--ink-20);letter-spacing:.04em;line-height:1.7;">
-        Sprint 9 internal review across 16,127 lines of Rust in six crates. Independent third-party audit by Trail of Bits / Zellic / OtterSec is active in Phase 2 — see roadmap.
+        Sprint 9 internal review across 16,127 lines of Rust in six crates. The two acknowledged findings (SA-M4 and SA-I2) are documented with full technical rationale in <code style="font-family:var(--f-mono);font-size:11px;color:var(--q)">THREAT_MODEL.md</code> in the repository. Independent third-party audit is active in Phase 2 — findings will be published in full.
       </p>
     </div>
   </div>

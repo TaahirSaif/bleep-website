@@ -112,12 +112,12 @@
     <div class="eyebrow">BLEEP Connect</div>
     <h1 class="h1 mb-6">Four-Tier<br/><span class="q">Cross-Chain Bridge.</span></h1>
     <p class="body-lg" style="max-width:620px">
-      No permanently privileged operator. No trusted multisig key set.
-      From 200ms instant relay to 7-day social consensus — four security tiers,
-      each backed by a different trust model. ETH · BSC · SOL · COSMOS · DOT.
+      No permanently privileged operator. No trusted multisig key set. No structured reference string on any proof path.
+      Tiers 3 and 4 live on Ethereum Sepolia — including a SPHINCS+ verifier Solidity contract callable from the EVM.
+      ETH · BSC · SOL · COSMOS · DOT.
     </p>
     <div class="flex gap-4 flex-wrap mt-8">
-      <span class="badge badge-em badge-live">Tier 4 — Targeting Sepolia</span>
+      <span class="badge badge-em badge-live">Tier 4 — Live on Sepolia</span>
       <span class="badge badge-q">SPHINCS+ Bound STARK Proofs</span>
       <span class="badge badge-am">No Trusted Setup</span>
     </div>
@@ -136,7 +136,7 @@
       <!-- Tier 4 -->
       <div class="tier-card reveal" style="border-color:var(--em-border);">
         <div class="tier-card" style="padding:0;border:none;background:transparent;box-shadow:none;">
-          <div class="tier-live-badge">Planned · Sepolia</div>
+          <div class="tier-live-badge" style="background:rgba(0,255,157,.08);border-color:rgba(0,255,157,.25);color:var(--emerald)">● Live · Sepolia</div>
         </div>
         <div class="tier-num">Tier 4</div>
         <div class="tier-name">Instant</div>
@@ -158,7 +158,7 @@
 
       <!-- Tier 3 -->
       <div class="tier-card reveal delay-1">
-        <div class="tier-planned-badge">Planned · Sepolia</div>
+        <div class="tier-planned-badge" style="background:rgba(0,255,157,.08);border-color:rgba(0,255,157,.25);color:var(--emerald)">● Live · Sepolia</div>
         <div class="tier-num">Tier 3</div>
         <div class="tier-name">ZK Proof</div>
         <div class="tier-latency">10 – 30s</div>
@@ -168,7 +168,7 @@
           <div class="tier-feat">SPHINCS+-bound Winterfell STARK commitments</div>
           <div class="tier-feat">Batches up to 32 cross-chain intents per proof</div>
           <div class="tier-feat">ProofVerifier checks PQ public key + STARK proof</div>
-          <div class="tier-feat">No structured reference string or MPC ceremony</div>
+          <div class="tier-feat">No structured reference string or MPC ceremony. SPHINCS+ verifier Solidity contract deployed on Sepolia — callable from EVM without trusted operator</div>
         </div>
         <div class="tier-params">
           <div class="tp-row"><span class="tp-label">Latency</span><span class="tp-val">10 – 30s</span></div>
