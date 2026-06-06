@@ -117,6 +117,16 @@
 
 <hr class="rule z"/>
 
+<!-- ARCHITECTURE DIAGRAM -->
+<section class="sec z" id="architecture">
+  <div class="wrap">
+    <div class="eyebrow reveal">System Architecture</div>
+    <h2 class="h2 mb-4 reveal">29 Crates.<br/><span class="q">Seven Subsystem Layers.</span></h2>
+    <p class="body mb-10 reveal" style="max-width:640px">The dependency graph is acyclic, enforced at build time. A vulnerability in the networking layer cannot directly access private key material. Each subsystem owns exactly one responsibility.</p>
+    <div class="reveal delay-1" data-diagram="arch-stack"></div>
+  </div>
+</section>
+
 <!-- CRYPTOGRAPHIC PRIMITIVES -->
 <section class="sec z" id="cryptography">
   <div class="wrap">
@@ -164,6 +174,16 @@
 </section>
 
 <hr class="rule z"/>
+
+<!-- STARK PIPELINE -->
+<section class="sec z" id="stark-pipeline">
+  <div class="wrap">
+    <div class="eyebrow reveal">Proof Pipeline</div>
+    <h2 class="h2 mb-4 reveal">Block Validity Proof.<br/><span class="q">Generated Before Broadcast.</span></h2>
+    <p class="body mb-10 reveal" style="max-width:640px">Every block travels through this pipeline before any validator casts a vote. The STARK proof is the gate — without it, the block is not broadcast. Block correctness is a mathematical invariant, not a social assumption.</p>
+    <div class="reveal delay-1" data-diagram="stark-pipeline"></div>
+  </div>
+</section>
 
 <!-- PQ BOUNDARY -->
 <section class="sec-sm z">
@@ -306,8 +326,33 @@
   </div>
 </section>
 
+<hr class="rule z"/>
+
+<!-- VM ROUTER -->
+<section class="sec z" id="vm-router">
+  <div class="wrap">
+    <div class="eyebrow reveal">Execution Model</div>
+    <h2 class="h2 mb-4 reveal">7-Tier Intent Router.<br/><span class="q">Callers Express Outcomes, Not Instructions.</span></h2>
+    <p class="body mb-10 reveal" style="max-width:640px">The Router (Tier 2) determines which execution engine handles each intent automatically. Native BLEEP operations cost no gas. EVM contracts run with Ethereum gas semantics. WASM contracts use configurable fuel metering. Each tier is fully isolated.</p>
+    <div class="reveal delay-1" data-diagram="vm-router"></div>
+  </div>
+</section>
+
+<hr class="rule z"/>
+
+<!-- CONSENSUS FLOW -->
+<section class="sec z" id="consensus">
+  <div class="wrap">
+    <div class="eyebrow reveal">Consensus Pipeline</div>
+    <h2 class="h2 mb-4 reveal">Block Production<br/><span class="q">to Irreversible Finality.</span></h2>
+    <p class="body mb-10 reveal" style="max-width:640px">Four deterministic phases. STARK proof generation sits within the slot budget on reference hardware. Finality is irreversible — once >6,667 bps of staked supply has precommitted, no reorg is possible at any depth.</p>
+    <div class="reveal delay-1" data-diagram="consensus-flow"></div>
+  </div>
+</section>
+
 <div id="footer-inject"></div>
 <script src="js/layout.js"></script>
 <script src="js/global.js"></script>
+<script src="js/diagrams.js"></script>
 </body>
 </html>

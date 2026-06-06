@@ -1174,6 +1174,29 @@
 
 <hr class="rule z"/>
 
+<!-- SYSTEM ARCHITECTURE — INDEX -->
+<section class="sec z" id="architecture-overview">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="eyebrow">System Architecture</div>
+        <h2 class="h2">Seven Layers.<br/><span class="q">Acyclic Dependencies.</span></h2>
+      </div>
+      <div class="reveal delay-2" style="display:flex;align-items:flex-end">
+        <p class="body-lg">29 Rust crates organized into seven subsystem layers. The dependency graph is enforced at build time — a vulnerability in networking cannot directly access private key material. Each crate has exactly one responsibility.</p>
+      </div>
+    </div>
+    <div class="reveal delay-2" data-diagram="arch-stack" style="margin-top:48px"></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:32px;flex-wrap:wrap" class="reveal delay-3">
+      <a href="technology.html" class="btn btn-outline" style="font-size:13px;padding:12px 22px">Full Architecture →</a>
+      <a href="https://github.com/BleepEcosystem/BLEEP-v1" target="_blank" class="btn btn-ghost" style="font-size:13px;padding:12px 22px">View Source</a>
+    </div>
+  </div>
+</section>
+
+
+<hr class="rule z"/>
+
 <!-- ═══ THREAT ════════════════════════════════════════════════ -->
 <section class="sec z">
   <div class="wrap">
@@ -1531,6 +1554,7 @@
 <div id="footer-inject"></div>
 <script src="js/layout.js"></script>
 <script src="js/global.js"></script>
+<script src="js/diagrams.js"></script>
 <script>
 /* ── PAGE-SPECIFIC JS ───────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
