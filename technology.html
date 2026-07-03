@@ -4,355 +4,356 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>BLEEP · Technology — Post-Quantum Architecture</title>
-<meta name="description" content="SPHINCS+, Kyber-1024, Winterfell STARK. 29 Rust crates. Security Level 5. Internal security audit complete. The full technical architecture of the BLEEP Quantum Trust Network."/>
+<meta name="description" content="SPHINCS+, Kyber-1024, and Winterfell STARK — the cryptographic model, 7-tier intent VM, and consensus pipeline behind BLEEP Protocol Version 5."/>
 <link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
 <meta name="theme-color" content="#00e5ff"/>
-<link rel="stylesheet" href="css/global.css"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700;900&display=swap">
 <style>
-
-/* CRYPTO CARDS */
-.crypto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-.crypto-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:36px;position:relative;overflow:hidden;transition:transform .3s var(--smooth),border-color .3s;cursor:none;}
-.crypto-card:hover{transform:translateY(-5px);}
-.crypto-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
-.cc-sphincs{border-color:var(--q-border2);}
-.cc-sphincs::before{background:linear-gradient(90deg,var(--q),rgba(0,229,255,.15));}
-.cc-sphincs:hover{border-color:rgba(0,229,255,.35);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(0,229,255,.08);}
-.cc-kyber{border-color:var(--am-border);}
-.cc-kyber::before{background:linear-gradient(90deg,var(--amber),rgba(255,184,0,.15));}
-.cc-kyber:hover{border-color:rgba(255,184,0,.4);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(255,184,0,.08);}
-.cc-stark{border-color:var(--em-border);}
-.cc-stark::before{background:linear-gradient(90deg,var(--emerald),rgba(0,255,157,.15));}
-.cc-stark:hover{border-color:rgba(0,255,157,.4);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(0,255,157,.08);}
-.crypto-standard{display:inline-block;font-family:var(--f-mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border-radius:4px;margin-bottom:16px;}
-.std-q{color:var(--q);background:var(--q-ghost);border:1px solid var(--q-border);}
-.std-am{color:var(--amber);background:var(--am-ghost);border:1px solid var(--am-border);}
-.std-em{color:var(--emerald);background:var(--em-ghost);border:1px solid var(--em-border);}
-.crypto-name{font-family:var(--f-display);font-size:26px;color:var(--ink);margin-bottom:6px;letter-spacing:.01em;}
-.crypto-assumption{font-family:var(--f-mono);font-size:10px;color:var(--ink-20);letter-spacing:.04em;line-height:1.5;margin-bottom:18px;}
-.crypto-desc{font-size:13.5px;color:var(--ink-45);line-height:1.7;margin-bottom:24px;}
-.param-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.param-mini{background:var(--panel);border-radius:8px;padding:11px 14px;}
-.pm-label{font-family:var(--f-mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-20);margin-bottom:4px;}
-.pm-val{font-family:var(--f-mono);font-size:12.5px;font-weight:500;}
-.pm-q{color:var(--q);}
-.pm-am{color:var(--amber);}
-.pm-em{color:var(--emerald);}
-.pm-wh{color:var(--ink);}
-
-/* PQ BOUNDARY */
-.boundary-card{background:var(--depth);border:1px solid var(--q-border2);border-radius:var(--r-xl);padding:44px;position:relative;overflow:hidden;}
-.boundary-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent);}
-.boundary-items{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px;}
-.bi{background:var(--q-ghost);border:1px solid var(--q-border);border-radius:10px;padding:16px 18px;display:flex;align-items:flex-start;gap:10px;transition:background .2s;}
-.bi:hover{background:rgba(0,229,255,.1);}
-.bi-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
-.bi-text{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-45);line-height:1.5;}
-.bi-prim{font-size:11.5px;font-weight:500;color:var(--q);display:block;margin-bottom:3px;}
-
-/* AUDIT */
-.audit-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px;}
-.audit-stat{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:28px;text-align:center;}
-.audit-stat-num{font-family:var(--f-display);font-size:52px;line-height:1;margin-bottom:6px;}
-.audit-stat-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-20);}
-.findings-table{width:100%;border-collapse:collapse;border:1px solid var(--q-border);border-radius:var(--r-lg);overflow:hidden;}
-.findings-table th{background:var(--panel);padding:14px 20px;font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-20);text-align:left;}
-.findings-table td{padding:13px 20px;font-family:var(--f-mono);font-size:12px;border-top:1px solid var(--q-border);color:var(--ink-45);}
-.findings-table tr:hover td{background:var(--q-ghost);}
-.sev-critical{color:var(--crimson);}
-.sev-high{color:var(--amber);}
-.sev-medium{color:#f97316;}
-.sev-low{color:var(--emerald);}
-.sev-info{color:var(--ink-45);}
-
-/* ADVERSARIAL */
-.adv-list{display:flex;flex-direction:column;gap:10px;}
-.adv-row{display:grid;grid-template-columns:240px 1fr 80px;background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r);overflow:hidden;transition:border-color .2s,transform .2s;cursor:none;}
-.adv-row:hover{border-color:var(--q-border2);transform:translateX(3px);}
-.adv-scenario{padding:16px 20px;font-family:var(--f-mono);font-size:11.5px;font-weight:500;color:var(--ink);border-right:1px solid var(--q-border);display:flex;align-items:center;}
-.adv-result{padding:16px 20px;font-size:13px;color:var(--ink-45);display:flex;align-items:center;border-right:1px solid var(--q-border);}
-.adv-pass{padding:16px 14px;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:10px;font-weight:500;letter-spacing:.08em;color:var(--emerald);}
-
-/* CRATES */
-.crates-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
-.crate-chip{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r);padding:14px 16px;font-family:var(--f-mono);font-size:11px;color:var(--q);transition:background .2s,border-color .2s;cursor:none;}
-.crate-chip:hover{background:var(--q-ghost);border-color:var(--q-border2);}
-.crate-chip-sub{font-size:9.5px;color:var(--ink-20);margin-top:3px;}
-
-@media(max-width:1024px){
-  .crypto-grid{grid-template-columns:1fr 1fr;}
-  .boundary-items{grid-template-columns:1fr 1fr;}
-  .audit-stats{grid-template-columns:1fr 1fr;}
-  .adv-row{grid-template-columns:1fr 1fr 60px;}
-  .crates-grid{grid-template-columns:1fr 1fr 1fr;}
+:root{
+  --void:#000408; --abyss:#02060d; --depth:#040c18; --panel:#061524;
+  --q:#00e5ff; --q2:#00b8d9; --q-ghost:rgba(0,229,255,.06); --q-border:rgba(0,229,255,.16); --q-border2:rgba(0,229,255,.3);
+  --emerald:#00ff9d; --em-ghost:rgba(0,255,157,.07); --em-border:rgba(0,255,157,.2);
+  --amber:#ffb800; --am-ghost:rgba(255,184,0,.07); --am-border:rgba(255,184,0,.2);
+  --violet:#a855f7; --vi-ghost:rgba(168,85,247,.07); --vi-border:rgba(168,85,247,.2);
+  --ink:#f0f6ff; --ink-70:rgba(240,246,255,.7); --ink-45:rgba(240,246,255,.45); --ink-20:rgba(240,246,255,.15);
+  --f-display:'Bebas Neue',sans-serif; --f-serif:'Instrument Serif',serif; --f-sans:'Outfit',sans-serif; --f-mono:'DM Mono',monospace;
+  --max-w:1280px; --smooth:cubic-bezier(.23,1,.32,1);
 }
-@media(max-width:768px){
-  .crypto-grid{grid-template-columns:1fr;}
-  .boundary-items{grid-template-columns:1fr;}
-  .crates-grid{grid-template-columns:1fr 1fr;}
-  .adv-row{grid-template-columns:1fr 60px;}
-  .adv-result{display:none;}
-}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--ink);font-family:var(--f-sans);overflow-x:hidden;line-height:1.5}
+.wrap{max-width:var(--max-w);margin:0 auto;padding:0 32px}
+a{color:inherit;text-decoration:none}
+code{font-family:var(--f-mono)}
+::selection{background:var(--q);color:#000}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:20px 40px;background:rgba(0,4,8,.9);backdrop-filter:blur(6px);border-bottom:1px solid var(--q-border)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:22px;letter-spacing:.04em}
+.nav-logo em{color:var(--q);font-style:normal}
+.nav-links{display:flex;gap:30px;list-style:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-70)}
+.nav-links a:hover,.nav-links a.active{color:var(--q)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-status{display:flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--emerald);text-transform:uppercase;border:1px solid var(--em-border);padding:6px 12px;border-radius:20px}
+.nav-status i{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-nav{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:9px 18px;border-radius:8px;border:1px solid var(--q-border);color:var(--q)}
+@media(max-width:900px){.nav-links{display:none}.nav-status{display:none}}
+
+.pagehero{position:relative;padding:170px 0 90px;overflow:hidden}
+#boundary-canvas{position:absolute;inset:0;z-index:0;opacity:.55}
+.pagehero-inner{position:relative;z-index:2}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--q);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--q)}
+h1.htitle,h2.htitle{font-family:var(--f-display);font-size:clamp(38px,6vw,80px);line-height:.95;letter-spacing:.01em;margin-bottom:20px}
+.lede{font-size:17px;color:var(--ink-70);max-width:640px;line-height:1.7}
+.section-head{max-width:760px;margin-bottom:60px}
+section{position:relative;padding:110px 0}
+
+/* ═══ CRYPTO 3D FLIP CARDS ═══ */
+.crypto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:960px){.crypto-grid{grid-template-columns:1fr}}
+.flip-stage{perspective:1600px;height:380px}
+.flip-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s var(--smooth)}
+.flip-stage:hover .flip-card{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:32px;border:1px solid var(--fc-border,var(--q-border));
+  background:linear-gradient(160deg,var(--fc-ghost,var(--q-ghost)),transparent 65%)}
+.flip-back{transform:rotateY(180deg);background:var(--panel);display:flex;flex-direction:column;justify-content:center}
+.crypto-standard{display:inline-block;font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:4px 11px;border-radius:4px;color:var(--fc-c,var(--q));background:var(--fc-ghost,var(--q-ghost));border:1px solid var(--fc-border,var(--q-border))}
+.crypto-name{font-family:var(--f-display);font-size:30px;margin:18px 0 8px;letter-spacing:.01em}
+.crypto-assumption{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-45);line-height:1.6;margin-bottom:18px}
+.crypto-desc{font-size:13.5px;color:var(--ink-70);line-height:1.7}
+.flip-hint{position:absolute;bottom:20px;right:26px;font-family:var(--f-mono);font-size:9.5px;color:var(--ink-45);letter-spacing:.1em;text-transform:uppercase}
+.param-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.param-mini{background:rgba(255,255,255,.03);border-radius:8px;padding:12px 14px}
+.pm-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-45);margin-bottom:5px}
+.pm-val{font-family:var(--f-mono);font-size:13px;font-weight:500;color:var(--fc-c,var(--q))}
+.cc-sphincs{--fc-c:var(--q);--fc-border:var(--q-border2);--fc-ghost:var(--q-ghost)}
+.cc-kyber{--fc-c:var(--amber);--fc-border:var(--am-border);--fc-ghost:var(--am-ghost)}
+.cc-stark{--fc-c:var(--emerald);--fc-border:var(--em-border);--fc-ghost:var(--em-ghost)}
+
+/* ═══ PQ BOUNDARY ═══ */
+.boundary-card{background:var(--depth);border:1px solid var(--q-border2);border-radius:24px;padding:48px;position:relative;overflow:hidden;margin-top:20px}
+.boundary-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent)}
+.boundary-cols{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media(max-width:800px){.boundary-cols{grid-template-columns:1fr}}
+.boundary-cols h4{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
+.bi-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ink-20);font-size:13.5px}
+.bi-row:last-child{border-bottom:none}
+.bi-row.present{color:var(--emerald)}
+.bi-row.absent{color:var(--ink-45);text-decoration:line-through;text-decoration-color:rgba(240,246,255,.2)}
+
+/* ═══ VM TIERS — 3D isometric pipeline ═══ */
+.tier-stage{perspective:1800px;padding:30px 0 10px}
+.tier-track{transform-style:preserve-3d;transform:rotateX(46deg) rotateZ(-32deg);width:340px;margin:0 auto}
+.tier-block{position:relative;height:56px;margin-bottom:12px;border-radius:8px;border:1px solid var(--tc-border,var(--q-border));
+  background:linear-gradient(135deg,var(--tc-ghost,var(--q-ghost)),transparent);
+  display:flex;align-items:center;gap:10px;padding:0 16px;box-shadow:0 20px 40px rgba(0,0,0,.55);transition:transform .3s}
+.tier-block:hover{transform:translateZ(26px)}
+.tier-num{font-family:var(--f-mono);font-size:10px;color:var(--tc-c,var(--q));opacity:.7}
+.tier-label{font-family:var(--f-mono);font-size:11.5px;color:var(--tc-c,var(--q))}
+.tier-list{display:flex;flex-direction:column}
+.tier-row{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--ink-20)}
+.tier-row:first-child{border-top:1px solid var(--ink-20)}
+.tier-badge{font-family:var(--f-mono);font-size:11px;color:var(--tc-c,var(--q));width:26px;flex-shrink:0;padding-top:2px}
+.tier-row h4{font-size:14.5px;font-weight:600;margin-bottom:4px}
+.tier-row p{font-size:12.5px;color:var(--ink-45)}
+.vm-wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:60px;align-items:center}
+@media(max-width:900px){.vm-wrap{grid-template-columns:1fr}}
+
+/* ═══ CONSENSUS PIPELINE — 3D flow ═══ */
+.pipeline{display:flex;gap:0;overflow-x:auto;padding:40px 0 20px;perspective:1200px}
+.pstep{flex:0 0 200px;padding:26px 20px;margin-right:18px;border-radius:14px;border:1px solid var(--ink-20);
+  background:linear-gradient(160deg,rgba(255,255,255,.03),transparent 65%);transform-style:preserve-3d;transition:transform .3s var(--smooth)}
+.pstep:hover{transform:rotateY(-10deg) translateZ(14px);border-color:var(--q)}
+.pstep b{font-family:var(--f-mono);font-size:10px;color:var(--q);letter-spacing:.08em}
+.pstep h4{font-size:15px;margin:10px 0 8px;font-weight:600}
+.pstep p{font-size:12px;color:var(--ink-45);line-height:1.6}
+.pstep-arrow{display:flex;align-items:center;color:var(--ink-20);font-size:20px;padding:0 4px}
+
+/* ═══ AUDIT TABLE ═══ */
+.audit-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--ink-20);border:1px solid var(--ink-20);border-radius:14px;overflow:hidden;margin-top:20px}
+@media(max-width:800px){.audit-grid{grid-template-columns:repeat(2,1fr)}}
+.audit-cell{background:var(--void);padding:24px 18px;text-align:center}
+.audit-cell b{display:block;font-family:var(--f-mono);font-size:26px;color:var(--emerald)}
+.audit-cell span{display:block;font-size:11px;color:var(--ink-45);margin-top:8px;text-transform:uppercase;letter-spacing:.06em}
+
+footer{border-top:1px solid var(--ink-20);padding:60px 0 30px;margin-top:60px}
+.footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--f-mono);font-size:11px;color:var(--ink-45)}
 </style>
 </head>
 <body>
-<div id="nav-inject"></div>
 
-<section class="page-hero z">
+<nav>
+  <a href="index.html" class="nav-logo">BLEEP<em>.</em></a>
+  <ul class="nav-links">
+    <li><a href="technology.html" class="active">Technology</a></li>
+    <li><a href="bridge.html">Bridge</a></li>
+    <li><a href="ecosystem.html">Ecosystem</a></li>
+    <li><a href="developers.html">Developers</a></li>
+    <li><a href="team.html">Team</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-status"><i></i>Pre-Testnet</div>
+    <a href="whitepaper.pdf" target="_blank" class="btn-nav">Whitepaper</a>
+  </div>
+</nav>
+
+<section class="pagehero">
+  <canvas id="boundary-canvas"></canvas>
+  <div class="wrap pagehero-inner">
+    <div class="eyebrow">Technology · Protocol Version 5</div>
+    <h1 class="htitle">Every sensitive path is<br/><span style="color:var(--q)">post-quantum, by construction.</span></h1>
+    <p class="lede">No classical public-key primitive on any cryptographically sensitive path. No trusted setup ceremony for any proof system. Security Level 5 from block zero.</p>
+  </div>
+</section>
+
+<!-- ═══ CRYPTO ═══ -->
+<section>
   <div class="wrap">
-    <div class="eyebrow">Technology</div>
-    <h1 class="h1 mb-6">Post-Quantum<br/><span class="q">Architecture.</span></h1>
-    <p class="body-lg" style="max-width:620px">
-      BLEEP's cryptographic model was designed once and will not need to be redesigned. NIST-finalized post-quantum primitives at Security Level 5 are the only constructions on any sensitive path. Winterfell STARK block validity proofs require no trusted setup and reduce to hash collision resistance.
-      Every parameter on this page is drawn from the Protocol Version 5 Rust source — not estimates.
-    </p>
-    <div class="flex gap-4 flex-wrap mt-8">
-      <span class="badge badge-q">FIPS 205 · SLH-DSA</span>
-      <span class="badge badge-am">FIPS 203 · ML-KEM</span>
-      <span class="badge badge-em">Winterfell STARK</span>
-      <span class="badge badge-q">Security Level 5</span>
+    <div class="section-head">
+      <div class="eyebrow">Cryptographic Model</div>
+      <h2 class="htitle">Three primitives.<br/>Zero classical fallback.</h2>
+      <p class="lede">Hover a card to flip it — front shows the standard, back shows the wired parameters.</p>
     </div>
-  </div>
-</section>
-
-<hr class="rule z"/>
-
-<!-- ARCHITECTURE DIAGRAM -->
-<section class="sec z" id="architecture">
-  <div class="wrap">
-    <div class="eyebrow reveal">System Architecture</div>
-    <h2 class="h2 mb-4 reveal">29 Crates.<br/><span class="q">Seven Subsystem Layers.</span></h2>
-    <p class="body mb-10 reveal" style="max-width:640px">The dependency graph is acyclic, enforced at build time. A vulnerability in the networking layer cannot directly access private key material. Each subsystem owns exactly one responsibility.</p>
-    <div class="reveal delay-1" data-diagram="arch-stack"></div>
-  </div>
-</section>
-
-<!-- CRYPTOGRAPHIC PRIMITIVES -->
-<section class="sec z" id="cryptography">
-  <div class="wrap">
-    <div class="eyebrow reveal">Cryptographic Primitives</div>
-    <h2 class="h2 mb-12 reveal">The Post-Quantum<br/><span class="q">Boundary.</span></h2>
     <div class="crypto-grid">
-      <div class="crypto-card cc-sphincs reveal">
-        <span class="crypto-standard std-q">FIPS 205 · SLH-DSA</span>
-        <div class="crypto-name">SPHINCS+</div>
-        <div class="crypto-assumption">Security: One-wayness of SHAKE-256 (hash-based)</div>
-        <p class="crypto-desc">Stateless hash-based signature scheme. Used for transaction signing, block signing, and P2P message authentication. Shor's algorithm provides zero advantage against hash preimage hardness.</p>
-        <div class="param-mini-grid">
-          <div class="param-mini"><div class="pm-label">Variant</div><div class="pm-val pm-q">SHAKE-256f-simple</div></div>
-          <div class="param-mini"><div class="pm-label">Security Level</div><div class="pm-val pm-q">Level 5 (≥256-bit PQ)</div></div>
-          <div class="param-mini"><div class="pm-label">Public Key</div><div class="pm-val pm-wh">64 bytes</div></div>
-          <div class="param-mini"><div class="pm-label">Signature Size</div><div class="pm-val pm-wh">49,856 bytes</div></div>
+      <div class="flip-stage"><div class="flip-card">
+        <div class="flip-face cc-sphincs">
+          <span class="crypto-standard">FIPS 205 · SLH-DSA</span>
+          <div class="crypto-name">SPHINCS+‑SHAKE‑256f‑simple</div>
+          <div class="crypto-assumption">One-wayness of SHAKE-256 (hash-based)</div>
+          <p class="crypto-desc">Transaction signing, block signing, P2P message authentication. Security Level 5 — ≥256-bit post-quantum security, stateless.</p>
+          <div class="flip-hint">Hover for params →</div>
+        </div>
+        <div class="flip-face flip-back cc-sphincs">
+          <div class="param-mini-grid">
+            <div class="param-mini"><div class="pm-label">Public Key</div><div class="pm-val">64 bytes</div></div>
+            <div class="param-mini"><div class="pm-label">Secret Key</div><div class="pm-val">128 bytes</div></div>
+            <div class="param-mini"><div class="pm-label">Signature</div><div class="pm-val">49,856 bytes</div></div>
+            <div class="param-mini"><div class="pm-label">Crate</div><div class="pm-val">pqcrypto-sphincsplus v0.7.2</div></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="flip-stage"><div class="flip-card">
+        <div class="flip-face cc-kyber">
+          <span class="crypto-standard">FIPS 203 · ML-KEM</span>
+          <div class="crypto-name">Kyber‑1024 / ML‑KEM‑1024</div>
+          <div class="crypto-assumption">Hardness of Module-LWE (lattice-based)</div>
+          <p class="crypto-desc">Validator binding, peer key encapsulation, wallet key management, onion routing. Security Level 5.</p>
+          <div class="flip-hint">Hover for params →</div>
+        </div>
+        <div class="flip-face flip-back cc-kyber">
+          <div class="param-mini-grid">
+            <div class="param-mini"><div class="pm-label">Public Key</div><div class="pm-val">1,568 bytes</div></div>
+            <div class="param-mini"><div class="pm-label">Secret Key</div><div class="pm-val">3,168 bytes</div></div>
+            <div class="param-mini"><div class="pm-label">Output</div><div class="pm-val">1,568B ct + 32B secret</div></div>
+            <div class="param-mini"><div class="pm-label">Crate</div><div class="pm-val">pqcrypto-kyber v0.8.1</div></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="flip-stage"><div class="flip-card">
+        <div class="flip-face cc-stark">
+          <span class="crypto-standard">FRI-based · Transparent</span>
+          <div class="crypto-name">Winterfell STARK</div>
+          <div class="crypto-assumption">Reduces to collision resistance of BLAKE3 / SHA3-256</div>
+          <p class="crypto-desc">Block validity proofs and cross-chain bridge proofs. No trusted setup ceremony required for any proof system.</p>
+          <div class="flip-hint">Hover for params →</div>
+        </div>
+        <div class="flip-face flip-back cc-stark">
+          <div class="param-mini-grid">
+            <div class="param-mini"><div class="pm-label">Trace Width</div><div class="pm-val">48 columns</div></div>
+            <div class="param-mini"><div class="pm-label">Generation</div><div class="pm-val">~850ms</div></div>
+            <div class="param-mini"><div class="pm-label">Verification</div><div class="pm-val">~12ms</div></div>
+            <div class="param-mini"><div class="pm-label">Slot Budget</div><div class="pm-val">3,000ms</div></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="boundary-card">
+      <h3 style="font-family:var(--f-display);font-size:24px;margin-bottom:20px">Post-Quantum Boundary</h3>
+      <div class="boundary-cols">
+        <div>
+          <h4 style="color:var(--emerald)">Secured Paths</h4>
+          <div class="bi-row present">Transaction signing — SPHINCS+</div>
+          <div class="bi-row present">Block signing — SPHINCS+</div>
+          <div class="bi-row present">Peer key exchange — Kyber-1024</div>
+          <div class="bi-row present">Block validity — Winterfell STARK</div>
+          <div class="bi-row present">Bridge commitments — SPHINCS+-bound STARK</div>
+        </div>
+        <div>
+          <h4 style="color:var(--ink-45)">Absent Classical Primitives</h4>
+          <div class="bi-row absent">RSA — not present</div>
+          <div class="bi-row absent">ECDSA / secp256k1 — not present</div>
+          <div class="bi-row absent">Pairing-based SNARKs / trusted setup — not present</div>
+          <div class="bi-row absent">Ed25519 on sensitive paths — inactive under quantum flag</div>
         </div>
       </div>
-      <div class="crypto-card cc-kyber reveal delay-2">
-        <span class="crypto-standard std-am">FIPS 203 · ML-KEM</span>
-        <div class="crypto-name">Kyber-1024</div>
-        <div class="crypto-assumption">Security: Hardness of Module-LWE (lattice-based)</div>
-        <p class="crypto-desc">Lattice-based key encapsulation mechanism. Used for validator binding, peer KEM channel establishment, and wallet key management. No known quantum speedup against MLWE.</p>
-        <div class="param-mini-grid">
-          <div class="param-mini"><div class="pm-label">Variant</div><div class="pm-val pm-am">ML-KEM-1024</div></div>
-          <div class="param-mini"><div class="pm-label">Security Level</div><div class="pm-val pm-am">Level 5 (≥256-bit PQ)</div></div>
-          <div class="param-mini"><div class="pm-label">Public Key</div><div class="pm-val pm-wh">1,568 bytes</div></div>
-          <div class="param-mini"><div class="pm-label">Ciphertext</div><div class="pm-val pm-wh">1,568 bytes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ VM TIERS ═══ -->
+<section style="background:var(--depth)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Execution Model</div>
+      <h2 class="htitle">7-tier intent dispatch</h2>
+      <p class="lede">Callers declare outcomes. The Router determines how it executes, selecting the optimal engine automatically.</p>
+    </div>
+    <div class="vm-wrap">
+      <div class="tier-stage">
+        <div class="tier-track">
+          <div class="tier-block" style="--tc-c:var(--q);--tc-border:var(--q-border);--tc-ghost:var(--q-ghost)"><span class="tier-num">01</span><span class="tier-label">Native BLEEP</span></div>
+          <div class="tier-block" style="--tc-c:var(--emerald);--tc-border:var(--em-border);--tc-ghost:var(--em-ghost)"><span class="tier-num">02</span><span class="tier-label">Router</span></div>
+          <div class="tier-block" style="--tc-c:var(--amber);--tc-border:var(--am-border);--tc-ghost:var(--am-ghost)"><span class="tier-num">03</span><span class="tier-label">EVM (revm)</span></div>
+          <div class="tier-block" style="--tc-c:var(--violet);--tc-border:var(--vi-border);--tc-ghost:var(--vi-ghost)"><span class="tier-num">04</span><span class="tier-label">WASM (Wasmer)</span></div>
+          <div class="tier-block" style="--tc-c:var(--q);--tc-border:var(--q-border);--tc-ghost:var(--q-ghost)"><span class="tier-num">05</span><span class="tier-label">STARK (Winterfell)</span></div>
+          <div class="tier-block" style="--tc-c:var(--emerald);--tc-border:var(--em-border);--tc-ghost:var(--em-ghost)"><span class="tier-num">06</span><span class="tier-label">AI-Advised</span></div>
+          <div class="tier-block" style="--tc-c:var(--amber);--tc-border:var(--am-border);--tc-ghost:var(--am-ghost)"><span class="tier-num">07</span><span class="tier-label">Cross-Chain</span></div>
         </div>
       </div>
-      <div class="crypto-card cc-stark reveal delay-3">
-        <span class="crypto-standard std-em">Winterfell · STARK</span>
-        <div class="crypto-name">STARK Proofs</div>
-        <div class="crypto-assumption">Security: Collision resistance of BLAKE3 (hash-based, FRI)</div>
-        <p class="crypto-desc">Transparent, post-quantum zero-knowledge proofs requiring no trusted setup. Used for block validity proofs and cross-chain bridge verification. 48-column execution trace over f128 field.</p>
-        <div class="param-mini-grid">
-          <div class="param-mini"><div class="pm-label">Proof Gen (avg)</div><div class="pm-val pm-em">~850 ms</div></div>
-          <div class="param-mini"><div class="pm-label">Verification (avg)</div><div class="pm-val pm-em">~12 ms</div></div>
-          <div class="param-mini"><div class="pm-label">Trusted Setup</div><div class="pm-val pm-em">None required</div></div>
-          <div class="param-mini"><div class="pm-label">Trace Columns</div><div class="pm-val pm-wh">48</div></div>
-        </div>
+      <div class="tier-list">
+        <div class="tier-row"><div class="tier-badge">01</div><div><h4>Native BLEEP</h4><p>Transfer, stake, unstake, governance vote. No gas.</p></div></div>
+        <div class="tier-row"><div class="tier-badge">02</div><div><h4>Router</h4><p>Intent parsing, engine selection, circuit breakers. Validation only.</p></div></div>
+        <div class="tier-row"><div class="tier-badge">03</div><div><h4>EVM (revm)</h4><p>Ethereum-compatible Solidity contracts. Ethereum gas semantics.</p></div></div>
+        <div class="tier-row"><div class="tier-badge">04</div><div><h4>WASM (Wasmer)</h4><p>WASM contracts on the Cranelift backend. Configurable fuel metering.</p></div></div>
+        <div class="tier-row"><div class="tier-badge">05</div><div><h4>STARK (Winterfell)</h4><p>ZK execution, public input verification. Fixed cost per verifier op.</p></div></div>
+        <div class="tier-row"><div class="tier-badge">06</div><div><h4>AI-Advised</h4><p>Constraint validation — advisory, off-chain only. Deterministic; no gas; never touches state directly.</p></div></div>
+        <div class="tier-row" style="border-bottom:none"><div class="tier-badge">07</div><div><h4>Cross-Chain</h4><p>BLEEP Connect Tier 4 instant intent dispatch. Protocol fee in bps.</p></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<hr class="rule z"/>
-
-<!-- STARK PIPELINE -->
-<section class="sec z" id="stark-pipeline">
+<!-- ═══ CONSENSUS PIPELINE ═══ -->
+<section>
   <div class="wrap">
-    <div class="eyebrow reveal">Proof Pipeline</div>
-    <h2 class="h2 mb-4 reveal">Block Validity Proof.<br/><span class="q">Generated Before Broadcast.</span></h2>
-    <p class="body mb-10 reveal" style="max-width:640px">Every block travels through this pipeline before any validator casts a vote. The STARK proof is the gate — without it, the block is not broadcast. Block correctness is a mathematical invariant, not a social assumption.</p>
-    <div class="reveal delay-1" data-diagram="stark-pipeline"></div>
-  </div>
-</section>
-
-<!-- PQ BOUNDARY -->
-<section class="sec-sm z">
-  <div class="wrap">
-    <div class="boundary-card reveal">
-      <div class="eyebrow">Post-Quantum Boundary</div>
-      <h2 class="h2">Every Path. <span class="q">Every Operation.</span></h2>
-      <p class="body mt-4" style="max-width:680px">
-        All operations within the boundary are post-quantum secure. No classical public-key primitive or
-        pairing-based construction is present on any cryptographically sensitive path.
-      </p>
-      <div class="boundary-items">
-        <div class="bi"><span class="bi-icon">✍️</span><div class="bi-text"><span class="bi-prim">Transaction Signing</span>SPHINCS+-SHAKE-256f-simple on every submitted transaction</div></div>
-        <div class="bi"><span class="bi-icon">📦</span><div class="bi-text"><span class="bi-prim">Block Signing</span>SPHINCS+ block signature required alongside STARK proof</div></div>
-        <div class="bi"><span class="bi-icon">📡</span><div class="bi-text"><span class="bi-prim">P2P Authentication</span>SPHINCS+-signed messages; unauthenticated messages dropped</div></div>
-        <div class="bi"><span class="bi-icon">🔑</span><div class="bi-text"><span class="bi-prim">Key Encapsulation</span>Kyber-1024 for all validator binding and peer channels</div></div>
-        <div class="bi"><span class="bi-icon">🔍</span><div class="bi-text"><span class="bi-prim">Block Validity Proofs</span>Winterfell STARK — transparent, no trusted setup</div></div>
-        <div class="bi"><span class="bi-icon">⛓</span><div class="bi-text"><span class="bi-prim">Bridge Proofs</span>SPHINCS+-bound STARK proof transcripts for cross-chain</div></div>
-        <div class="bi"><span class="bi-icon">🌳</span><div class="bi-text"><span class="bi-prim">State Commitments</span>SHA3-256 Sparse Merkle Trie — 256 levels, 8,192-byte proofs</div></div>
-        <div class="bi"><span class="bi-icon">🔒</span><div class="bi-text"><span class="bi-prim">Key Lifecycle</span>zeroize::Zeroizing&lt;&gt; wraps all secret keys; zeroed on drop</div></div>
-      </div>
+    <div class="section-head">
+      <div class="eyebrow">Consensus</div>
+      <h2 class="htitle">Proposed, proven,<br/>voted, finalised</h2>
+      <p class="lede">Safety holds when Byzantine stake f &lt; S/3 of total staked supply. Three deterministic modes — PoS-Normal, Emergency, Recovery.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pstep"><b>01</b><h4>Propose</h4><p>Stake-proportional proposer selected. Transactions ordered into a candidate block.</p></div>
+      <div class="pstep-arrow">→</div>
+      <div class="pstep"><b>02</b><h4>Prove</h4><p>BlockValidityProver generates a Winterfell STARK proof — ~850ms, before broadcast.</p></div>
+      <div class="pstep-arrow">→</div>
+      <div class="pstep"><b>03</b><h4>Verify</h4><p>Every validator independently verifies the proof — ~12ms — before casting a vote.</p></div>
+      <div class="pstep-arrow">→</div>
+      <div class="pstep"><b>04</b><h4>Vote</h4><p>BFT precommits collected. Finalisation requires &gt;66.67% of staked supply.</p></div>
+      <div class="pstep-arrow">→</div>
+      <div class="pstep"><b>05</b><h4>Finalise</h4><p>Irreversible. Long-range reorgs rejected at FinalityManager — tested to depth 50.</p></div>
     </div>
   </div>
 </section>
 
-<hr class="rule z"/>
-
-<!-- SECURITY AUDIT -->
-<section class="sec z" id="audit">
+<!-- ═══ AUDIT ═══ -->
+<section id="audit" style="background:var(--depth)">
   <div class="wrap">
-    <div class="eyebrow reveal">Security Audit</div>
-    <h2 class="h2 mb-12 reveal">Internal Security Review.<br/><span class="em">0 Critical Open.</span></h2>
-    <div class="audit-stats">
-      <div class="audit-stat reveal">
-        <div class="audit-stat-num sev-critical">2</div>
-        <div class="audit-stat-label">Critical · All Resolved</div>
-      </div>
-      <div class="audit-stat reveal delay-1">
-        <div class="audit-stat-num sev-high">3</div>
-        <div class="audit-stat-label">High · All Resolved</div>
-      </div>
-      <div class="audit-stat reveal delay-2">
-        <div class="audit-stat-num" style="color:var(--emerald)">0</div>
-        <div class="audit-stat-label">Critical Findings Open</div>
-      </div>
-      <div class="audit-stat reveal delay-3">
-        <div class="audit-stat-num q">14</div>
-        <div class="audit-stat-label">Total Findings</div>
-      </div>
+    <div class="section-head">
+      <div class="eyebrow">Internal Security Audit — Sprint 9</div>
+      <h2 class="htitle">16,127 lines reviewed<br/>across six crates</h2>
+      <p class="lede">All Critical and High findings resolved. Cleared for Phase 6 public testnet preparation.</p>
     </div>
-    <div class="reveal">
-      <table class="findings-table">
-        <thead>
-          <tr>
-            <th>Severity</th>
-            <th>Count</th>
-            <th>Resolved</th>
-            <th>Acknowledged</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td class="sev-critical">Critical</td><td>2</td><td>2</td><td>0</td><td style="color:var(--emerald)">All resolved</td></tr>
-          <tr><td class="sev-high">High</td><td>3</td><td>3</td><td>0</td><td style="color:var(--emerald)">All resolved</td></tr>
-          <tr><td class="sev-medium">Medium</td><td>4</td><td>3</td><td>1</td><td>SA-M4: EIP-1559 design property; documented in THREAT_MODEL.md</td></tr>
-          <tr><td class="sev-low">Low</td><td>3</td><td>3</td><td>0</td><td style="color:var(--emerald)">All resolved</td></tr>
-          <tr><td class="sev-info">Informational</td><td>2</td><td>1</td><td>1</td><td>SA-I2: NTP drift guard — mainnet gate</td></tr>
-          <tr style="font-weight:600"><td style="color:var(--ink)">Total</td><td style="color:var(--ink)">14</td><td style="color:var(--emerald)">12</td><td>2</td><td style="color:var(--emerald)">Cleared for mainnet preparation</td></tr>
-        </tbody>
-      </table>
-      <p style="margin-top:20px;font-family:var(--f-mono);font-size:10px;color:var(--ink-20);letter-spacing:.04em;line-height:1.7;">
-        Sprint 9 internal review across 16,127 lines of Rust in six crates. The two acknowledged findings (SA-M4 and SA-I2) are documented with full technical rationale in <code style="font-family:var(--f-mono);font-size:11px;color:var(--q)">THREAT_MODEL.md</code> in the repository. Independent third-party audit is active in Phase 2 — findings will be published in full.
-      </p>
+    <div class="audit-grid">
+      <div class="audit-cell"><b>2/2</b><span>Critical Resolved</span></div>
+      <div class="audit-cell"><b>3/3</b><span>High Resolved</span></div>
+      <div class="audit-cell"><b>3/4</b><span>Medium Resolved</span></div>
+      <div class="audit-cell"><b>3/3</b><span>Low Resolved</span></div>
+      <div class="audit-cell"><b>1/2</b><span>Informational Resolved</span></div>
+    </div>
+    <p style="font-size:12px;color:var(--ink-45);margin-top:20px;font-style:italic">This reflects the Sprint 9 internal audit as documented in the Protocol Version 5 whitepaper. An external audit is scheduled ahead of Phase 6 public testnet.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 BLEEP Project · Apache 2.0 · Protocol Version 5</span>
+      <a href="index.html" style="color:var(--q)">← Back to Home</a>
     </div>
   </div>
-</section>
+</footer>
 
-<hr class="rule z"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const canvas=document.getElementById('boundary-canvas');
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(50, window.innerWidth/500, 0.1, 100);
+  camera.position.set(0,0,8);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  function size(){renderer.setSize(window.innerWidth, canvas.parentElement.offsetHeight); camera.aspect=window.innerWidth/canvas.parentElement.offsetHeight; camera.updateProjectionMatrix();}
+  size();
 
-<!-- ADVERSARIAL TESTS -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="eyebrow reveal">Adversarial Test Suite</div>
-    <h2 class="h2 mb-4 reveal">72-Hour Test Run.<br/><span class="q">All Scenarios Passed.</span></h2>
-    <p class="body mb-12 reveal" style="max-width:600px">All ten adversarial scenarios verified on the 7-validator testnet configuration. STARKProofTamper and LoadStress STARK timing added at Protocol Version 5.</p>
-    <div class="adv-list reveal">
-      <div class="adv-row"><div class="adv-scenario">ValidatorCrash(1)</div><div class="adv-result">f=1 &lt; 2.33; consensus resumed immediately on remaining 6 validators</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row"><div class="adv-scenario">ValidatorCrash(2)</div><div class="adv-result">f=2 &lt; 2.33; consensus resumed on 5 validators; BFT safety maintained</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row"><div class="adv-scenario">NetworkPartition(4/3)</div><div class="adv-result">Majority partition continued; minority halted safely; healed cleanly on reconnect</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row"><div class="adv-scenario">LongRangeReorg(10)</div><div class="adv-result">Rejected at FinalityManager (invariant I-CON3); finalised blocks immutable</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row"><div class="adv-scenario">LongRangeReorg(50)</div><div class="adv-result">Rejected at FinalityManager (invariant I-CON3); 50-block reorg attempt blocked</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row"><div class="adv-scenario">DoubleSign(validator-0)</div><div class="adv-result">33% of stake slashed; evidence committed to audit log; validator tombstoned</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row"><div class="adv-scenario">TxReplay</div><div class="adv-result">Rejected by nonce check before mempool entry (invariant I-S5)</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row"><div class="adv-scenario">InvalidBlockFlood(1,000)</div><div class="adv-result">All 1,000 rejected at SPHINCS+ gate before deserialization; peer rate-limited</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row" style="border-color:var(--em-border)"><div class="adv-scenario" style="color:var(--emerald)">STARKProofTamper</div><div class="adv-result">Tampered proof rejected at BlockValidityVerifier; proposer penalised</div><div class="adv-pass">✓ PASS</div></div>
-      <div class="adv-row" style="border-color:var(--em-border)"><div class="adv-scenario" style="color:var(--emerald)">LoadStress(10,000 TPS, 60s)</div><div class="adv-result">Block capacity saturated; STARK proofs generated within 3,000 ms slot budget throughout</div><div class="adv-pass">✓ PASS</div></div>
-    </div>
-  </div>
-</section>
+  const group=new THREE.Group(); scene.add(group);
+  const geo=new THREE.IcosahedronGeometry(3,1);
+  const edges=new THREE.EdgesGeometry(geo);
+  const mat=new THREE.LineBasicMaterial({color:0x00e5ff,transparent:true,opacity:0.22});
+  group.add(new THREE.LineSegments(edges,mat));
 
-<hr class="rule z"/>
+  const N=90; const pos=new Float32Array(N*3); const col=new Float32Array(N*3);
+  const palette=[0x00e5ff,0x00ff9d,0xffb800];
+  for(let i=0;i<N;i++){
+    const r=3+(Math.random()-0.5)*0.2, th=Math.random()*Math.PI*2, ph=Math.acos(Math.random()*2-1);
+    pos[i*3]=r*Math.sin(ph)*Math.cos(th); pos[i*3+1]=r*Math.sin(ph)*Math.sin(th); pos[i*3+2]=r*Math.cos(ph);
+    const c=new THREE.Color(palette[i%3]); col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+  }
+  const pgeo=new THREE.BufferGeometry();
+  pgeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  pgeo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  group.add(new THREE.Points(pgeo,new THREE.PointsMaterial({size:0.06,vertexColors:true,transparent:true,opacity:0.9})));
 
-<!-- CRATE INVENTORY -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="eyebrow reveal">Codebase</div>
-    <h2 class="h2 mb-4 reveal">29 Rust Crates.<br/><span class="q">Acyclic Graph.</span></h2>
-    <p class="body mb-10 reveal" style="max-width:580px">29 crates, each with a single defined responsibility. The inter-crate dependency graph is acyclic, enforced at build time. A vulnerability in networking cannot directly access private key material.</p>
-    <div class="crates-grid reveal">
-      <div class="crate-chip">bleep-crypto<div class="crate-chip-sub">SPHINCS+, Kyber-1024, AES-GCM, SHA3</div></div>
-      <div class="crate-chip">bleep-zkp<div class="crate-chip-sub">Winterfell STARK prover + verifier</div></div>
-      <div class="crate-chip">bleep-consensus<div class="crate-chip-sub">PoS BFT, slashing, epoch mgmt</div></div>
-      <div class="crate-chip">bleep-state<div class="crate-chip-sub">Sparse Merkle Trie, RocksDB</div></div>
-      <div class="crate-chip">bleep-vm<div class="crate-chip-sub">7-engine execution router</div></div>
-      <div class="crate-chip">bleep-p2p<div class="crate-chip-sub">Kademlia DHT, onion routing</div></div>
-      <div class="crate-chip">bleep-rpc<div class="crate-chip-sub">46 JSON-RPC endpoints, warp</div></div>
-      <div class="crate-chip">bleep-auth<div class="crate-chip-sub">Credentials, JWT, RBAC, audit log</div></div>
-      <div class="crate-chip">bleep-scheduler<div class="crate-chip-sub">Epoch tasks, block timing</div></div>
-      <div class="crate-chip">bleep-indexer<div class="crate-chip-sub">BLAKE3 content-addressing</div></div>
-      <div class="crate-chip">bleep-pat<div class="crate-chip-sub">Programmable Asset Token registry</div></div>
-      <div class="crate-chip">bleep-ai<div class="crate-chip-sub">AIConstraintValidator, DeterministicInference</div></div>
-      <div class="crate-chip">bleep-governance<div class="crate-chip-sub">LiveGovernanceEngine, ZKVotingEngine</div></div>
-      <div class="crate-chip">bleep-bridge<div class="crate-chip-sub">4-tier BLEEP Connect</div></div>
-      <div class="crate-chip">bleep-wallet-core<div class="crate-chip-sub">Key lifecycle, zeroize</div></div>
-      <div class="crate-chip">bleep-tokenomics<div class="crate-chip-sub">MAX_SUPPLY, emission, fee split</div></div>
-      <div class="crate-chip">bleep-node<div class="crate-chip-sub">16-step startup sequence</div></div>
-      <div class="crate-chip">bleep-genesis<div class="crate-chip-sub">Genesis block, vesting contracts</div></div>
-      <div class="crate-chip">bleep-testnet<div class="crate-chip-sub">7-validator adversarial suite</div></div>
-      <div class="crate-chip">bleep-cli<div class="crate-chip-sub">Command-line interface, dev tooling</div></div>
-      <div class="crate-chip">bleep-core<div class="crate-chip-sub">Shared types, error definitions, constants</div></div>
-      <div class="crate-chip">bleep-telemetry<div class="crate-chip-sub">Metrics, tracing, observability</div></div>
-      <div class="crate-chip">bleep-connect-core<div class="crate-chip-sub">Cross-chain coordinator, intent dispatch</div></div>
-      <div class="crate-chip">bleep-connect-types<div class="crate-chip-sub">Cross-chain message types, ABI defs</div></div>
-      <div class="crate-chip">bleep-connect-crypto<div class="crate-chip-sub">Bridge SPHINCS+ binding, STARK transcripts</div></div>
-      <div class="crate-chip">bleep-connect-adapters<div class="crate-chip-sub">Chain-specific adapters (ETH, SOL, COSMOS)</div></div>
-      <div class="crate-chip">bleep-connect-executor<div class="crate-chip-sub">Tier 4 executor auction, slash-bond logic</div></div>
-      <div class="crate-chip">bleep-connect-layer3-zkproof<div class="crate-chip-sub">Tier 3 ZK proof bridge, nullifier store</div></div>
-      <div class="crate-chip">bleep-connect-layer4-instant<div class="crate-chip-sub">Tier 4 instant relay, 200ms execution</div></div>
-    </div>
-  </div>
-</section>
-
-<hr class="rule z"/>
-
-<!-- VM ROUTER -->
-<section class="sec z" id="vm-router">
-  <div class="wrap">
-    <div class="eyebrow reveal">Execution Model</div>
-    <h2 class="h2 mb-4 reveal">7-Tier Intent Router.<br/><span class="q">Callers Express Outcomes, Not Instructions.</span></h2>
-    <p class="body mb-10 reveal" style="max-width:640px">The Router (Tier 2) determines which execution engine handles each intent automatically. Native BLEEP operations cost no gas. EVM contracts run with Ethereum gas semantics. WASM contracts use configurable fuel metering. Each tier is fully isolated.</p>
-    <div class="reveal delay-1" data-diagram="vm-router"></div>
-  </div>
-</section>
-
-<hr class="rule z"/>
-
-<!-- CONSENSUS FLOW -->
-<section class="sec z" id="consensus">
-  <div class="wrap">
-    <div class="eyebrow reveal">Consensus Pipeline</div>
-    <h2 class="h2 mb-4 reveal">Block Production<br/><span class="q">to Irreversible Finality.</span></h2>
-    <p class="body mb-10 reveal" style="max-width:640px">Four deterministic phases. STARK proof generation sits within the slot budget on reference hardware. Finality is irreversible — once >6,667 bps of staked supply has precommitted, no reorg is possible at any depth.</p>
-    <div class="reveal delay-1" data-diagram="consensus-flow"></div>
-  </div>
-</section>
-
-<div id="footer-inject"></div>
-<script src="js/layout.js"></script>
-<script src="js/global.js"></script>
-<script src="js/diagrams.js"></script>
+  const clock=new THREE.Clock();
+  function animate(){requestAnimationFrame(animate); const t=clock.getElapsedTime();
+    group.rotation.y=t*0.05; group.rotation.x=Math.sin(t*0.04)*0.12;
+    renderer.render(scene,camera);
+  }
+  animate();
+  window.addEventListener('resize',size);
+})();
+</script>
 </body>
 </html>
