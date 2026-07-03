@@ -3,419 +3,195 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>BLEEP · Ecosystem — Tokenomics, Governance & Validators</title>
-<meta name="description" content="200M BLEEP maximum supply, compile-time enforced. ZK voting governance. Validator emission schedule. Constitutional immutability."/>
+<title>BLEEP · Ecosystem — Tokenomics &amp; Constitutional Economics</title>
+<meta name="description" content="200,000,000 BLEEP maximum supply, enforced by Rust const_assert!. Token distribution, validator emission schedule, and fee market."/>
 <link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
 <meta name="theme-color" content="#00e5ff"/>
-<link rel="stylesheet" href="css/global.css"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700;900&display=swap">
 <style>
-
-/* TOKEN PARAMS */
-.token-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
-.token-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:28px;text-align:center;transition:transform .25s var(--smooth);cursor:none;position:relative;}
-.token-card:hover{transform:translateY(-4px);}
-.token-card.constitutional::after{content:'†';position:absolute;top:12px;right:14px;font-family:var(--f-mono);font-size:11px;color:var(--amber);}
-.token-num{font-family:var(--f-display);font-size:38px;line-height:1;margin-bottom:6px;letter-spacing:.01em;}
-.token-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);margin-bottom:6px;}
-.token-sub{font-size:12px;color:var(--ink-45);}
-
-/* DISTRIBUTION */
-.dist-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
-.dist-row{margin-bottom:18px;}
-.dist-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
-.dist-name{font-family:var(--f-mono);font-size:11.5px;color:var(--ink);}
-.dist-pct{font-family:var(--f-mono);font-size:11.5px;color:var(--q);}
-.dist-tokens{font-family:var(--f-mono);font-size:9px;color:var(--ink-20);}
-.bar-bg{height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;}
-.bar-fill{height:100%;border-radius:4px;width:0;transition:width 1.6s var(--smooth);background:linear-gradient(90deg,var(--q),rgba(0,229,255,.3));}
-.bar-fill.amber{background:linear-gradient(90deg,var(--amber),rgba(255,184,0,.3));}
-.bar-fill.emerald{background:linear-gradient(90deg,var(--emerald),rgba(0,255,157,.3));}
-.bar-fill.violet{background:linear-gradient(90deg,var(--violet),rgba(168,85,247,.3));}
-.dist-note{font-family:var(--f-mono);font-size:9px;color:var(--ink-20);margin-top:4px;}
-
-/* FEE SPLIT */
-.fee-bar{display:flex;height:48px;border-radius:10px;overflow:hidden;margin:20px 0;}
-.fee-seg{display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;}
-.fee-burn{background:rgba(255,51,85,.18);color:var(--crimson);flex:0 0 25%;border-right:1px solid rgba(255,51,85,.2);}
-.fee-validator{background:var(--q-ghost);color:var(--q);flex:0 0 50%;border-right:1px solid var(--q-border);}
-.fee-treasury{background:var(--am-ghost);color:var(--amber);flex:0 0 25%;}
-.fee-legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px;}
-.fee-legend-item{display:flex;align-items:center;gap:9px;font-family:var(--f-mono);font-size:11px;color:var(--ink-45);}
-.fee-legend-dot{width:9px;height:9px;border-radius:50%;}
-
-/* EMISSION TABLE */
-.emission-table{width:100%;border-collapse:collapse;border:1px solid var(--q-border);border-radius:var(--r-lg);overflow:hidden;}
-.emission-table th{background:var(--panel);padding:14px 20px;font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);text-align:left;}
-.emission-table td{padding:14px 20px;font-family:var(--f-mono);font-size:12.5px;border-top:1px solid var(--q-border);}
-.emission-table tr:hover td{background:var(--q-ghost);}
-.ebar{height:4px;background:rgba(0,229,255,.1);border-radius:2px;overflow:hidden;margin-top:5px;}
-.ebar-fill{height:100%;border-radius:2px;background:var(--q);}
-
-/* GOVERNANCE LIFECYCLE */
-.lifecycle{display:flex;align-items:center;gap:0;overflow-x:auto;padding:4px 0;}
-.lc-step{flex-shrink:0;text-align:center;padding:0 6px;}
-.lc-circle{
-  width:56px;height:56px;border-radius:50%;
-  background:var(--depth);border:2px solid var(--q);
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--f-mono);font-size:8.5px;color:var(--q);
-  margin:0 auto 12px;letter-spacing:.04em;text-align:center;line-height:1.3;
+:root{
+  --void:#000408; --depth:#040c18; --panel:#061524;
+  --q:#00e5ff; --q-ghost:rgba(0,229,255,.06); --q-border:rgba(0,229,255,.16); --q-border2:rgba(0,229,255,.3);
+  --emerald:#00ff9d; --em-ghost:rgba(0,255,157,.07); --em-border:rgba(0,255,157,.2);
+  --amber:#ffb800; --am-ghost:rgba(255,184,0,.07); --am-border:rgba(255,184,0,.2);
+  --violet:#a855f7; --vi-ghost:rgba(168,85,247,.07); --vi-border:rgba(168,85,247,.2);
+  --crimson:#ff3355;
+  --ink:#f0f6ff; --ink-70:rgba(240,246,255,.7); --ink-45:rgba(240,246,255,.45); --ink-20:rgba(240,246,255,.15);
+  --f-display:'Bebas Neue',sans-serif; --f-serif:'Instrument Serif',serif; --f-sans:'Outfit',sans-serif; --f-mono:'DM Mono',monospace;
+  --max-w:1280px; --smooth:cubic-bezier(.23,1,.32,1);
 }
-.lc-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-20);}
-.lc-arrow{color:rgba(0,229,255,.3);font-size:22px;padding:0 4px;margin-top:-20px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--ink);font-family:var(--f-sans);overflow-x:hidden;line-height:1.5}
+.wrap{max-width:var(--max-w);margin:0 auto;padding:0 32px}
+a{color:inherit;text-decoration:none} code{font-family:var(--f-mono)}
+::selection{background:var(--q);color:#000}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;background:rgba(0,4,8,.9);backdrop-filter:blur(6px);border-bottom:1px solid var(--q-border)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:22px;letter-spacing:.04em}
+.nav-logo em{color:var(--q);font-style:normal}
+.nav-links{display:flex;gap:30px;list-style:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-70)}
+.nav-links a:hover,.nav-links a.active{color:var(--q)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-status{display:flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--emerald);text-transform:uppercase;border:1px solid var(--em-border);padding:6px 12px;border-radius:20px}
+.nav-status i{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-nav{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:9px 18px;border-radius:8px;border:1px solid var(--q-border);color:var(--q)}
+@media(max-width:900px){.nav-links{display:none}.nav-status{display:none}}
 
-.gov-params{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
-.gov-p{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:22px 26px;}
-.gov-p-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);margin-bottom:8px;}
-.gov-p-val{font-family:var(--f-display);font-size:30px;color:var(--q);margin-bottom:4px;line-height:1;}
-.gov-p-sub{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-45);}
+.pagehero{padding:170px 0 80px}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--q);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--q)}
+h1.htitle,h2.htitle{font-family:var(--f-display);font-size:clamp(38px,6vw,80px);line-height:.95;letter-spacing:.01em;margin-bottom:20px}
+.lede{font-size:17px;color:var(--ink-70);max-width:640px;line-height:1.7}
+.section-head{max-width:760px;margin-bottom:60px}
+section{position:relative;padding:100px 0}
 
-/* CONSTITUTIONAL */
-.const-box{background:var(--depth);border:1px solid var(--am-border);border-radius:var(--r-xl);padding:44px;position:relative;overflow:hidden;}
-.const-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent);}
-.const-items{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px;}
-.const-item{background:var(--panel);border:1px solid var(--am-border);border-radius:var(--r-lg);padding:22px 24px;display:flex;align-items:flex-start;gap:14px;}
-.const-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
-.const-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:5px;}
-.const-val{font-family:var(--f-display);font-size:22px;color:var(--ink);margin-bottom:4px;}
-.const-code{font-family:var(--f-mono);font-size:10px;color:var(--ink-20);}
+/* ═══ CONSTITUTIONAL PARAMS ═══ */
+.const-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--ink-20);border:1px solid var(--ink-20);border-radius:16px;overflow:hidden}
+@media(max-width:900px){.const-grid{grid-template-columns:repeat(2,1fr)}}
+.const-cell{background:var(--void);padding:32px 24px;position:relative}
+.const-cell::before{content:'†';position:absolute;top:14px;right:18px;color:var(--amber);font-family:var(--f-serif);font-size:18px}
+.const-cell b{display:block;font-family:var(--f-mono);font-size:26px;color:var(--q)}
+.const-cell span{display:block;font-size:11.5px;color:var(--ink-45);margin-top:8px}
+.note{font-size:12px;color:var(--ink-45);margin-top:20px;font-style:italic}
 
-@media(max-width:1024px){
-  .token-grid{grid-template-columns:1fr 1fr;}
-  .dist-grid{grid-template-columns:1fr;gap:40px;}
-  .gov-params{grid-template-columns:1fr 1fr;}
-  .const-items{grid-template-columns:1fr;}
-}
-@media(max-width:768px){
-  .token-grid{grid-template-columns:1fr 1fr;}
-  .fee-seg{font-size:9px;}
-  .gov-params{grid-template-columns:1fr;}
-}
+/* ═══ 3D TOKEN DISC — allocation ═══ */
+.dist-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}
+@media(max-width:900px){.dist-wrap{grid-template-columns:1fr}}
+.disc-stage{perspective:1000px;display:flex;justify-content:center}
+.disc{width:280px;height:280px;border-radius:50%;transform:rotateX(55deg);
+  background:conic-gradient(
+    var(--q) 0% 30%,
+    var(--emerald) 30% 55%,
+    var(--amber) 55% 70%,
+    var(--violet) 70% 85%,
+    #ff6b9d 85% 95%,
+    #6b7cff 95% 100%);
+  box-shadow:0 40px 80px rgba(0,0,0,.6);position:relative;animation:disc-spin 24s linear infinite}
+@keyframes disc-spin{from{transform:rotateX(55deg) rotateZ(0)}to{transform:rotateX(55deg) rotateZ(360deg)}}
+.disc::after{content:'';position:absolute;inset:32%;border-radius:50%;background:var(--void);box-shadow:inset 0 0 30px rgba(0,229,255,.15)}
+.dist-list{display:flex;flex-direction:column;gap:0}
+.d-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--ink-20)}
+.d-row:first-child{border-top:1px solid var(--ink-20)}
+.d-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.d-row h4{font-size:14px;font-weight:600;flex:1}
+.d-row b{font-family:var(--f-mono);font-size:14px}
+.d-row span{font-family:var(--f-mono);font-size:11px;color:var(--ink-45);width:50px;text-align:right}
+
+/* ═══ EMISSION BARS — 3D extruded ═══ */
+.emit-chart{display:flex;align-items:flex-end;gap:22px;height:220px;padding:20px 10px 0;perspective:900px}
+.ebar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.ebar{width:100%;max-width:60px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--q),var(--q2,#00b8d9));position:relative;
+  transform-style:preserve-3d;transition:transform .3s;box-shadow:0 -6px 20px rgba(0,229,255,.2)}
+.ebar:hover{transform:translateZ(10px) scaleX(1.06)}
+.ebar-label{font-family:var(--f-mono);font-size:10px;color:var(--ink-45);margin-top:10px}
+.ebar-val{font-family:var(--f-mono);font-size:11px;color:var(--q);position:absolute;top:-22px;left:0;right:0;text-align:center}
+
+/* ═══ FEE MARKET ═══ */
+.fee-split{display:flex;height:56px;border-radius:12px;overflow:hidden;margin-top:24px}
+.fee-seg{display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:12px;color:#001318;font-weight:600}
+footer{border-top:1px solid var(--ink-20);padding:60px 0 30px;margin-top:40px}
+.footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--f-mono);font-size:11px;color:var(--ink-45)}
 </style>
 </head>
 <body>
-<div id="nav-inject"></div>
 
-<!-- HERO -->
-<section class="page-hero z">
+<nav>
+  <a href="index.html" class="nav-logo">BLEEP<em>.</em></a>
+  <ul class="nav-links">
+    <li><a href="technology.html">Technology</a></li>
+    <li><a href="bridge.html">Bridge</a></li>
+    <li><a href="ecosystem.html" class="active">Ecosystem</a></li>
+    <li><a href="developers.html">Developers</a></li>
+    <li><a href="team.html">Team</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-status"><i></i>Pre-Testnet</div>
+    <a href="whitepaper.pdf" target="_blank" class="btn-nav">Whitepaper</a>
+  </div>
+</nav>
+
+<section class="pagehero">
   <div class="wrap">
-    <div class="eyebrow">Ecosystem</div>
-    <h1 class="h1 mb-6">Economics Built for<br/><span class="q">the Long Term.</span></h1>
-    <p class="body-lg" style="max-width:620px">
-      200,000,000 BLEEP maximum supply. Compile-time enforced via Rust const_assert!. ZK-private governance voting with six-stage lifecycle.
-      Validator emission schedule designed for multi-decade sustainability.
-      Four constitutional parameters no governance vote — or validator supermajority — can override.
-    </p>
+    <div class="eyebrow">Economics &amp; Tokenomics</div>
+    <h1 class="htitle">Enforced by the compiler.<br/><span style="color:var(--q)">Not by promise.</span></h1>
+    <p class="lede">Four constitutional parameters cannot be altered by governance vote, software upgrade, or validator supermajority. A code change that violates them does not compile.</p>
   </div>
 </section>
 
-<hr class="rule z"/>
-
-<!-- TOKEN PARAMS -->
-<section class="sec z">
+<section>
   <div class="wrap">
-    <div class="eyebrow reveal">Token Parameters</div>
-    <h2 class="h2 mb-12 reveal">The Numbers Are<br/><span class="am">Immutable.</span></h2>
-    <div class="token-grid">
-      <div class="token-card constitutional reveal">
-        <div class="token-num q">200M</div>
-        <div class="token-label">Maximum Supply †</div>
-        <div class="token-sub">MAX_SUPPLY in tokenomics.rs — compile-time const_assert</div>
-      </div>
-      <div class="token-card reveal delay-1">
-        <div class="token-num" style="color:var(--ink)">25M</div>
-        <div class="token-label">Initial Circulating</div>
-        <div class="token-sub">12.5% of max supply at genesis (INITIAL_CIRCULATING_SUPPLY)</div>
-      </div>
-      <div class="token-card constitutional reveal delay-2">
-        <div class="token-num am">5%</div>
-        <div class="token-label">Max Inflation/Epoch †</div>
-        <div class="token-sub">500 bps — MAX_INFLATION_RATE_BPS — governance cannot override</div>
-      </div>
-      <div class="token-card reveal delay-3">
-        <div class="token-num q">8</div>
-        <div class="token-label">Token Decimals</div>
-        <div class="token-sub">1 BLEEP = 10⁸ microBLEEP</div>
+    <div class="const-grid">
+      <div class="const-cell"><b>200,000,000</b><span>Maximum supply — MAX_SUPPLY</span></div>
+      <div class="const-cell"><b>500 bps</b><span>Max per-epoch inflation (5%)</span></div>
+      <div class="const-cell"><b>2,500 bps</b><span>Fee burn floor (25%)</span></div>
+      <div class="const-cell"><b>&gt;6,667 bps</b><span>Minimum finality threshold</span></div>
+    </div>
+    <p class="note">† Constitutional — enforced by Rust <code>const_assert!</code> in tokenomics.rs and distribution.rs.</p>
+  </div>
+</section>
+
+<section style="background:var(--depth)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Token Distribution</div>
+      <h2 class="htitle">200M BLEEP,<br/>six allocations</h2>
+    </div>
+    <div class="dist-wrap">
+      <div class="disc-stage"><div class="disc"></div></div>
+      <div class="dist-list">
+        <div class="d-row"><div class="d-dot" style="background:var(--q)"></div><h4>Validator Rewards</h4><b>60,000,000</b><span>30%</span></div>
+        <div class="d-row"><div class="d-dot" style="background:var(--emerald)"></div><h4>Ecosystem Fund</h4><b>50,000,000</b><span>25%</span></div>
+        <div class="d-row"><div class="d-dot" style="background:var(--amber)"></div><h4>Community Incentives</h4><b>30,000,000</b><span>15%</span></div>
+        <div class="d-row"><div class="d-dot" style="background:var(--violet)"></div><h4>Foundation Treasury</h4><b>30,000,000</b><span>15%</span></div>
+        <div class="d-row"><div class="d-dot" style="background:#ff6b9d"></div><h4>Core Contributors</h4><b>20,000,000</b><span>10%</span></div>
+        <div class="d-row" style="border-bottom:none"><div class="d-dot" style="background:#6b7cff"></div><h4>Strategic Reserve</h4><b>10,000,000</b><span>5%</span></div>
       </div>
     </div>
-    <p class="mono mt-6" style="font-size:10px;color:var(--ink-20)">† Constitutional parameters enforced by Rust compile-time const_assert. A code change that violates them does not compile.</p>
+    <p class="note">Core Contributors: 1-year cliff + 4-year linear, immutable on-chain. Foundation Treasury: 6-year linear. Ecosystem Fund: 10-year linear, governance disbursement.</p>
   </div>
 </section>
 
-<hr class="rule z"/>
-
-<!-- DISTRIBUTION -->
-<section class="sec z">
+<section>
   <div class="wrap">
-    <div class="eyebrow reveal">Token Distribution</div>
-    <h2 class="h2 mb-12 reveal">Where the<br/><span class="q">Supply Goes.</span></h2>
-    <div class="dist-grid">
-      <div class="bar-group reveal">
-        <div class="dist-row">
-          <div class="dist-header">
-            <span class="dist-name">Validator Rewards</span>
-            <span class="dist-pct">30%</span>
-          </div>
-          <div class="dist-tokens">60,000,000 BLEEP</div>
-          <div class="bar-bg"><div class="bar-fill" data-w="30"></div></div>
-          <div class="dist-note">Released via emission schedule; fully vested by Year 10+</div>
-        </div>
-        <div class="dist-row">
-          <div class="dist-header">
-            <span class="dist-name">Ecosystem Fund</span>
-            <span class="dist-pct">25%</span>
-          </div>
-          <div class="dist-tokens">50,000,000 BLEEP</div>
-          <div class="bar-bg"><div class="bar-fill amber" data-w="25"></div></div>
-          <div class="dist-note">Grants, ecosystem development, and developer incentives</div>
-        </div>
-        <div class="dist-row">
-          <div class="dist-header">
-            <span class="dist-name">Team & Advisors</span>
-            <span class="dist-pct">20%</span>
-          </div>
-          <div class="dist-tokens">40,000,000 BLEEP</div>
-          <div class="bar-bg"><div class="bar-fill violet" data-w="20"></div></div>
-          <div class="dist-note">4-year vesting with 1-year cliff; GenesisAllocation contracts</div>
-        </div>
-        <div class="dist-row">
-          <div class="dist-header">
-            <span class="dist-name">Public Sale</span>
-            <span class="dist-pct">12.5%</span>
-          </div>
-          <div class="dist-tokens">25,000,000 BLEEP</div>
-          <div class="bar-bg"><div class="bar-fill emerald" data-w="12.5"></div></div>
-          <div class="dist-note">Initial circulating supply — INITIAL_CIRCULATING_SUPPLY</div>
-        </div>
-        <div class="dist-row">
-          <div class="dist-header">
-            <span class="dist-name">Treasury Reserve</span>
-            <span class="dist-pct">12.5%</span>
-          </div>
-          <div class="dist-tokens">25,000,000 BLEEP</div>
-          <div class="bar-bg"><div class="bar-fill" data-w="12.5" style="background:linear-gradient(90deg,var(--ink-45),rgba(240,246,255,.15));"></div></div>
-          <div class="dist-note">Protocol treasury; governance-controlled disbursement</div>
-        </div>
-      </div>
-
-      <!-- Fee Split -->
-      <div class="reveal delay-2">
-        <div class="eyebrow">Fee Distribution</div>
-        <h3 class="h3 mb-4">Every Fee.<br/><span class="q">Split Three Ways.</span></h3>
-        <p class="body mb-6">Transaction fees are split on-chain at settlement time. The burn floor is constitutionally enforced — it cannot be reduced to zero by governance.</p>
-        <div style="background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:28px;">
-          <div class="fee-bar">
-            <div class="fee-seg fee-burn">25% Burn</div>
-            <div class="fee-seg fee-validator">50% Validators</div>
-            <div class="fee-seg fee-treasury">25% Treasury</div>
-          </div>
-          <div class="fee-legend">
-            <div class="fee-legend-item"><span class="fee-legend-dot" style="background:var(--crimson)"></span>Burn Floor (†) — 2,500 bps</div>
-            <div class="fee-legend-item"><span class="fee-legend-dot" style="background:var(--q)"></span>Validators — 5,000 bps</div>
-            <div class="fee-legend-item"><span class="fee-legend-dot" style="background:var(--amber)"></span>Treasury — 2,500 bps</div>
-          </div>
-          <div class="param-row mt-6">
-            <span class="param-key">Minimum base fee</span>
-            <span class="param-val">1,000 microBLEEP</span>
-          </div>
-          <div class="param-row">
-            <span class="param-key">Fee source constant</span>
-            <span class="param-val">fee_market.rs · MIN_BASE_FEE</span>
-          </div>
-          <div class="param-row">
-            <span class="param-key">Distribution source</span>
-            <span class="param-val">distribution.rs</span>
-          </div>
-        </div>
-      </div>
+    <div class="section-head">
+      <div class="eyebrow">Validator Emission Schedule</div>
+      <h2 class="htitle">Decaying by design</h2>
+      <p class="lede">Emission rate steps down annually — front-loaded to bootstrap validator participation, tapering toward long-run sustainability.</p>
+    </div>
+    <div class="emit-chart">
+      <div class="ebar-col"><div class="ebar" style="height:100%"><span class="ebar-val">12%</span></div><span class="ebar-label">Y1</span></div>
+      <div class="ebar-col"><div class="ebar" style="height:83%"><span class="ebar-val">10%</span></div><span class="ebar-label">Y2</span></div>
+      <div class="ebar-col"><div class="ebar" style="height:67%"><span class="ebar-val">8%</span></div><span class="ebar-label">Y3</span></div>
+      <div class="ebar-col"><div class="ebar" style="height:50%"><span class="ebar-val">6%</span></div><span class="ebar-label">Y4</span></div>
+      <div class="ebar-col"><div class="ebar" style="height:33%"><span class="ebar-val">4%</span></div><span class="ebar-label">Y5+</span></div>
     </div>
   </div>
 </section>
 
-<hr class="rule z"/>
-
-<!-- EMISSION SCHEDULE -->
-<section class="sec z">
+<section style="background:var(--depth)">
   <div class="wrap">
-    <div class="eyebrow reveal">Validator Emissions</div>
-    <h2 class="h2 mb-12 reveal">Declining Rate.<br/><span class="q">Long-Term Sustainability.</span></h2>
-    <div class="reveal">
-      <table class="emission-table">
-        <thead>
-          <tr>
-            <th>Year</th>
-            <th>Rate</th>
-            <th>Annual Emission</th>
-            <th>Cumulative</th>
-            <th>Pool Remaining</th>
-            <th>Visual</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="color:var(--q)">Year 1</td>
-            <td style="color:var(--emerald)">12%</td>
-            <td>7,200,000 BLEEP</td>
-            <td>7,200,000</td>
-            <td>52,800,000</td>
-            <td><div class="ebar"><div class="ebar-fill" style="width:100%"></div></div></td>
-          </tr>
-          <tr>
-            <td style="color:var(--q)">Year 2</td>
-            <td style="color:var(--emerald)">10%</td>
-            <td>6,000,000 BLEEP</td>
-            <td>13,200,000</td>
-            <td>46,800,000</td>
-            <td><div class="ebar"><div class="ebar-fill" style="width:83%"></div></div></td>
-          </tr>
-          <tr>
-            <td style="color:var(--q)">Year 3</td>
-            <td style="color:var(--amber)">8%</td>
-            <td>4,800,000 BLEEP</td>
-            <td>18,000,000</td>
-            <td>42,000,000</td>
-            <td><div class="ebar"><div class="ebar-fill" style="width:67%"></div></div></td>
-          </tr>
-          <tr>
-            <td style="color:var(--q)">Year 4</td>
-            <td style="color:var(--amber)">6%</td>
-            <td>3,600,000 BLEEP</td>
-            <td>21,600,000</td>
-            <td>38,400,000</td>
-            <td><div class="ebar"><div class="ebar-fill" style="width:50%"></div></div></td>
-          </tr>
-          <tr>
-            <td style="color:var(--q)">Year 5+</td>
-            <td style="color:var(--ink-45)">4%</td>
-            <td>2,400,000 BLEEP/yr</td>
-            <td>—</td>
-            <td>Decreases annually</td>
-            <td><div class="ebar"><div class="ebar-fill" style="width:33%"></div></div></td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="section-head">
+      <div class="eyebrow">Fee Market</div>
+      <h2 class="htitle">EIP-1559-style,<br/>with a hard-coded split</h2>
+      <p class="lede">Every base fee splits three ways — enforced by a compile-time assertion that the split sums to exactly 10,000 bps.</p>
     </div>
+    <div class="fee-split">
+      <div class="fee-seg" style="width:25%;background:var(--crimson)">25% Burned</div>
+      <div class="fee-seg" style="width:50%;background:var(--q)">50% Validators</div>
+      <div class="fee-seg" style="width:25%;background:var(--amber)">25% Treasury</div>
+    </div>
+    <p class="note">Minimum base fee: 1,000 microBLEEP. Maximum base fee change per block: 1,250 bps (12.5%).</p>
   </div>
 </section>
 
-<hr class="rule z"/>
-
-<!-- GOVERNANCE -->
-<section class="sec z">
+<footer>
   <div class="wrap">
-    <div class="eyebrow reveal">Governance</div>
-    <h2 class="h2 mb-12 reveal">ZK-Private Voting.<br/><span class="q">Six-Stage Lifecycle.</span></h2>
-
-    <!-- Lifecycle -->
-    <div class="reveal mb-12">
-      <div class="lifecycle">
-        <div class="lc-step"><div class="lc-circle">Sub<br/>mit</div><div class="lc-label">Submit</div></div>
-        <div class="lc-arrow">→</div>
-        <div class="lc-step"><div class="lc-circle">AI<br/>Check</div><div class="lc-label">Pre-flight</div></div>
-        <div class="lc-arrow">→</div>
-        <div class="lc-step"><div class="lc-circle">Ac<br/>tive</div><div class="lc-label">Active</div></div>
-        <div class="lc-arrow">→</div>
-        <div class="lc-step"><div class="lc-circle">Tal<br/>ly</div><div class="lc-label">Tally</div></div>
-        <div class="lc-arrow">→</div>
-        <div class="lc-step"><div class="lc-circle">Exe<br/>cute</div><div class="lc-label">Execute</div></div>
-        <div class="lc-arrow">→</div>
-        <div class="lc-step"><div class="lc-circle">Re<br/>cord</div><div class="lc-label">Record</div></div>
-      </div>
-      <p class="mono mt-4" style="font-size:10.5px;color:var(--ink-20)">
-        AIConstraintValidator pre-flight rejects any proposal that would violate constitutional parameters before it reaches a vote.
-        A proposal setting MaxInflationBps above 500 is rejected with a descriptive error — it never reaches the vote queue.
-      </p>
-    </div>
-
-    <!-- Gov params -->
-    <div class="gov-params reveal">
-      <div class="gov-p">
-        <div class="gov-p-label">Voting Period</div>
-        <div class="gov-p-val">1,000</div>
-        <div class="gov-p-sub">blocks (~50 min at 3s block time)</div>
-      </div>
-      <div class="gov-p">
-        <div class="gov-p-label">Quorum</div>
-        <div class="gov-p-val">10%</div>
-        <div class="gov-p-sub">1,000 bps minimum stake participation</div>
-      </div>
-      <div class="gov-p">
-        <div class="gov-p-label">Pass Threshold</div>
-        <div class="gov-p-val">66.67%</div>
-        <div class="gov-p-sub">6,667 bps Yes votes of participating stake</div>
-      </div>
-      <div class="gov-p">
-        <div class="gov-p-label">Veto Threshold</div>
-        <div class="gov-p-val">33.33%</div>
-        <div class="gov-p-sub">3,333 bps Veto votes to block passage</div>
-      </div>
-      <div class="gov-p">
-        <div class="gov-p-label">Min Deposit</div>
-        <div class="gov-p-val">10K</div>
-        <div class="gov-p-sub">10,000 BLEEP required to submit proposal</div>
-      </div>
-      <div class="gov-p">
-        <div class="gov-p-label">ZK Voter Roles</div>
-        <div class="gov-p-val">3</div>
-        <div class="gov-p-sub">Validator (1.0×) · Delegator (0.5×) · Community (0.1×)</div>
-      </div>
+    <div class="footer-bottom">
+      <span>© 2026 BLEEP Project · Apache 2.0 · Protocol Version 5</span>
+      <a href="index.html" style="color:var(--q)">← Back to Home</a>
     </div>
   </div>
-</section>
-
-<hr class="rule z"/>
-
-<!-- CONSTITUTIONAL CONSTRAINTS -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="const-box reveal">
-      <div class="eyebrow">Constitutional Constraints</div>
-      <h2 class="h2 mt-4">Governance Cannot<br/><span class="am">Override the Compiler.</span></h2>
-      <p class="body mt-4" style="max-width:620px">
-        Four parameters are locked at compile time by Rust const_assert macros.
-        No governance vote, software upgrade, or validator supermajority can alter them.
-        They are the protocol's constitutional floor.
-      </p>
-      <div class="const-items">
-        <div class="const-item">
-          <span class="const-icon">🏦</span>
-          <div>
-            <div class="const-label">Maximum Token Supply †</div>
-            <div class="const-val">200,000,000 BLEEP</div>
-            <div class="const-code">MAX_SUPPLY in tokenomics.rs</div>
-          </div>
-        </div>
-        <div class="const-item">
-          <span class="const-icon">⚖️</span>
-          <div>
-            <div class="const-label">Minimum Finality Threshold †</div>
-            <div class="const-val">6,667 bps (66.67%)</div>
-            <div class="const-code">FinalityManager — enforced at block finalisation</div>
-          </div>
-        </div>
-        <div class="const-item">
-          <span class="const-icon">📈</span>
-          <div>
-            <div class="const-label">Max Per-Epoch Inflation †</div>
-            <div class="const-val">500 bps (5%)</div>
-            <div class="const-code">MAX_INFLATION_RATE_BPS in tokenomics.rs</div>
-          </div>
-        </div>
-        <div class="const-item">
-          <span class="const-icon">🔥</span>
-          <div>
-            <div class="const-label">Fee Burn Floor †</div>
-            <div class="const-val">2,500 bps (25%)</div>
-            <div class="const-code">FEE_BURN_BPS in distribution.rs</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div id="footer-inject"></div>
-<script src="js/layout.js"></script>
-<script src="js/global.js"></script>
+</footer>
 </body>
 </html>

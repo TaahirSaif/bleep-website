@@ -3,384 +3,198 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>BLEEP Connect · 4-Tier Post-Quantum Bridge</title>
-<meta name="description" content="BLEEP Connect: four-tier cross-chain bridge with no permanently privileged operator. Tier 4 targeting Sepolia. ETH, BSC, SOL, COSMOS, DOT."/>
+<title>BLEEP · Bridge — BLEEP Connect Cross-Chain Architecture</title>
+<meta name="description" content="A four-tier cross-chain bridge with no permanently privileged operator. Tiers 3 and 4 live on Ethereum Sepolia."/>
 <link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
 <meta name="theme-color" content="#00e5ff"/>
-<link rel="stylesheet" href="css/global.css"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700;900&display=swap">
 <style>
-
-/* TIER CARDS */
-.tiers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
-.tier-card{
-  background:var(--depth);border:1px solid var(--q-border);
-  border-radius:var(--r-lg);padding:36px 28px;
-  position:relative;overflow:hidden;
-  transition:transform .3s var(--smooth),border-color .3s,box-shadow .3s;cursor:none;
+:root{
+  --void:#000408; --depth:#040c18; --panel:#061524;
+  --q:#00e5ff; --q-ghost:rgba(0,229,255,.06); --q-border:rgba(0,229,255,.16); --q-border2:rgba(0,229,255,.3);
+  --emerald:#00ff9d; --em-ghost:rgba(0,255,157,.07); --em-border:rgba(0,255,157,.2);
+  --amber:#ffb800; --am-ghost:rgba(255,184,0,.07); --am-border:rgba(255,184,0,.2);
+  --violet:#a855f7; --vi-ghost:rgba(168,85,247,.07); --vi-border:rgba(168,85,247,.2);
+  --ink:#f0f6ff; --ink-70:rgba(240,246,255,.7); --ink-45:rgba(240,246,255,.45); --ink-20:rgba(240,246,255,.15);
+  --f-display:'Bebas Neue',sans-serif; --f-serif:'Instrument Serif',serif; --f-sans:'Outfit',sans-serif; --f-mono:'DM Mono',monospace;
+  --max-w:1280px; --smooth:cubic-bezier(.23,1,.32,1);
 }
-.tier-card:hover{transform:translateY(-7px);box-shadow:0 28px 72px rgba(0,0,0,.6),0 0 48px rgba(0,229,255,.07);}
-.tier-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent);}
-.tier-live-badge{
-  position:absolute;top:16px;right:16px;
-  font-family:var(--f-mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--emerald);background:var(--em-ghost);border:1px solid var(--em-border);
-  padding:4px 10px;border-radius:4px;
-  display:flex;align-items:center;gap:5px;
-}
-.tier-live-badge::before{content:'';width:4px;height:4px;background:var(--emerald);border-radius:50%;animation:pulse-dot 1.8s infinite;}
-.tier-planned-badge{
-  position:absolute;top:16px;right:16px;
-  font-family:var(--f-mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--ink-20);background:var(--ink-08);border:1px solid rgba(255,255,255,.08);
-  padding:4px 10px;border-radius:4px;
-}
-.tier-num{font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-20);margin-bottom:12px;}
-.tier-name{font-family:var(--f-display);font-size:26px;color:var(--ink);margin-bottom:10px;letter-spacing:.01em;}
-.tier-latency{font-family:var(--f-display);font-size:32px;color:var(--q);margin-bottom:6px;letter-spacing:.01em;}
-.tier-security{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-20);letter-spacing:.06em;margin-bottom:22px;line-height:1.5;}
-.tier-divider{height:1px;background:var(--q-border);margin-bottom:22px;}
-.tier-feats{display:flex;flex-direction:column;gap:9px;}
-.tier-feat{font-size:13px;color:var(--ink-45);display:flex;gap:9px;align-items:flex-start;line-height:1.5;}
-.tier-feat::before{content:'→';color:var(--q);font-family:var(--f-mono);font-size:10px;flex-shrink:0;margin-top:2px;}
-.tier-params{margin-top:22px;padding-top:18px;border-top:1px solid var(--q-border);display:flex;flex-direction:column;gap:8px;}
-.tp-row{display:flex;justify-content:space-between;align-items:center;}
-.tp-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-20);}
-.tp-val{font-family:var(--f-mono);font-size:10.5px;color:var(--q);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--ink);font-family:var(--f-sans);overflow-x:hidden;line-height:1.5}
+.wrap{max-width:var(--max-w);margin:0 auto;padding:0 32px}
+a{color:inherit;text-decoration:none} code{font-family:var(--f-mono)}
+::selection{background:var(--q);color:#000}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;background:rgba(0,4,8,.9);backdrop-filter:blur(6px);border-bottom:1px solid var(--q-border)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:22px;letter-spacing:.04em}
+.nav-logo em{color:var(--q);font-style:normal}
+.nav-links{display:flex;gap:30px;list-style:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-70)}
+.nav-links a:hover,.nav-links a.active{color:var(--q)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-status{display:flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--emerald);text-transform:uppercase;border:1px solid var(--em-border);padding:6px 12px;border-radius:20px}
+.nav-status i{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-nav{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:9px 18px;border-radius:8px;border:1px solid var(--q-border);color:var(--q)}
+@media(max-width:900px){.nav-links{display:none}.nav-status{display:none}}
 
-/* CHAIN HUB */
-.chain-hub-section{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-xl);padding:56px;position:relative;overflow:hidden;text-align:center;}
-.chain-hub-section::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent);}
-.hub-orb{
-  width:120px;height:120px;border-radius:50%;
-  background:var(--q-ghost);border:2px solid var(--q);
-  display:flex;align-items:center;justify-content:center;
-  margin:0 auto 40px;
-  position:relative;
-  box-shadow:0 0 60px rgba(0,229,255,.15);
-}
-.hub-orb::before{content:'';position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(0,229,255,.2);animation:orb-ring 3s infinite;}
-.hub-orb::after{content:'';position:absolute;inset:-20px;border-radius:50%;border:1px solid rgba(0,229,255,.1);animation:orb-ring 3s .6s infinite;}
-@keyframes orb-ring{0%,100%{transform:scale(1);opacity:.5;}50%{transform:scale(1.06);opacity:1;}}
-.hub-orb-text{font-family:var(--f-display);font-size:22px;color:var(--q);line-height:1.2;letter-spacing:.02em;}
-.chains-row{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
-.chain-pill{
-  font-family:var(--f-mono);font-size:13px;font-weight:500;letter-spacing:.08em;
-  padding:12px 24px;background:var(--depth);border:1px solid var(--q-border);border-radius:10px;
-  color:var(--ink);transition:background .2s,border-color .2s;cursor:none;
-}
-.chain-pill:hover{background:var(--q-ghost);border-color:var(--q);}
+.pagehero{padding:170px 0 80px}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--q);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--q)}
+h1.htitle,h2.htitle{font-family:var(--f-display);font-size:clamp(38px,6vw,80px);line-height:.95;letter-spacing:.01em;margin-bottom:20px}
+.lede{font-size:17px;color:var(--ink-70);max-width:640px;line-height:1.7}
+.section-head{max-width:760px;margin-bottom:60px}
+section{position:relative;padding:100px 0}
 
-/* AUTO-SELECT */
-.auto-table{width:100%;border-collapse:collapse;border:1px solid var(--q-border);border-radius:var(--r-lg);overflow:hidden;}
-.auto-table th{background:var(--panel);padding:14px 20px;font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-20);text-align:left;}
-.auto-table td{padding:16px 20px;font-size:13.5px;color:var(--ink-45);border-top:1px solid var(--q-border);}
-.auto-table tr:hover td{background:var(--q-ghost);}
-.auto-table td:first-child{font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--q);}
+/* ═══ 3D TIER LADDER ═══ */
+.ladder-stage{perspective:1800px;padding:20px 0 40px}
+.ladder{transform-style:preserve-3d;transform:rotateX(50deg) rotateZ(-30deg);width:100%;max-width:520px;margin:0 auto}
+.ladder-tier{position:relative;height:64px;margin-bottom:16px;border-radius:10px;border:1px solid var(--lc-border,var(--q-border));
+  background:linear-gradient(135deg,var(--lc-ghost,var(--q-ghost)),transparent);
+  display:flex;align-items:center;justify-content:space-between;padding:0 22px;box-shadow:0 24px 48px rgba(0,0,0,.6);transition:transform .3s}
+.ladder-tier:hover{transform:translateZ(30px)}
+.lt-name{font-family:var(--f-mono);font-size:12px;color:var(--lc-c,var(--q))}
+.lt-lat{font-family:var(--f-mono);font-size:10px;color:var(--ink-45)}
 
-/* FLOW */
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;}
-.flow::before{content:'';position:absolute;top:27px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--q),transparent);}
-.flow-step{text-align:center;position:relative;z-index:1;}
-.flow-circle{
-  width:56px;height:56px;border-radius:50%;
-  background:var(--depth);border:2px solid var(--q);
-  display:flex;align-items:center;justify-content:center;
-  margin:0 auto 14px;
-  font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--q);
-  box-shadow:0 0 20px rgba(0,229,255,.1);
-}
-.flow-label{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-45);margin-bottom:5px;}
-.flow-sub{font-size:11.5px;color:var(--ink-20);line-height:1.4;}
+.tier-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px}
+@media(max-width:960px){.tier-cards{grid-template-columns:repeat(2,1fr)}}
+.tcard{border:1px solid var(--tc-border,var(--q-border));border-radius:16px;padding:26px 22px;background:linear-gradient(160deg,var(--tc-ghost,var(--q-ghost)),transparent 65%)}
+.tcard .tnum{font-family:var(--f-mono);font-size:11px;color:var(--tc-c,var(--q));letter-spacing:.08em}
+.tcard h4{font-family:var(--f-display);font-size:22px;margin:12px 0 8px;color:var(--tc-c,var(--q))}
+.tcard p{font-size:12.5px;color:var(--ink-45);line-height:1.6;margin-bottom:14px}
+.tcard .status{display:inline-block;font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px}
+.status.live{color:var(--emerald);border:1px solid var(--em-border)}
+.status.target{color:var(--ink-45);border:1px solid var(--ink-20)}
+.t4{--tc-c:var(--emerald);--tc-border:var(--em-border);--tc-ghost:var(--em-ghost)}
+.t3{--tc-c:var(--q);--tc-border:var(--q-border);--tc-ghost:var(--q-ghost)}
+.t2{--tc-c:var(--amber);--tc-border:var(--am-border);--tc-ghost:var(--am-ghost)}
+.t1{--tc-c:var(--violet);--tc-border:var(--vi-border);--tc-ghost:var(--vi-ghost)}
 
-/* SLASHING BOX */
-.slash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
-.slash-card{background:var(--depth);border:1px solid var(--q-border);border-radius:var(--r-lg);padding:24px;text-align:center;}
-.slash-num{font-family:var(--f-display);font-size:44px;color:var(--crimson);line-height:1;margin-bottom:8px;}
-.slash-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-20);margin-bottom:6px;}
-.slash-sub{font-size:12px;color:var(--ink-45);}
+/* ═══ TIER 3 FLOW ═══ */
+.flow{display:flex;gap:0;overflow-x:auto;padding:36px 0 10px}
+.fstep{flex:0 0 210px;padding:24px 20px;margin-right:16px;border-radius:14px;border:1px solid var(--ink-20);background:linear-gradient(160deg,rgba(255,255,255,.03),transparent 65%)}
+.fstep b{font-family:var(--f-mono);font-size:10px;color:var(--q);letter-spacing:.08em}
+.fstep h4{font-size:14.5px;margin:8px 0;font-weight:600}
+.fstep p{font-size:12px;color:var(--ink-45);line-height:1.6}
+.farrow{display:flex;align-items:center;color:var(--ink-20);font-size:20px;padding:0 4px}
 
-@media(max-width:1200px){.tiers-grid{grid-template-columns:1fr 1fr;}.slash-grid{grid-template-columns:1fr 1fr;}}
-@media(max-width:768px){.tiers-grid{grid-template-columns:1fr;}.flow{grid-template-columns:1fr;gap:16px;}.flow::before{display:none;}.slash-grid{grid-template-columns:1fr 1fr;}}
+/* ═══ CHAIN ADAPTERS — orbiting ═══ */
+.orbit-stage{position:relative;height:340px;display:flex;align-items:center;justify-content:center;perspective:1200px}
+.orbit-core{width:90px;height:90px;border-radius:50%;border:1px solid var(--q-border2);background:radial-gradient(circle,var(--q-ghost),transparent);
+  display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:11px;color:var(--q);text-align:center;z-index:2}
+.orbit-ring{position:absolute;border:1px dashed var(--ink-20);border-radius:50%;animation:spin 40s linear infinite}
+.orbit-ring.r1{width:220px;height:220px}
+.orbit-ring.r2{width:320px;height:320px;animation-duration:60s;animation-direction:reverse}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.chain-chip{position:absolute;font-family:var(--f-mono);font-size:11px;padding:8px 14px;border-radius:20px;border:1px solid var(--q-border);background:var(--panel);color:var(--ink)}
+.chain-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.chain-row span{font-family:var(--f-mono);font-size:11px;padding:8px 16px;border-radius:20px;border:1px solid var(--ink-20);color:var(--ink-70)}
+
+footer{border-top:1px solid var(--ink-20);padding:60px 0 30px;margin-top:40px}
+.footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--f-mono);font-size:11px;color:var(--ink-45)}
 </style>
 </head>
 <body>
-<div id="nav-inject"></div>
 
-<!-- HERO -->
-<section class="page-hero z">
+<nav>
+  <a href="index.html" class="nav-logo">BLEEP<em>.</em></a>
+  <ul class="nav-links">
+    <li><a href="technology.html">Technology</a></li>
+    <li><a href="bridge.html" class="active">Bridge</a></li>
+    <li><a href="ecosystem.html">Ecosystem</a></li>
+    <li><a href="developers.html">Developers</a></li>
+    <li><a href="team.html">Team</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-status"><i></i>Pre-Testnet</div>
+    <a href="whitepaper.pdf" target="_blank" class="btn-nav">Whitepaper</a>
+  </div>
+</nav>
+
+<section class="pagehero">
   <div class="wrap">
-    <div class="eyebrow">BLEEP Connect</div>
-    <h1 class="h1 mb-6">Four-Tier<br/><span class="q">Cross-Chain Bridge.</span></h1>
-    <p class="body-lg" style="max-width:620px">
-      No permanently privileged operator. No trusted multisig key set. No structured reference string on any proof path.
-      Tiers 3 and 4 live on Ethereum Sepolia — including a SPHINCS+ verifier Solidity contract callable from the EVM.
-      ETH · BSC · SOL · COSMOS · DOT.
-    </p>
-    <div class="flex gap-4 flex-wrap mt-8">
-      <span class="badge badge-em badge-live">Tier 4 — Live on Sepolia</span>
-      <span class="badge badge-q">SPHINCS+ Bound STARK Proofs</span>
-      <span class="badge badge-am">No Trusted Setup</span>
+    <div class="eyebrow">BLEEP Connect · Cross-Chain Interoperability</div>
+    <h1 class="htitle">Four tiers.<br/><span style="color:var(--q)">No privileged operator, ever.</span></h1>
+    <p class="lede">A four-tier cross-chain bridge implemented across ten sub-crates within <code>bleep-interop</code>. No tier requires a permanently privileged operator or a trusted multisig key set — trust is earned by economics, cryptography, consensus, or governance, depending on the tier.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The Trust Ladder</div>
+      <h2 class="htitle">Faster tiers trust economics.<br/>Slower tiers trust consensus.</h2>
+      <p class="lede">Latency and security basis trade off deliberately by tier — a user or protocol chooses the tier that matches its risk tolerance and time budget.</p>
+    </div>
+    <div class="ladder-stage">
+      <div class="ladder">
+        <div class="ladder-tier" style="--lc-c:var(--emerald);--lc-border:var(--em-border);--lc-ghost:var(--em-ghost)"><span class="lt-name">TIER 4 — INSTANT</span><span class="lt-lat">200ms – 1s</span></div>
+        <div class="ladder-tier" style="--lc-c:var(--q);--lc-border:var(--q-border);--lc-ghost:var(--q-ghost)"><span class="lt-name">TIER 3 — ZK PROOF</span><span class="lt-lat">10 – 30s</span></div>
+        <div class="ladder-tier" style="--lc-c:var(--amber);--lc-border:var(--am-border);--lc-ghost:var(--am-ghost)"><span class="lt-name">TIER 2 — FULL-NODE</span><span class="lt-lat">Hours</span></div>
+        <div class="ladder-tier" style="--lc-c:var(--violet);--lc-border:var(--vi-border);--lc-ghost:var(--vi-ghost)"><span class="lt-name">TIER 1 — SOCIAL</span><span class="lt-lat">7 days</span></div>
+      </div>
+    </div>
+    <div class="tier-cards">
+      <div class="tcard t4"><div class="tnum">TIER 4</div><h4>Instant</h4>
+        <p>Executor auction + escrow. Security: economic — 30% bond slashed on timeout. Protocol fee 10 bps. Auction window 15s, execution timeout 120s.</p>
+        <span class="status live">Live · Sepolia</span></div>
+      <div class="tcard t3"><div class="tnum">TIER 3</div><h4>ZK Proof</h4>
+        <p>SPHINCS+-bound STARK commitment. Security: cryptographic — PQ-secure, zero trusted operators. Batches up to 32 intents per proof.</p>
+        <span class="status live">Live · Sepolia</span></div>
+      <div class="tcard t2"><div class="tnum">TIER 2</div><h4>Full-Node</h4>
+        <p>Multi-client verification across ≥3 independent nodes. Security: 90% consensus threshold across independent implementations.</p>
+        <span class="status target">Mainnet Target</span></div>
+      <div class="tcard t1"><div class="tnum">TIER 1</div><h4>Social</h4>
+        <p>Stakeholder governance. Security: full governance consensus — the backstop tier for maximum-value transfers.</p>
+        <span class="status target">Mainnet Target</span></div>
     </div>
   </div>
 </section>
 
-<hr class="rule z"/>
-<hr class="rule z"/>
-
-<!-- BRIDGE ARCHITECTURE DIAGRAM -->
-<section class="sec z" id="bridge-diagram">
+<section style="background:var(--depth)">
   <div class="wrap">
-    <div class="eyebrow reveal">Architecture</div>
-    <h2 class="h2 mb-4 reveal">Four Security Tiers.<br/><span class="q">One Trust Model for Each.</span></h2>
-    <p class="body mb-10 reveal" style="max-width:640px">No permanently privileged operator. No trusted multisig key set. No structured reference string on the ZK proof path. Tiers 3 and 4 are live on Ethereum Sepolia — including a SPHINCS+ verifier contract callable from the EVM.</p>
-    <div class="reveal delay-1" data-diagram="bridge-arch"></div>
-  </div>
-</section>
-
-
-<!-- TIER CARDS -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="eyebrow reveal">Bridge Architecture</div>
-    <h2 class="h2 mb-12 reveal">Four Tiers.<br/><span class="q">Every Trust Model.</span></h2>
-    <div class="tiers-grid">
-
-      <!-- Tier 4 -->
-      <div class="tier-card reveal" style="border-color:var(--em-border);">
-        <div class="tier-card" style="padding:0;border:none;background:transparent;box-shadow:none;">
-          <div class="tier-live-badge" style="background:rgba(0,255,157,.08);border-color:rgba(0,255,157,.25);color:var(--emerald)">● Live · Sepolia</div>
-        </div>
-        <div class="tier-num">Tier 4</div>
-        <div class="tier-name">Instant</div>
-        <div class="tier-latency">200ms – 1s</div>
-        <div class="tier-security">Economic: 30% executor bond slashed on timeout</div>
-        <div class="tier-divider"></div>
-        <div class="tier-feats">
-          <div class="tier-feat">Executor auction with competitive bonding</div>
-          <div class="tier-feat">Escrow-based settlement — no custodial risk</div>
-          <div class="tier-feat">EXECUTION_TIMEOUT = 120s; slash on breach</div>
-          <div class="tier-feat">Optimal for micro-payments and DeFi swaps</div>
-        </div>
-        <div class="tier-params">
-          <div class="tp-row"><span class="tp-label">Latency</span><span class="tp-val">200ms – 1s</span></div>
-          <div class="tp-row"><span class="tp-label">Trust Model</span><span class="tp-val">Economic</span></div>
-          <div class="tp-row"><span class="tp-label">Slash Bond</span><span class="tp-val">30%</span></div>
-        </div>
-      </div>
-
-      <!-- Tier 3 -->
-      <div class="tier-card reveal delay-1">
-        <div class="tier-planned-badge" style="background:rgba(0,255,157,.08);border-color:rgba(0,255,157,.25);color:var(--emerald)">● Live · Sepolia</div>
-        <div class="tier-num">Tier 3</div>
-        <div class="tier-name">ZK Proof</div>
-        <div class="tier-latency">10 – 30s</div>
-        <div class="tier-security">Cryptographic: PQ-secure · Zero trusted operators</div>
-        <div class="tier-divider"></div>
-        <div class="tier-feats">
-          <div class="tier-feat">SPHINCS+-bound Winterfell STARK commitments</div>
-          <div class="tier-feat">Batches up to 32 cross-chain intents per proof</div>
-          <div class="tier-feat">ProofVerifier checks PQ public key + STARK proof</div>
-          <div class="tier-feat">No structured reference string or MPC ceremony. SPHINCS+ verifier Solidity contract deployed on Sepolia — callable from EVM without trusted operator</div>
-        </div>
-        <div class="tier-params">
-          <div class="tp-row"><span class="tp-label">Latency</span><span class="tp-val">10 – 30s</span></div>
-          <div class="tp-row"><span class="tp-label">Trust Model</span><span class="tp-val">Cryptographic</span></div>
-          <div class="tp-row"><span class="tp-label">Batch Size</span><span class="tp-val">32 intents</span></div>
-        </div>
-      </div>
-
-      <!-- Tier 2 -->
-      <div class="tier-card reveal delay-2">
-        <div class="tier-planned-badge">Mainnet target</div>
-        <div class="tier-num">Tier 2</div>
-        <div class="tier-name">Full-Node</div>
-        <div class="tier-latency">Hours</div>
-        <div class="tier-security">90% consensus across ≥3 independent nodes</div>
-        <div class="tier-divider"></div>
-        <div class="tier-feats">
-          <div class="tier-feat">Multi-client verification — no single point of trust</div>
-          <div class="tier-feat">Minimum 3 independent full-node confirmations</div>
-          <div class="tier-feat">Optimal for large-value institutional transfers</div>
-          <div class="tier-feat">Full chain-state verification at destination</div>
-        </div>
-        <div class="tier-params">
-          <div class="tp-row"><span class="tp-label">Latency</span><span class="tp-val">Hours</span></div>
-          <div class="tp-row"><span class="tp-label">Trust Model</span><span class="tp-val">Multi-client</span></div>
-          <div class="tp-row"><span class="tp-label">Min Nodes</span><span class="tp-val">3</span></div>
-        </div>
-      </div>
-
-      <!-- Tier 1 -->
-      <div class="tier-card reveal delay-3" style="border-color:var(--am-border)">
-        <div class="tier-planned-badge">Mainnet target</div>
-        <div class="tier-num">Tier 1</div>
-        <div class="tier-name">Social</div>
-        <div class="tier-latency am">7 days</div>
-        <div class="tier-security am" style="color:var(--amber)">Full governance consensus · Emergency: 24h</div>
-        <div class="tier-divider" style="background:var(--am-border)"></div>
-        <div class="tier-feats">
-          <div class="tier-feat">Stakeholder governance vote for bridge settlement</div>
-          <div class="tier-feat">Emergency fast-path: 24h with veto threshold met</div>
-          <div class="tier-feat">Maximum security — used for protocol-level migrations</div>
-          <div class="tier-feat">Full validator + delegator participation required</div>
-        </div>
-        <div class="tier-params">
-          <div class="tp-row"><span class="tp-label">Standard</span><span class="tp-val am" style="color:var(--amber)">7 days</span></div>
-          <div class="tp-row"><span class="tp-label">Emergency</span><span class="tp-val am" style="color:var(--amber)">24 hours</span></div>
-          <div class="tp-row"><span class="tp-label">Trust Model</span><span class="tp-val am" style="color:var(--amber)">Governance</span></div>
-        </div>
-      </div>
+    <div class="section-head">
+      <div class="eyebrow">Tier 3 — ZK Proof Bridge, In Detail</div>
+      <h2 class="htitle">From intent to STARK commitment</h2>
+    </div>
+    <div class="flow">
+      <div class="fstep"><b>01 · BATCH</b><h4>Intent Pool</h4><p>Up to 32 cross-chain intents batched into a single proof bundle.</p></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>02 · TRANSCRIPT</b><h4>ProofGenerator</h4><p>Constructs a deterministic transcript from the batch.</p></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>03 · BIND</b><h4>SPHINCS+ Signature</h4><p>The transcript is bound with a post-quantum signature.</p></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>04 · PROVE</b><h4>Winterfell Commitment</h4><p>A STARK commitment is generated — no SRS, no MPC ceremony.</p></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>05 · VERIFY</b><h4>ProofVerifier</h4><p>Verifies using the PQ public key. Double-spend blocked by GlobalNullifierSet with atomic WriteBatch.</p></div>
     </div>
   </div>
 </section>
 
-<hr class="rule z"/>
-
-<!-- CHAIN MAP -->
-<section class="sec z">
+<section>
   <div class="wrap">
-    <div class="eyebrow reveal tc" style="justify-content:center">Supported Networks</div>
-    <h2 class="h2 mb-12 reveal tc">Connect Everywhere.<br/><span class="q">Trust Nothing.</span></h2>
-    <div class="chain-hub-section reveal">
-      <div class="hub-orb">
-        <div class="hub-orb-text">BLEEP<br/>HUB</div>
-      </div>
-      <div class="chains-row">
-        <div class="chain-pill">Ethereum</div>
-        <div class="chain-pill">BSC</div>
-        <div class="chain-pill">Solana</div>
-        <div class="chain-pill">Cosmos</div>
-        <div class="chain-pill">Polkadot</div>
-      </div>
-      <p class="body mt-8 mx tc" style="max-width:560px">
-        BLEEP Connect routes cross-chain intents through the appropriate tier automatically.
-        No configuration required from the user. The bridge selects the tier based on
-        transfer size, speed preference, and destination chain state.
-      </p>
+    <div class="section-head">
+      <div class="eyebrow">Chain Adapters</div>
+      <h2 class="htitle">Registered at boot.<br/>Extended by governance.</h2>
+      <p class="lede">Additional chains activate through a governance vote — no unilateral operator can add or remove a route.</p>
+    </div>
+    <div class="orbit-stage">
+      <div class="orbit-ring r1"></div>
+      <div class="orbit-ring r2"></div>
+      <div class="orbit-core">BLEEP<br/>Connect</div>
+    </div>
+    <div class="chain-row">
+      <span>Ethereum</span><span>BNB Chain</span><span>Solana</span><span>Cosmos</span><span>Polkadot</span><span>+ governance-activated</span>
     </div>
   </div>
 </section>
 
-<hr class="rule z"/>
-
-<!-- AUTO-SELECT TABLE -->
-<section class="sec z">
+<footer>
   <div class="wrap">
-    <div class="eyebrow reveal">Automatic Tier Selection</div>
-    <h2 class="h2 mb-12 reveal">The Right Tier for<br/><span class="q">Every Transfer.</span></h2>
-    <div class="reveal">
-      <table class="auto-table">
-        <thead>
-          <tr>
-            <th>Scenario</th>
-            <th>Recommended Tier</th>
-            <th>Rationale</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>DeFi swap · &lt;$1,000</td>
-            <td>Tier 4 — Instant</td>
-            <td>Speed prioritised; economic bond sufficient for small amount</td>
-          </tr>
-          <tr>
-            <td>Regular cross-chain transfer · $1K–$100K</td>
-            <td>Tier 3 — ZK Proof</td>
-            <td>Cryptographic certainty without hours of delay</td>
-          </tr>
-          <tr>
-            <td>Large institutional transfer · &gt;$100K</td>
-            <td>Tier 2 — Full-Node</td>
-            <td>Full chain-state verification; no economic risk model</td>
-          </tr>
-          <tr>
-            <td>Protocol upgrade / treasury spend</td>
-            <td>Tier 1 — Social</td>
-            <td>Maximum consensus; governance participation mandatory</td>
-          </tr>
-          <tr>
-            <td>Privacy-sensitive amount</td>
-            <td>Tier 3 — ZK Proof</td>
-            <td>STARK proof reveals nothing beyond validity of transfer</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="footer-bottom">
+      <span>© 2026 BLEEP Project · Apache 2.0 · Protocol Version 5</span>
+      <a href="index.html" style="color:var(--q)">← Back to Home</a>
     </div>
   </div>
-</section>
-
-<hr class="rule z"/>
-
-<!-- TIER 3 FLOW -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="eyebrow reveal">Tier 3 — ZK Proof Flow</div>
-    <h2 class="h2 mb-12 reveal">How a STARK Bridge<br/><span class="q">Proof Works.</span></h2>
-    <div class="flow reveal">
-      <div class="flow-step">
-        <div class="flow-circle">01</div>
-        <div class="flow-label">Intent Submitted</div>
-        <div class="flow-sub">Up to 32 intents batched by ProofGenerator</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-circle">02</div>
-        <div class="flow-label">Transcript Built</div>
-        <div class="flow-sub">intent_id · source_state_root · dest_tx_hash · amount</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-circle">03</div>
-        <div class="flow-label">SPHINCS+ Bound</div>
-        <div class="flow-sub">Transcript signed with SPHINCS+ post-quantum key</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-circle">04</div>
-        <div class="flow-label">STARK Generated</div>
-        <div class="flow-sub">Winterfell prover commits STARK over the transcript</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-circle">05</div>
-        <div class="flow-label">Verified &amp; Settled</div>
-        <div class="flow-sub">ProofVerifier checks PQ key + STARK; funds released</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<hr class="rule z"/>
-
-<!-- SLASH PARAMETERS -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="eyebrow reveal">Economic Security</div>
-    <h2 class="h2 mb-12 reveal">Slashing Enforces<br/><span class="cr">Accountability.</span></h2>
-    <div class="slash-grid">
-      <div class="slash-card reveal">
-        <div class="slash-num">33%</div>
-        <div class="slash-label">Double-Sign Slash</div>
-        <div class="slash-sub">Stake burned; validator tombstoned permanently</div>
-      </div>
-      <div class="slash-card reveal delay-1">
-        <div class="slash-num">25%</div>
-        <div class="slash-label">Equivocation Slash</div>
-        <div class="slash-sub">Stake burned on conflicting vote evidence</div>
-      </div>
-      <div class="slash-card reveal delay-2">
-        <div class="slash-num">30%</div>
-        <div class="slash-label">Bridge Executor Slash</div>
-        <div class="slash-sub">Bond slashed on Tier 4 EXECUTION_TIMEOUT (120s)</div>
-      </div>
-      <div class="slash-card reveal delay-3">
-        <div class="slash-num">0.1%</div>
-        <div class="slash-label">Downtime / Block</div>
-        <div class="slash-sub">Per consecutive missed block; resets each epoch</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div id="footer-inject"></div>
-<script src="js/layout.js"></script>
-<script src="js/global.js"></script>
-<script src="js/diagrams.js"></script>
+</footer>
 </body>
 </html>
