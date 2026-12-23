@@ -1,0 +1,24 @@
+<!--{"title":"BLEEPscan: the BLEEP block explorer","desc":"Follow BLEEP blocks as they are finalised, look up transactions and addresses, and check account balances against the chain’s state root.","scripts":["js/scan.js"],"styles":["css/scan.css"]}-->
+<section class="navy scan-top">
+  <div class="wrap">
+    <h1><a href="#/">BLEEPscan</a></h1>
+    <form class="scan-find" id="find" role="search">
+      <label class="vh" for="q">Search the chain</label>
+      <input id="q" name="q" type="search" placeholder="Block, transaction or address" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn">Search</button>
+      <p id="find-note" role="status"></p>
+    </form>
+    <div class="pulse" id="pulse" aria-hidden="true" hidden><div class="pulse-bars"></div><p><span id="pulse-from"></span><span>Now</span></p></div>
+    <dl class="scan-now" id="now">
+      <div><dt>Latest block</dt><dd id="n-height">–</dd></div>
+      <div><dt>Block time</dt><dd id="n-time">–</dd></div>
+      <div><dt>Waiting transactions</dt><dd id="n-pool">–</dd></div>
+      <div><dt>Supply in circulation</dt><dd id="n-supply">–</dd></div>
+    </dl>
+  </div>
+</section>
+<div class="wrap scan-main">
+  <nav class="scan-tabs" aria-label="BLEEPscan"><a href="#/">Overview</a><a href="#/blocks">Blocks</a><a href="#/transactions">Transactions</a><a href="#/validators">Validators</a></nav>
+  <div id="scan" tabindex="-1"></div>
+  <p class="scan-net small" id="net" role="status">Connecting.</p>
+</div>

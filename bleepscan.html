@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLEEPscan: the BLEEP block explorer</title>
+<meta name="description" content="Follow BLEEP blocks as they are finalised, look up transactions and addresses, and check account balances against the chain’s state root.">
+<link rel="canonical" href="https://bleepecosystem.com/bleepscan.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BLEEPscan: the BLEEP block explorer">
+<meta property="og:description" content="Follow BLEEP blocks as they are finalised, look up transactions and addresses, and check account balances against the chain’s state root.">
+<meta property="og:url" content="https://bleepecosystem.com/bleepscan.html">
+<meta property="og:image" content="https://bleepecosystem.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F5F7FC">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/scan.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/scan.js"></script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="BLEEP home"><img src="assets/mark.svg" width="18" height="32" alt="">BLEEP</a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="technology.html">Technology</a><a href="bridge.html">Bridge</a><a href="ecosystem.html">Economics</a><a href="developers.html">Developers</a><a href="blog.html">Research</a><a href="superapp.html">Haven</a><a href="bleepscan.html" aria-current="page">BLEEPscan</a><a class="nav-gh" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">GitHub</a></nav>
+    <a class="btn btn-s" href="developers.html">Run a node</a>
+    <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<main id="main">
+<section class="navy scan-top">
+  <div class="wrap">
+    <h1><a href="#/">BLEEPscan</a></h1>
+    <form class="scan-find" id="find" role="search">
+      <label class="vh" for="q">Search the chain</label>
+      <input id="q" name="q" type="search" placeholder="Block, transaction or address" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn">Search</button>
+      <p id="find-note" role="status"></p>
+    </form>
+    <div class="pulse" id="pulse" aria-hidden="true" hidden><div class="pulse-bars"></div><p><span id="pulse-from"></span><span>Now</span></p></div>
+    <dl class="scan-now" id="now">
+      <div><dt>Latest block</dt><dd id="n-height">–</dd></div>
+      <div><dt>Block time</dt><dd id="n-time">–</dd></div>
+      <div><dt>Waiting transactions</dt><dd id="n-pool">–</dd></div>
+      <div><dt>Supply in circulation</dt><dd id="n-supply">–</dd></div>
+    </dl>
+  </div>
+</section>
+<div class="wrap scan-main">
+  <nav class="scan-tabs" aria-label="BLEEPscan"><a href="#/">Overview</a><a href="#/blocks">Blocks</a><a href="#/transactions">Transactions</a><a href="#/validators">Validators</a></nav>
+  <div id="scan" tabindex="-1"></div>
+  <p class="scan-net small" id="net" role="status">Connecting.</p>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-lead">
+        <img src="assets/mark-light.svg" width="54" height="96" alt="">
+        <p>BLEEP is an open-source, post-quantum Layer 1. It is pre-testnet software, and no token is on sale.</p>
+      </div>
+      <nav aria-label="Protocol"><h2>Protocol</h2><a href="technology.html">Technology</a><a href="bridge.html">BLEEP Connect</a><a href="ecosystem.html">Economics</a><a href="ecosystem.html#governance">Governance</a><a href="technology.html#security">Security</a></nav>
+      <nav aria-label="Use"><h2>Use</h2><a href="haven-app.html">Haven wallet</a><a href="haven-app.html#faucet">Test faucet</a><a href="bleepscan.html" aria-current="page">BLEEPscan</a></nav>
+      <nav aria-label="Build"><h2>Build</h2><a href="developers.html">Run a node</a><a href="developers.html#rpc">RPC reference</a><a href="developers.html#contracts">Contracts</a><a href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">Source code</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a></nav>
+      <nav aria-label="Read"><h2>Read</h2><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/WHITEPAPER.md" rel="noopener">Whitepaper</a><a href="blog.html">Research</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/ROADMAP.md" rel="noopener">Roadmap</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/benchmark.md" rel="noopener">Benchmarks</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/THREAT_MODEL.md" rel="noopener">Threat model</a></nav>
+      <nav aria-label="Community"><h2>Community</h2><a href="https://discord.gg/bleepecosystem" rel="noopener">Discord</a><a href="https://t.me/bleepecosystem" rel="noopener">Telegram</a><a href="https://x.com/bleepecosystem" rel="noopener">X</a><a href="https://zealy.io/c/bleepecosystem" rel="noopener">Zealy</a><a href="team.html">Team</a></nav>
+    </div>
+    <div class="foot-end">
+      <p>© 2026 BLEEP Project. Core protocol MIT or Apache 2.0. <code>bleep-vm</code> is BSL 1.1 until 13 July 2028.</p>
+      <p>Found a vulnerability? <a href="mailto:security@bleepecosystem.com">security@bleepecosystem.com</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

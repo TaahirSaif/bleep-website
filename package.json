@@ -1,0 +1,25 @@
+{
+  "name": "bleep-website",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node gateway/server.mjs",
+    "site": "node build.mjs",
+    "check": "node build.mjs --check",
+    "bundle": "node tools/bundle.mjs",
+    "faucet:key": "node tools/faucet-key.mjs",
+    "test": "node --test test/unit.test.mjs",
+    "test:node": "node --test test/node.test.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.0.1",
+    "@noble/post-quantum": "^0.5.4",
+    "@scure/bip39": "^2.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

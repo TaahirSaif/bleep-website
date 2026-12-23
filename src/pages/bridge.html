@@ -1,0 +1,36 @@
+<!--{"title":"BLEEP Connect: moving value between chains","desc":"Four routes between BLEEP and other chains, from sub-second transfers backed by bonded executors to a seven-day stakeholder vote."}-->
+<header class="wrap page-head">
+  <h1>Four ways across</h1>
+  <p class="lead">No bridge is both instant and certain. BLEEP Connect gives you four routes and says what you’re trusting on each.</p>
+</header>
+<section class="navy sec"><div class="wrap">
+  <h2 style="max-width:12em">From a fifth of a second to a week</h2>
+  <p class="lead" style="margin:24px 0 72px">The bar shows how long each route is designed to take, on a scale where every step is much longer than the last.</p>
+  {{LADDER}}
+</div></section>
+<section class="sec"><div class="wrap run" style="align-items:start">
+  <div><h2>How an instant transfer works</h2><p class="lead">Someone else fronts the money on the other chain, then gets paid back. The bond keeps them honest.</p></div>
+  <ol class="seq" style="margin-top:0">
+    <li><div><h3>You sign an intent</h3><p>It says what you’re sending, where it should arrive, and the least you’ll accept.</p></div></li>
+    <li><div><h3>Executors bid</h3><p>The auction stays open for up to 15 seconds. The winner posts a bond.</p></div></li>
+    <li><div><h3>The winner pays you on the other chain</h3><p>They use their own funds, so you don’t wait for the source chain to settle.</p></div></li>
+    <li><div><h3>BLEEP settles with them</h3><p>If they take longer than 120 seconds, 30% of the bond is slashed. The protocol fee is 0.1%.</p></div></li>
+  </ol>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <h2>What you’re trusting</h2>
+  <div class="tbl wide" style="margin-top:48px"><table>
+    <thead><tr><th>Route</th><th>You rely on</th><th>Good for</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><th>Instant</th><td>An executor’s bond being worth more than cheating</td><td>Everyday transfers</td><td>Prototype for Ethereum’s Sepolia testnet</td></tr>
+      <tr><th>ZK proof</th><td>A STARK commitment, a SPHINCS+ signature and a permanent list of spent transfers</td><td>Disputed or batched transfers</td><td>Prototype for Sepolia</td></tr>
+      <tr><th>Full node</th><td>At least three independent nodes, 90% in agreement</td><td>Very large transfers</td><td class="no">Planned for mainnet</td></tr>
+      <tr><th>Social</th><td>A stakeholder vote over 7 days, or 24 hours in an emergency</td><td>Recovering from a disaster</td><td class="no">Planned for mainnet</td></tr>
+    </tbody></table></div>
+  <div class="note" style="margin-top:40px"><b>Don’t send real funds.</b> BLEEP Connect is testnet code without an outside audit, and no address has been published for the production Sepolia contract. Be suspicious of any address you’re sent.</div>
+</div></section>
+<section class="navy sec"><div class="wrap duo" style="align-items:start">
+  <h2>Five networks have adapters</h2>
+  <div><p class="lead">The code includes adapters for Ethereum, BNB Chain, Solana, Cosmos and Polkadot. Sepolia is the only target being worked on today. The rest follow after mainnet and a governance vote.</p>
+    <div class="acts" style="margin-top:34px"><a class="btn" href="https://github.com/BleepEcosystem/BLEEP-v1/tree/main/crates/bleep-interop" rel="noopener">Read the bridge code</a><a class="btn btn-2" href="developers.html#rpc">Bridge endpoints</a></div></div>
+</div></section>

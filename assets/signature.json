@@ -1,0 +1,6 @@
+{
+  "scheme": "SLH-DSA-SHAKE-256f",
+  "message": "BLEEP",
+  "bytes": 49856,
+  "publicKey": "b10d1d560d4291254297f35013f3fdfe077e5964c89a45cb8dd7f36743587dec4c4237ef6d98564c9e4014fe64544e0b2ef39ebb165c712fe547a2271197b73e"
+}

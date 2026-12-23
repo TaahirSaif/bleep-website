@@ -1,0 +1,117 @@
+<!--{"title":"Build on BLEEP","desc":"Run a BLEEP node on your laptop, create a wallet, query the RPC API and write contracts in Rust or Solidity."}-->
+<header class="wrap page-head">
+  <h1>A chain on your laptop</h1>
+  <p class="lead">There’s no public network to join yet, so you start your own. You’ll need Rust 1.98.1 and a C++ toolchain. The first build is a long one.</p>
+</header>
+<div class="wrap doc">
+  <nav class="toc" aria-label="On this page"><a href="#start">Run a node</a><a href="#wallet">Wallet</a><a href="#connect">Connect Haven</a><a href="#rpc">RPC</a><a href="#contracts">Contracts</a><a href="#docs">Guides</a></nav>
+  <div>
+    <section class="doc-sec" id="start">
+      <h2>Run a node</h2>
+      <p class="lead">This starts one validator that only listens on your machine.</p>
+      <div class="block">{{TERM}}</div>
+      <h3>Check it’s alive</h3>
+      <div class="block term"><div class="term-bar"><span>Another terminal</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0">curl -s localhost:8545/rpc/health
+curl -s localhost:8545/rpc/economics/supply</pre></div>
+      <p>Block height should climb between calls. The explorer is at <code>localhost:8545/explorer</code>.</p>
+    </section>
+    <section class="doc-sec" id="wallet">
+      <h2>Create a wallet</h2>
+      <p class="lead">Keys are encrypted on disk with a password you choose.</p>
+      <div class="block term"><div class="term-bar"><span>Terminal</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0">cargo run --release -p bleep-cli -- wallet create</pre></div>
+      <p>To fund it, list the address in a genesis file before the network’s first start. The node’s own faucet doesn’t work while a chain is running, so Haven uses its own, below. The <a class="a" href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/DEVNET.md" rel="noopener">devnet guide</a> covers funding, logging in and sending your first transaction.</p>
+    </section>
+    <section class="doc-sec" id="connect">
+      <h2>Connect Haven and BLEEPscan</h2>
+      <p class="lead">This site comes with a small gateway. It serves the pages, passes reads and signed transactions to your node, and runs the faucet.</p>
+      <div class="block term"><div class="term-bar"><span>Before the node’s first start</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><i># in a copy of the website: makes a faucet account and a genesis file that funds it</i>
+git clone https://github.com/TaahirSaif/bleep-website
+cd bleep-website && npm install
+npm run faucet:key
+
+<i># in BLEEP-v1: makes the admin key the gateway logs in with</i>
+cargo build --release --bin bleep --bin bleep-validator-keygen --bin bleep-admin-sign
+./target/release/bleep-validator-keygen ~/.bleep/admin-keys</pre></div>
+      <p>Start the node as above with two more settings: <code>BLEEP_GENESIS_PREFUND_FILE</code> pointing at the genesis file, and <code>BLEEP_GENESIS_ADMIN_PUBKEY</code> set to the contents of <code>~/.bleep/admin-keys/keys/sphincs.public</code>. Then start the gateway.</p>
+      <div class="block term"><div class="term-bar"><span>Website</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0">cp .env.example .env    <i># then fill in the two admin paths</i>
+npm start               <i># http://localhost:8080</i></pre></div>
+      <p>Haven and BLEEPscan at that address are now using your chain. The <a class="a" href="https://github.com/TaahirSaif/bleep-website#connecting-to-a-node" rel="noopener">website’s README</a> covers running this in public.</p>
+    </section>
+    <section class="doc-sec" id="rpc">
+      <h2>RPC</h2>
+      <p class="lead">Plain HTTP and JSON on port 8545. These are the calls you’ll use most.</p>
+      <label class="vh" for="rpc-q">Filter endpoints</label>
+      <input class="rpc-filter" id="rpc-q" type="search" placeholder="Filter, for example “validator”" autocomplete="off">
+      <div class="tbl rpc"><table><thead><tr><th>Method</th><th>Path</th><th>What it does</th></tr></thead><tbody>
+{{RPC}}
+      </tbody></table></div>
+      <p id="rpc-none" hidden>No endpoint matches. Try “tx”, “fee” or “proof”.</p>
+      <p>Sending a transaction needs a session token as well as a signature. There’s no Ethereum JSON-RPC, so wallets like MetaMask won’t connect. <a class="a" href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/crates/bleep-rpc/README.md" rel="noopener">Every endpoint</a></p>
+    </section>
+    <section class="doc-sec" id="contracts">
+      <h2>Contracts</h2>
+      <p class="lead">Write in Rust with ink!, or in Solidity. Rust runs on Wasmer and Solidity runs on revm.</p>
+      <div class="block">
+        <div class="tabs" role="tablist" aria-label="Contract language"><button role="tab" id="t-rs" aria-controls="p-rs" aria-selected="true">Rust</button><button role="tab" id="t-sol" aria-controls="p-sol" aria-selected="false" tabindex="-1">Solidity</button></div>
+        <div class="term"><div class="term-bar"><span>A counter only its owner can raise</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0" id="p-rs" role="tabpanel" aria-labelledby="t-rs">#![cfg_attr(not(feature = "std"), no_std, no_main)]
+
+#[ink::contract]
+mod counter {
+    #[ink(storage)]
+    pub struct Counter { value: u64, owner: AccountId }
+
+    impl Counter {
+        #[ink(constructor)]
+        pub fn new(initial: u64) -> Self {
+            Self { value: initial, owner: Self::env().caller() }
+        }
+
+        #[ink(message)]
+        pub fn increment(&amp;mut self, amount: u64) {
+            assert_eq!(self.env().caller(), self.owner);
+            self.value = self.value.saturating_add(amount);
+        }
+
+        #[ink(message)]
+        pub fn get(&amp;self) -> u64 { self.value }
+    }
+}</pre>
+<pre tabindex="0" id="p-sol" role="tabpanel" aria-labelledby="t-sol" hidden>// SPDX-License-Identifier: Apache-2.0
+pragma solidity ^0.8.20;
+
+contract Counter {
+    uint64 public value;
+    address public owner;
+
+    error Unauthorised();
+
+    constructor(uint64 initial) {
+        value = initial;
+        owner = msg.sender;
+    }
+
+    function increment(uint64 amount) external {
+        if (msg.sender != owner) revert Unauthorised();
+        value += amount;
+    }
+}</pre></div>
+      </div>
+      <div class="block note"><b>You can’t deploy to a running node yet.</b> The engines work as a library, but neither the RPC server nor the command-line tools accept contracts today. To try them now, run <code>cargo test -p bleep-vm</code>.</div>
+    </section>
+    <section class="doc-sec" id="docs">
+      <h2>Guides</h2>
+      <ul class="rows block">
+        <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/tutorials/build_node.md" rel="noopener"><b>Build from source</b><span>System packages, toolchain and troubleshooting.</span></a></li>
+        <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/DEVNET.md" rel="noopener"><b>Operate a devnet</b><span>Fund accounts, log in, send transactions.</span></a></li>
+        <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/architecture.md" rel="noopener"><b>Architecture</b><span>How the crates fit together.</span></a></li>
+        <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/crates/bleep-pat/README.md" rel="noopener"><b>Programmable asset tokens</b><span>Tokens with their own rules for transfers, freezes and burns.</span></a></li>
+        <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/CONTRIBUTING.md" rel="noopener"><b>Contribute</b><span>Pick up an issue and open a pull request.</span></a></li>
+      </ul>
+    </section>
+  </div>
+</div>

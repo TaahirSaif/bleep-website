@@ -1,0 +1,35 @@
+<!--{"title":"Research: BLEEP","desc":"BLEEP’s papers, benchmarks and open research problems in post-quantum blockchains."}-->
+<header class="wrap page-head">
+  <h1>Working notes, in the open</h1>
+  <p class="lead">Papers, measurements and the problems nobody here has solved yet. Everything lives in the repository, next to the code it describes.</p>
+</header>
+<section class="wrap" style="padding-bottom:var(--sec)">
+  <ul class="rows">
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/WHITEPAPER.md" rel="noopener"><b>Whitepaper</b><span>The full protocol: cryptography, consensus, execution, bridge, economics and limits.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/RESEARCH.md" rel="noopener"><b>Post-quantum execution research</b><span>What the implementation has shown so far, and why it matters to Ethereum.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/benchmark.md" rel="noopener"><b>Benchmark report</b><span>Measured throughput on one, three and four nodes, including the runs that went badly.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/THREAT_MODEL.md" rel="noopener"><b>Threat model</b><span>Who might attack, where, and what stops them.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/CHAOS_TESTING.md" rel="noopener"><b>Chaos testing</b><span>How crashes, partitions and double-signing are staged.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/ROADMAP.md" rel="noopener"><b>Roadmap</b><span>Nine phases, with the conditions for passing each one.</span></a></li>
+  </ul>
+</section>
+<section class="navy sec" id="open"><div class="wrap">
+  <div class="duo"><h2>Problems we’d like help with</h2><p class="lead">Each of these is unsolved. If you work on one, open an issue or write to the team.</p></div>
+  <ul class="qs">
+    <li><h3>Can hash-based signatures be combined?</h3><p>With 21 validators, votes alone come to about 1 MB a block. Merging them without losing post-quantum security would change what’s possible.</p></li>
+    <li><h3>What should a block proof cover?</h3><p>Today’s proof covers metadata only. How much circuit does it take to say something useful about execution?</p></li>
+    <li><h3>Does consensus stay live when votes are huge?</h3><p>BLEEP’s signatures are nearly 780 times larger than Ethereum’s. At some number of validators, that starts to cost blocks. Nobody knows where.</p></li>
+    <li><h3>What does it cost to verify on Ethereum?</h3><p>A bridge that checks SPHINCS+ in a Solidity contract is easy to trust. It may be too expensive to use.</p></li>
+    <li><h3>Is proving fast enough in the wild?</h3><p>It takes 850 ms on good hardware with low latency. Fifty validators on six continents is a different test.</p></li>
+    <li><h3>How should validators rotate keys?</h3><p>Encryption keys need replacing over time, without tripping the rules that slash a validator for acting strangely.</p></li>
+  </ul>
+</div></section>
+<section class="sec"><div class="wrap">
+  <h2>Quick answers</h2>
+  <ul class="qs">
+    <li><h3>Can quantum computers break blockchains now?</h3><p>No. Today’s machines are far too small and error-prone. The worry is that public keys recorded now will still be there when bigger machines arrive.</p></li>
+    <li><h3>Why not upgrade an existing chain?</h3><p>It can be done, but every wallet, exchange and bridge has to move together, and lost or idle wallets never will. A new chain can start on the other side of that.</p></li>
+    <li><h3>Why SPHINCS+ and not something smaller?</h3><p>Lattice signatures such as ML-DSA are around ten times smaller, but rest on newer mathematics. SPHINCS+ needs only a sound hash function. BLEEP trades size for that caution.</p></li>
+    <li><h3>Why STARKs and not SNARKs?</h3><p>Many SNARKs need a secret setup ceremony and rely on elliptic curves. STARKs need neither. The price is a bigger proof, about 100 KB.</p></li>
+  </ul>
+</div></section>

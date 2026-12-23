@@ -1,0 +1,71 @@
+<!--{"title":"Economics and governance: BLEEP","desc":"BLEEP supply, vesting, emission, fees and governance, with the numbers the code enforces."}-->
+<header class="wrap page-head">
+  <h1>Every token accounted for</h1>
+  <p class="lead">Supply is capped at 200 million BLEEP. The token hasn’t launched and isn’t on sale anywhere. These are the rules it’s set to launch with.</p>
+</header>
+<div class="wrap doc">
+  <nav class="toc" aria-label="On this page"><a href="#supply">Supply</a><a href="#emission">Emission</a><a href="#fees">Fees</a><a href="#governance">Governance</a><a href="#join">Take part</a></nav>
+  <div>
+    <section class="doc-sec" id="supply">
+      <h2>Where 200 million goes</h2>
+      <p class="lead">An eighth of the supply, 25 million, is set to unlock at launch. Core contributors get nothing on day one.</p>
+      <div class="block">{{SUPPLY}}</div>
+      <div class="block tbl wide"><table>
+        <thead><tr><th>Pool</th><th class="n">Total</th><th class="n">At launch</th><th>How the rest unlocks</th></tr></thead>
+        <tbody>
+          <tr><th>Validator rewards</th><td class="n">60 million</td><td class="n">10 million</td><td>Emission schedule, below</td></tr>
+          <tr><th>Ecosystem fund</th><td class="n">50 million</td><td class="n">5 million</td><td>Evenly over 10 years, spent by governance</td></tr>
+          <tr><th>Community incentives</th><td class="n">30 million</td><td class="n">5 million</td><td>Released by vote</td></tr>
+          <tr><th>Foundation treasury</th><td class="n">30 million</td><td class="n">5 million</td><td>Evenly over 6 years, spent by governance</td></tr>
+          <tr><th>Core contributors</th><td class="n">20 million</td><td class="n">None</td><td>Locked for 1 year, then evenly over 4</td></tr>
+          <tr><th>Strategic reserve</th><td class="n">10 million</td><td class="n">None</td><td>Released by vote</td></tr>
+        </tbody></table></div>
+      <div class="block note"><b>How firm is the cap?</b> The code checks it when compiled and again on every mint. That stops mistakes and quiet inflation. Like any blockchain rule, it could still be changed by new software that validators choose to run.</div>
+    </section>
+    <section class="doc-sec" id="emission">
+      <h2>Validator rewards taper off</h2>
+      <p class="lead">Each year releases a smaller share of the 60 million validator pool. Separately, total inflation can’t exceed 5% per epoch.</p>
+      <ul class="block years">
+        <li><b>7.2M</b><i style="--v:12;--c:var(--green)"></i><span>Year 1, 12%</span></li>
+        <li><b>6.0M</b><i style="--v:10;--c:var(--leaf)"></i><span>Year 2, 10%</span></li>
+        <li><b>4.8M</b><i style="--v:8;--c:var(--sky)"></i><span>Year 3, 8%</span></li>
+        <li><b>3.6M</b><i style="--v:6;--c:var(--blue)"></i><span>Year 4, 6%</span></li>
+        <li><b>2.4M</b><i style="--v:4;--c:var(--indigo)"></i><span>Year 5 on, 4%</span></li>
+      </ul>
+    </section>
+    <section class="doc-sec" id="fees">
+      <h2>Fees rise when blocks fill up</h2>
+      <p class="lead">The base fee moves by at most 12.5% per block. Drag to see what a run of full blocks does, and where the fee goes.</p>
+      <div class="block fee" id="fee">
+        <label for="fee-in"><span>Base fee after a run of full blocks</span><output for="fee-in">1,000 units</output></label>
+        <input id="fee-in" type="range" min="0" max="60" value="12">
+        <div class="fee-split">
+          <div style="--c:var(--green)"><span>Burned for good, 25%</span><b></b></div>
+          <div style="--c:var(--sky)"><span>To validators, 50%</span><b></b></div>
+          <div style="--c:var(--blue)"><span>To the treasury, 25%</span><b></b></div>
+        </div>
+      </div>
+      <p>The minimum is 1,000 base units, and one BLEEP is 100 million of them.</p>
+    </section>
+    <section class="doc-sec" id="governance">
+      <h2>How a rule gets changed</h2>
+      <p class="lead">Anyone with 10,000 BLEEP for the deposit can propose a change. Votes are encrypted, so the result can be checked without showing who voted for what.</p>
+      <ol class="seq">
+        <li><div><h3>Propose</h3><p>An automatic check rejects anything outside the network’s hard limits, such as inflation above 5%.</p></div></li>
+        <li><div><h3>Vote</h3><p>Voting lasts 1,000 blocks. Validators count in full, delegators at half weight, and other holders at a tenth.</p></div></li>
+        <li><div><h3>Count</h3><p>It passes with at least 10% turnout and more than 66.67% in favour, unless a third or more vote to veto.</p></div></li>
+        <li><div><h3>Activate</h3><p>Upgrades switch on at the next epoch boundary, without a fork or a restart.</p></div></li>
+      </ol>
+      <p>These are testnet settings. The mainnet voting period hasn’t been set.</p>
+    </section>
+    <section class="doc-sec" id="join">
+      <h2>Take part</h2>
+      <ul class="rows block">
+        <li><a href="developers.html"><b>Run a node</b><span>Start a private network on your own machine today.</span></a></li>
+        <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/VALIDATOR_GUIDE.md" rel="noopener"><b>Prepare to validate</b><span>Registration for the public testnet isn’t open. The guide covers keys, setup and health checks.</span></a></li>
+        <li><a href="https://discord.gg/bleepecosystem" rel="noopener"><b>Join the Discord</b><span>Questions, build help and testnet news.</span></a></li>
+        <li><a href="https://zealy.io/c/bleepecosystem" rel="noopener"><b>Community quests</b><span>Tasks for contributors on Zealy.</span></a></li>
+      </ul>
+    </section>
+  </div>
+</div>
