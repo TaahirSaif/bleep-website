@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="696" viewBox="326 162 392 696" role="img" aria-label="BLEEP">
+<defs>
+<linearGradient id="a" gradientUnits="userSpaceOnUse" x1="376" y1="172" x2="376" y2="847"><stop offset=".06" stop-color="#5CE52A"/><stop offset=".2" stop-color="#62CE68"/><stop offset=".38" stop-color="#73C0DA"/><stop offset=".66" stop-color="#649FE6"/><stop offset="1" stop-color="#5064E6"/></linearGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="376" y1="522" x2="376" y2="780"><stop offset="0" stop-color="#5A80E2"/><stop offset="1" stop-color="#4146E0"/></linearGradient>
+<linearGradient id="c" gradientUnits="userSpaceOnUse" x1="560" y1="272" x2="560" y2="750"><stop offset="0" stop-color="#5BDD3C"/><stop offset=".3" stop-color="#60C878"/><stop offset=".62" stop-color="#62A4DC"/><stop offset="1" stop-color="#5B86EA"/></linearGradient>
+<linearGradient id="d" gradientUnits="userSpaceOnUse" x1="580" y1="334" x2="580" y2="692"><stop offset="0" stop-color="#76C6DC"/><stop offset=".6" stop-color="#629CE4"/><stop offset="1" stop-color="#4A55E0"/></linearGradient>
+<clipPath id="e"><path d="M336 211.500a39.500 39.500 0 0 1 79 0V457a62.300 62.300 0 0 0 0 113V807.500a39.500 39.500 0 0 1-79 0Z"/></clipPath>
+</defs>
+<g clip-path="url(#e)"><path fill="url(#a)" d="M330 165h90v690h-90z"/><path fill="url(#b)" d="M336 522C345 585 375 628 416 646V781C375 755 345 705 336 655Z"/></g>
+<path fill="url(#c)" d="M489 272A219 239 0 0 1 489 750V689A134 177.500 0 0 0 489 334Z"/>
+<path fill="url(#d)" d="M489 334A170 179 0 0 1 489 692V689A134 177.500 0 0 0 489 334Z"/>
+<g fill="#E9ECFB" class="mark-ink"><path d="M489 361C522 364 541 389 560 409C574 426 562 450 537 450H489Z"/><path d="M489 663C522 660 541 635 560 617C574 600 562 576 537 576H489Z"/><rect x="405" y="477" width="184" height="71" rx="35.500"/></g>
+</svg>

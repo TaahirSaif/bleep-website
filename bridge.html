@@ -1,198 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>BLEEP · Bridge — BLEEP Connect Cross-Chain Architecture</title>
-<meta name="description" content="A four-tier cross-chain bridge with no permanently privileged operator. Tiers 3 and 4 live on Ethereum Sepolia."/>
-<link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
-<meta name="theme-color" content="#00e5ff"/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700;900&display=swap">
-<style>
-:root{
-  --void:#000408; --depth:#040c18; --panel:#061524;
-  --q:#00e5ff; --q-ghost:rgba(0,229,255,.06); --q-border:rgba(0,229,255,.16); --q-border2:rgba(0,229,255,.3);
-  --emerald:#00ff9d; --em-ghost:rgba(0,255,157,.07); --em-border:rgba(0,255,157,.2);
-  --amber:#ffb800; --am-ghost:rgba(255,184,0,.07); --am-border:rgba(255,184,0,.2);
-  --violet:#a855f7; --vi-ghost:rgba(168,85,247,.07); --vi-border:rgba(168,85,247,.2);
-  --ink:#f0f6ff; --ink-70:rgba(240,246,255,.7); --ink-45:rgba(240,246,255,.45); --ink-20:rgba(240,246,255,.15);
-  --f-display:'Bebas Neue',sans-serif; --f-serif:'Instrument Serif',serif; --f-sans:'Outfit',sans-serif; --f-mono:'DM Mono',monospace;
-  --max-w:1280px; --smooth:cubic-bezier(.23,1,.32,1);
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--void);color:var(--ink);font-family:var(--f-sans);overflow-x:hidden;line-height:1.5}
-.wrap{max-width:var(--max-w);margin:0 auto;padding:0 32px}
-a{color:inherit;text-decoration:none} code{font-family:var(--f-mono)}
-::selection{background:var(--q);color:#000}
-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;background:rgba(0,4,8,.9);backdrop-filter:blur(6px);border-bottom:1px solid var(--q-border)}
-.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:22px;letter-spacing:.04em}
-.nav-logo em{color:var(--q);font-style:normal}
-.nav-links{display:flex;gap:30px;list-style:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-70)}
-.nav-links a:hover,.nav-links a.active{color:var(--q)}
-.nav-right{display:flex;align-items:center;gap:14px}
-.nav-status{display:flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--emerald);text-transform:uppercase;border:1px solid var(--em-border);padding:6px 12px;border-radius:20px}
-.nav-status i{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:pulse-dot 2s infinite}
-@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
-.btn-nav{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:9px 18px;border-radius:8px;border:1px solid var(--q-border);color:var(--q)}
-@media(max-width:900px){.nav-links{display:none}.nav-status{display:none}}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLEEP Connect: moving value between chains</title>
+<meta name="description" content="Four routes between BLEEP and other chains, from sub-second transfers backed by bonded executors to a seven-day stakeholder vote.">
+<link rel="canonical" href="https://bleepecosystem.com/bridge.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BLEEP Connect: moving value between chains">
+<meta property="og:description" content="Four routes between BLEEP and other chains, from sub-second transfers backed by bonded executors to a seven-day stakeholder vote.">
+<meta property="og:url" content="https://bleepecosystem.com/bridge.html">
+<meta property="og:image" content="https://bleepecosystem.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F5F7FC">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="js/site.js"></script>
 
-.pagehero{padding:170px 0 80px}
-.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--q);margin-bottom:18px;display:flex;align-items:center;gap:12px}
-.eyebrow::before{content:'';width:26px;height:1px;background:var(--q)}
-h1.htitle,h2.htitle{font-family:var(--f-display);font-size:clamp(38px,6vw,80px);line-height:.95;letter-spacing:.01em;margin-bottom:20px}
-.lede{font-size:17px;color:var(--ink-70);max-width:640px;line-height:1.7}
-.section-head{max-width:760px;margin-bottom:60px}
-section{position:relative;padding:100px 0}
-
-/* ═══ 3D TIER LADDER ═══ */
-.ladder-stage{perspective:1800px;padding:20px 0 40px}
-.ladder{transform-style:preserve-3d;transform:rotateX(50deg) rotateZ(-30deg);width:100%;max-width:520px;margin:0 auto}
-.ladder-tier{position:relative;height:64px;margin-bottom:16px;border-radius:10px;border:1px solid var(--lc-border,var(--q-border));
-  background:linear-gradient(135deg,var(--lc-ghost,var(--q-ghost)),transparent);
-  display:flex;align-items:center;justify-content:space-between;padding:0 22px;box-shadow:0 24px 48px rgba(0,0,0,.6);transition:transform .3s}
-.ladder-tier:hover{transform:translateZ(30px)}
-.lt-name{font-family:var(--f-mono);font-size:12px;color:var(--lc-c,var(--q))}
-.lt-lat{font-family:var(--f-mono);font-size:10px;color:var(--ink-45)}
-
-.tier-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px}
-@media(max-width:960px){.tier-cards{grid-template-columns:repeat(2,1fr)}}
-.tcard{border:1px solid var(--tc-border,var(--q-border));border-radius:16px;padding:26px 22px;background:linear-gradient(160deg,var(--tc-ghost,var(--q-ghost)),transparent 65%)}
-.tcard .tnum{font-family:var(--f-mono);font-size:11px;color:var(--tc-c,var(--q));letter-spacing:.08em}
-.tcard h4{font-family:var(--f-display);font-size:22px;margin:12px 0 8px;color:var(--tc-c,var(--q))}
-.tcard p{font-size:12.5px;color:var(--ink-45);line-height:1.6;margin-bottom:14px}
-.tcard .status{display:inline-block;font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px}
-.status.live{color:var(--emerald);border:1px solid var(--em-border)}
-.status.target{color:var(--ink-45);border:1px solid var(--ink-20)}
-.t4{--tc-c:var(--emerald);--tc-border:var(--em-border);--tc-ghost:var(--em-ghost)}
-.t3{--tc-c:var(--q);--tc-border:var(--q-border);--tc-ghost:var(--q-ghost)}
-.t2{--tc-c:var(--amber);--tc-border:var(--am-border);--tc-ghost:var(--am-ghost)}
-.t1{--tc-c:var(--violet);--tc-border:var(--vi-border);--tc-ghost:var(--vi-ghost)}
-
-/* ═══ TIER 3 FLOW ═══ */
-.flow{display:flex;gap:0;overflow-x:auto;padding:36px 0 10px}
-.fstep{flex:0 0 210px;padding:24px 20px;margin-right:16px;border-radius:14px;border:1px solid var(--ink-20);background:linear-gradient(160deg,rgba(255,255,255,.03),transparent 65%)}
-.fstep b{font-family:var(--f-mono);font-size:10px;color:var(--q);letter-spacing:.08em}
-.fstep h4{font-size:14.5px;margin:8px 0;font-weight:600}
-.fstep p{font-size:12px;color:var(--ink-45);line-height:1.6}
-.farrow{display:flex;align-items:center;color:var(--ink-20);font-size:20px;padding:0 4px}
-
-/* ═══ CHAIN ADAPTERS — orbiting ═══ */
-.orbit-stage{position:relative;height:340px;display:flex;align-items:center;justify-content:center;perspective:1200px}
-.orbit-core{width:90px;height:90px;border-radius:50%;border:1px solid var(--q-border2);background:radial-gradient(circle,var(--q-ghost),transparent);
-  display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:11px;color:var(--q);text-align:center;z-index:2}
-.orbit-ring{position:absolute;border:1px dashed var(--ink-20);border-radius:50%;animation:spin 40s linear infinite}
-.orbit-ring.r1{width:220px;height:220px}
-.orbit-ring.r2{width:320px;height:320px;animation-duration:60s;animation-direction:reverse}
-@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-.chain-chip{position:absolute;font-family:var(--f-mono);font-size:11px;padding:8px 14px;border-radius:20px;border:1px solid var(--q-border);background:var(--panel);color:var(--ink)}
-.chain-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
-.chain-row span{font-family:var(--f-mono);font-size:11px;padding:8px 16px;border-radius:20px;border:1px solid var(--ink-20);color:var(--ink-70)}
-
-footer{border-top:1px solid var(--ink-20);padding:60px 0 30px;margin-top:40px}
-.footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--f-mono);font-size:11px;color:var(--ink-45)}
-</style>
 </head>
-<body>
-
-<nav>
-  <a href="index.html" class="nav-logo">BLEEP<em>.</em></a>
-  <ul class="nav-links">
-    <li><a href="technology.html">Technology</a></li>
-    <li><a href="bridge.html" class="active">Bridge</a></li>
-    <li><a href="ecosystem.html">Ecosystem</a></li>
-    <li><a href="developers.html">Developers</a></li>
-    <li><a href="team.html">Team</a></li>
-  </ul>
-  <div class="nav-right">
-    <div class="nav-status"><i></i>Pre-Testnet</div>
-    <a href="whitepaper.pdf" target="_blank" class="btn-nav">Whitepaper</a>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="BLEEP home"><img src="assets/mark.svg" width="18" height="32" alt="">BLEEP</a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="technology.html">Technology</a><a href="bridge.html" aria-current="page">Bridge</a><a href="ecosystem.html">Economics</a><a href="developers.html">Developers</a><a href="blog.html">Research</a><a href="superapp.html">Haven</a><a href="bleepscan.html">BLEEPscan</a><a class="nav-gh" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">GitHub</a></nav>
+    <a class="btn btn-s" href="developers.html">Run a node</a>
+    <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
-</nav>
-
-<section class="pagehero">
-  <div class="wrap">
-    <div class="eyebrow">BLEEP Connect · Cross-Chain Interoperability</div>
-    <h1 class="htitle">Four tiers.<br/><span style="color:var(--q)">No privileged operator, ever.</span></h1>
-    <p class="lede">A four-tier cross-chain bridge implemented across ten sub-crates within <code>bleep-interop</code>. No tier requires a permanently privileged operator or a trusted multisig key set — trust is earned by economics, cryptography, consensus, or governance, depending on the tier.</p>
+</header>
+<main id="main">
+<header class="wrap page-head">
+  <h1>Four ways across</h1>
+  <p class="lead">No bridge is both instant and certain. BLEEP Connect gives you four routes and says what you’re trusting on each.</p>
+</header>
+<section class="navy sec"><div class="wrap">
+  <h2 style="max-width:12em">From a fifth of a second to a week</h2>
+  <p class="lead" style="margin:24px 0 72px">The bar shows how long each route is designed to take, on a scale where every step is much longer than the last.</p>
+  <div class="ladder">
+    <div class="ladder-axis" aria-hidden="true"><span style="left:10.80%">1 second</span><span style="left:38.23%">1 minute</span><span style="left:65.67%">1 hour</span><span style="left:86.96%">1 day</span></div>
+    <div class="rung" style="--from:0.02%;--to:10.80%;--c:var(--green)"><h3>Instant</h3><div class="rung-track"><div class="rung-bar"></div><p class="small"><span class="time">200 ms to 1 s.</span> An executor pays out first and settles after. It loses 30% of its bond if it’s late.</p></div></div>
+    <div class="rung" style="--from:26.23%;--to:33.59%;--c:var(--leaf)"><h3>ZK proof</h3><div class="rung-track"><div class="rung-bar"></div><p class="small"><span class="time">10 to 30 s.</span> Up to 32 transfers share one STARK-based proof bound to a SPHINCS+ signature.</p></div></div>
+    <div class="rung todo" style="--from:65.67%;--to:79.60%;--c:var(--sky)"><h3>Full node</h3><div class="rung-track"><div class="rung-bar"></div><p class="small"><span class="time">Hours.</span> At least three independent nodes check the transfer, and 90% must agree. Planned for mainnet.</p></div></div>
+    <div class="rung todo" style="--from:94.34%;--to:100.00%;--c:var(--blue)"><h3>Social</h3><div class="rung-track"><div class="rung-bar"></div><p class="small"><span class="time">7 days.</span> Stakeholders vote. The last resort for disputes and failures. Planned for mainnet.</p></div></div>
   </div>
-</section>
-
-<section>
+</div></section>
+<section class="sec"><div class="wrap run" style="align-items:start">
+  <div><h2>How an instant transfer works</h2><p class="lead">Someone else fronts the money on the other chain, then gets paid back. The bond keeps them honest.</p></div>
+  <ol class="seq" style="margin-top:0">
+    <li><div><h3>You sign an intent</h3><p>It says what you’re sending, where it should arrive, and the least you’ll accept.</p></div></li>
+    <li><div><h3>Executors bid</h3><p>The auction stays open for up to 15 seconds. The winner posts a bond.</p></div></li>
+    <li><div><h3>The winner pays you on the other chain</h3><p>They use their own funds, so you don’t wait for the source chain to settle.</p></div></li>
+    <li><div><h3>BLEEP settles with them</h3><p>If they take longer than 120 seconds, 30% of the bond is slashed. The protocol fee is 0.1%.</p></div></li>
+  </ol>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <h2>What you’re trusting</h2>
+  <div class="tbl wide" style="margin-top:48px"><table>
+    <thead><tr><th>Route</th><th>You rely on</th><th>Good for</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><th>Instant</th><td>An executor’s bond being worth more than cheating</td><td>Everyday transfers</td><td>Prototype for Ethereum’s Sepolia testnet</td></tr>
+      <tr><th>ZK proof</th><td>A STARK commitment, a SPHINCS+ signature and a permanent list of spent transfers</td><td>Disputed or batched transfers</td><td>Prototype for Sepolia</td></tr>
+      <tr><th>Full node</th><td>At least three independent nodes, 90% in agreement</td><td>Very large transfers</td><td class="no">Planned for mainnet</td></tr>
+      <tr><th>Social</th><td>A stakeholder vote over 7 days, or 24 hours in an emergency</td><td>Recovering from a disaster</td><td class="no">Planned for mainnet</td></tr>
+    </tbody></table></div>
+  <div class="note" style="margin-top:40px"><b>Don’t send real funds.</b> BLEEP Connect is testnet code without an outside audit, and no address has been published for the production Sepolia contract. Be suspicious of any address you’re sent.</div>
+</div></section>
+<section class="navy sec"><div class="wrap duo" style="align-items:start">
+  <h2>Five networks have adapters</h2>
+  <div><p class="lead">The code includes adapters for Ethereum, BNB Chain, Solana, Cosmos and Polkadot. Sepolia is the only target being worked on today. The rest follow after mainnet and a governance vote.</p>
+    <div class="acts" style="margin-top:34px"><a class="btn" href="https://github.com/BleepEcosystem/BLEEP-v1/tree/main/crates/bleep-interop" rel="noopener">Read the bridge code</a><a class="btn btn-2" href="developers.html#rpc">Bridge endpoints</a></div></div>
+</div></section>
+</main>
+<footer class="foot">
   <div class="wrap">
-    <div class="section-head">
-      <div class="eyebrow">The Trust Ladder</div>
-      <h2 class="htitle">Faster tiers trust economics.<br/>Slower tiers trust consensus.</h2>
-      <p class="lede">Latency and security basis trade off deliberately by tier — a user or protocol chooses the tier that matches its risk tolerance and time budget.</p>
-    </div>
-    <div class="ladder-stage">
-      <div class="ladder">
-        <div class="ladder-tier" style="--lc-c:var(--emerald);--lc-border:var(--em-border);--lc-ghost:var(--em-ghost)"><span class="lt-name">TIER 4 — INSTANT</span><span class="lt-lat">200ms – 1s</span></div>
-        <div class="ladder-tier" style="--lc-c:var(--q);--lc-border:var(--q-border);--lc-ghost:var(--q-ghost)"><span class="lt-name">TIER 3 — ZK PROOF</span><span class="lt-lat">10 – 30s</span></div>
-        <div class="ladder-tier" style="--lc-c:var(--amber);--lc-border:var(--am-border);--lc-ghost:var(--am-ghost)"><span class="lt-name">TIER 2 — FULL-NODE</span><span class="lt-lat">Hours</span></div>
-        <div class="ladder-tier" style="--lc-c:var(--violet);--lc-border:var(--vi-border);--lc-ghost:var(--vi-ghost)"><span class="lt-name">TIER 1 — SOCIAL</span><span class="lt-lat">7 days</span></div>
+    <div class="foot-top">
+      <div class="foot-lead">
+        <img src="assets/mark-light.svg" width="54" height="96" alt="">
+        <p>BLEEP is an open-source, post-quantum Layer 1. It is pre-testnet software, and no token is on sale.</p>
       </div>
+      <nav aria-label="Protocol"><h2>Protocol</h2><a href="technology.html">Technology</a><a href="bridge.html" aria-current="page">BLEEP Connect</a><a href="ecosystem.html">Economics</a><a href="ecosystem.html#governance">Governance</a><a href="technology.html#security">Security</a></nav>
+      <nav aria-label="Use"><h2>Use</h2><a href="haven-app.html">Haven wallet</a><a href="haven-app.html#faucet">Test faucet</a><a href="bleepscan.html">BLEEPscan</a></nav>
+      <nav aria-label="Build"><h2>Build</h2><a href="developers.html">Run a node</a><a href="developers.html#rpc">RPC reference</a><a href="developers.html#contracts">Contracts</a><a href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">Source code</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a></nav>
+      <nav aria-label="Read"><h2>Read</h2><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/WHITEPAPER.md" rel="noopener">Whitepaper</a><a href="blog.html">Research</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/ROADMAP.md" rel="noopener">Roadmap</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/benchmark.md" rel="noopener">Benchmarks</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/THREAT_MODEL.md" rel="noopener">Threat model</a></nav>
+      <nav aria-label="Community"><h2>Community</h2><a href="https://discord.gg/bleepecosystem" rel="noopener">Discord</a><a href="https://t.me/bleepecosystem" rel="noopener">Telegram</a><a href="https://x.com/bleepecosystem" rel="noopener">X</a><a href="https://zealy.io/c/bleepecosystem" rel="noopener">Zealy</a><a href="team.html">Team</a></nav>
     </div>
-    <div class="tier-cards">
-      <div class="tcard t4"><div class="tnum">TIER 4</div><h4>Instant</h4>
-        <p>Executor auction + escrow. Security: economic — 30% bond slashed on timeout. Protocol fee 10 bps. Auction window 15s, execution timeout 120s.</p>
-        <span class="status live">Live · Sepolia</span></div>
-      <div class="tcard t3"><div class="tnum">TIER 3</div><h4>ZK Proof</h4>
-        <p>SPHINCS+-bound STARK commitment. Security: cryptographic — PQ-secure, zero trusted operators. Batches up to 32 intents per proof.</p>
-        <span class="status live">Live · Sepolia</span></div>
-      <div class="tcard t2"><div class="tnum">TIER 2</div><h4>Full-Node</h4>
-        <p>Multi-client verification across ≥3 independent nodes. Security: 90% consensus threshold across independent implementations.</p>
-        <span class="status target">Mainnet Target</span></div>
-      <div class="tcard t1"><div class="tnum">TIER 1</div><h4>Social</h4>
-        <p>Stakeholder governance. Security: full governance consensus — the backstop tier for maximum-value transfers.</p>
-        <span class="status target">Mainnet Target</span></div>
-    </div>
-  </div>
-</section>
-
-<section style="background:var(--depth)">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="eyebrow">Tier 3 — ZK Proof Bridge, In Detail</div>
-      <h2 class="htitle">From intent to STARK commitment</h2>
-    </div>
-    <div class="flow">
-      <div class="fstep"><b>01 · BATCH</b><h4>Intent Pool</h4><p>Up to 32 cross-chain intents batched into a single proof bundle.</p></div>
-      <div class="farrow">→</div>
-      <div class="fstep"><b>02 · TRANSCRIPT</b><h4>ProofGenerator</h4><p>Constructs a deterministic transcript from the batch.</p></div>
-      <div class="farrow">→</div>
-      <div class="fstep"><b>03 · BIND</b><h4>SPHINCS+ Signature</h4><p>The transcript is bound with a post-quantum signature.</p></div>
-      <div class="farrow">→</div>
-      <div class="fstep"><b>04 · PROVE</b><h4>Winterfell Commitment</h4><p>A STARK commitment is generated — no SRS, no MPC ceremony.</p></div>
-      <div class="farrow">→</div>
-      <div class="fstep"><b>05 · VERIFY</b><h4>ProofVerifier</h4><p>Verifies using the PQ public key. Double-spend blocked by GlobalNullifierSet with atomic WriteBatch.</p></div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="section-head">
-      <div class="eyebrow">Chain Adapters</div>
-      <h2 class="htitle">Registered at boot.<br/>Extended by governance.</h2>
-      <p class="lede">Additional chains activate through a governance vote — no unilateral operator can add or remove a route.</p>
-    </div>
-    <div class="orbit-stage">
-      <div class="orbit-ring r1"></div>
-      <div class="orbit-ring r2"></div>
-      <div class="orbit-core">BLEEP<br/>Connect</div>
-    </div>
-    <div class="chain-row">
-      <span>Ethereum</span><span>BNB Chain</span><span>Solana</span><span>Cosmos</span><span>Polkadot</span><span>+ governance-activated</span>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="footer-bottom">
-      <span>© 2026 BLEEP Project · Apache 2.0 · Protocol Version 5</span>
-      <a href="index.html" style="color:var(--q)">← Back to Home</a>
+    <div class="foot-end">
+      <p>© 2026 BLEEP Project. Core protocol MIT or Apache 2.0. <code>bleep-vm</code> is BSL 1.1 until 13 July 2028.</p>
+      <p>Found a vulnerability? <a href="mailto:security@bleepecosystem.com">security@bleepecosystem.com</a></p>
     </div>
   </div>
 </footer>

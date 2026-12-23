@@ -1,41 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>BLEEP · 404 — Not Found</title>
-<link rel="stylesheet" href="css/global.css"/>
-<style>
-.error-page{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(var(--nav-h)+40px) 48px 80px;text-align:center;}
-.error-code{font-family:var(--display);font-size:clamp(100px,18vw,220px);font-weight:800;letter-spacing:-.05em;line-height:.9;color:rgba(0,212,255,.07);position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);pointer-events:none;user-select:none;}
-.error-content{position:relative;z-index:1;}
-.error-mono{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:20px;}
-.error-title{font-family:var(--display);font-size:clamp(32px,5vw,64px);font-weight:800;letter-spacing:-.025em;margin-bottom:16px;}
-.error-sub{font-family:var(--mono);font-size:12.5px;color:var(--white-60);letter-spacing:.04em;line-height:1.8;margin-bottom:40px;max-width:440px;margin-left:auto;margin-right:auto;}
-.error-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found: BLEEP</title>
+<meta name="description" content="This page doesn’t exist.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Page not found: BLEEP">
+<meta property="og:description" content="This page doesn’t exist.">
+<meta property="og:url" content="https://bleepecosystem.com/404.html">
+<meta property="og:image" content="https://bleepecosystem.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F5F7FC">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="preload" href="/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="/js/site.js"></script>
+
 </head>
-<body>
-<div id="nav-inject"></div>
-<section class="error-page">
-  <div class="error-code">404</div>
-  <div class="error-content">
-    <div class="error-mono">Error 404 — Node not found</div>
-    <h1 class="error-title">This block<br/><span class="accent">doesn't exist.</span></h1>
-    <p class="error-sub">
-      The page you're looking for wasn't found.<br/>
-      Unlike a classical blockchain — this error is not<br/>
-      retroactively exploitable by quantum adversaries.
-    </p>
-    <div class="error-links">
-      <a href="index.html" class="btn btn-cyan">Back to Home</a>
-      <a href="technology.html" class="btn btn-outline">Explore Protocol</a>
-      <a href="developers.html" class="btn btn-ghost">Developers</a>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="BLEEP home"><img src="/assets/mark.svg" width="18" height="32" alt="">BLEEP</a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="/technology.html">Technology</a><a href="/bridge.html">Bridge</a><a href="/ecosystem.html">Economics</a><a href="/developers.html">Developers</a><a href="/blog.html">Research</a><a href="/superapp.html">Haven</a><a href="/bleepscan.html">BLEEPscan</a><a class="nav-gh" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">GitHub</a></nav>
+    <a class="btn btn-s" href="/developers.html">Run a node</a>
+    <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap page-head" style="min-height:62svh">
+  <h1>Nothing at this address</h1>
+  <p class="lead">The page may have moved when the site was rebuilt.</p>
+  <div class="acts"><a class="btn" href="/">Go to the home page</a><a class="btn btn-2" href="/developers.html">Developer docs</a></div>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-lead">
+        <img src="/assets/mark-light.svg" width="54" height="96" alt="">
+        <p>BLEEP is an open-source, post-quantum Layer 1. It is pre-testnet software, and no token is on sale.</p>
+      </div>
+      <nav aria-label="Protocol"><h2>Protocol</h2><a href="/technology.html">Technology</a><a href="/bridge.html">BLEEP Connect</a><a href="/ecosystem.html">Economics</a><a href="/ecosystem.html#governance">Governance</a><a href="/technology.html#security">Security</a></nav>
+      <nav aria-label="Use"><h2>Use</h2><a href="/haven-app.html">Haven wallet</a><a href="/haven-app.html#faucet">Test faucet</a><a href="/bleepscan.html">BLEEPscan</a></nav>
+      <nav aria-label="Build"><h2>Build</h2><a href="/developers.html">Run a node</a><a href="/developers.html#rpc">RPC reference</a><a href="/developers.html#contracts">Contracts</a><a href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">Source code</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a></nav>
+      <nav aria-label="Read"><h2>Read</h2><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/WHITEPAPER.md" rel="noopener">Whitepaper</a><a href="/blog.html">Research</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/ROADMAP.md" rel="noopener">Roadmap</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/benchmark.md" rel="noopener">Benchmarks</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/THREAT_MODEL.md" rel="noopener">Threat model</a></nav>
+      <nav aria-label="Community"><h2>Community</h2><a href="https://discord.gg/bleepecosystem" rel="noopener">Discord</a><a href="https://t.me/bleepecosystem" rel="noopener">Telegram</a><a href="https://x.com/bleepecosystem" rel="noopener">X</a><a href="https://zealy.io/c/bleepecosystem" rel="noopener">Zealy</a><a href="/team.html">Team</a></nav>
+    </div>
+    <div class="foot-end">
+      <p>© 2026 BLEEP Project. Core protocol MIT or Apache 2.0. <code>bleep-vm</code> is BSL 1.1 until 13 July 2028.</p>
+      <p>Found a vulnerability? <a href="mailto:security@bleepecosystem.com">security@bleepecosystem.com</a></p>
     </div>
   </div>
-</section>
-<div id="footer-inject"></div>
-<script src="js/layout.js"></script>
-<script src="js/global.js"></script>
+</footer>
 </body>
 </html>

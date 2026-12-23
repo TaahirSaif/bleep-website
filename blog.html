@@ -1,411 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>BLEEP · Blog — Quantum Cryptography & Protocol Research</title>
-<meta name="description" content="Technical writing on post-quantum cryptography, blockchain security, and the BLEEP protocol. Research-grade content from the team building the quantum-safe future."/>
-<link rel="icon" type="image/jpeg" href="assets/bleep_logo.jpeg"/>
-<meta name="theme-color" content="#00e5ff"/>
-<link rel="stylesheet" href="css/global.css"/>
-<style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research: BLEEP</title>
+<meta name="description" content="BLEEP’s papers, benchmarks and open research problems in post-quantum blockchains.">
+<link rel="canonical" href="https://bleepecosystem.com/blog.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Research: BLEEP">
+<meta property="og:description" content="BLEEP’s papers, benchmarks and open research problems in post-quantum blockchains.">
+<meta property="og:url" content="https://bleepecosystem.com/blog.html">
+<meta property="og:image" content="https://bleepecosystem.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F5F7FC">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="js/site.js"></script>
 
-/* FEATURED ARTICLE */
-.featured-article{
-  background:var(--depth);border:1px solid var(--q-border);
-  border-radius:var(--r-xl);overflow:hidden;
-  transition:border-color .3s,box-shadow .3s;cursor:none;
-  display:grid;grid-template-columns:1fr 480px;
-  margin-bottom:24px;
-}
-.featured-article:hover{border-color:var(--q-border2);box-shadow:0 24px 64px rgba(0,0,0,.5),0 0 48px rgba(0,229,255,.06);}
-.featured-article-body{padding:56px;}
-.featured-article-visual{
-  background:linear-gradient(135deg,var(--q-ghost) 0%,rgba(0,0,0,0) 100%);
-  border-left:1px solid var(--q-border);
-  position:relative;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-}
-.featured-article-visual::before{
-  content:'';position:absolute;inset:0;
-  background:radial-gradient(ellipse at center,rgba(0,229,255,.08) 0%,transparent 65%);
-}
-.featured-glyph{
-  font-family:var(--f-display);
-  font-size:clamp(120px,16vw,220px);
-  color:rgba(0,229,255,.07);
-  line-height:1;letter-spacing:.04em;
-  position:relative;z-index:1;
-}
-.article-cat{
-  font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
-  padding:4px 10px;border-radius:4px;display:inline-block;margin-bottom:18px;
-}
-.cat-q{color:var(--q);background:var(--q-ghost);border:1px solid var(--q-border);}
-.cat-prot{color:var(--amber);background:var(--am-ghost);border:1px solid var(--am-border);}
-.cat-sec{color:var(--crimson);background:var(--cr-ghost);border:1px solid rgba(255,51,85,.2);}
-.cat-app{color:var(--emerald);background:var(--em-ghost);border:1px solid var(--em-border);}
-.cat-res{color:var(--violet);background:var(--vi-ghost);border:1px solid rgba(168,85,247,.2);}
-.article-title{font-family:var(--f-display);font-size:clamp(28px,3.5vw,42px);color:var(--ink);margin-bottom:14px;line-height:1.05;letter-spacing:.01em;}
-.article-excerpt{font-size:15px;color:var(--ink-45);line-height:1.75;margin-bottom:24px;}
-.article-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
-.article-author{display:flex;align-items:center;gap:8px;}
-.author-avatar{
-  width:28px;height:28px;border-radius:50%;
-  background:var(--q-ghost);border:1px solid var(--q-border);
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--f-display);font-size:11px;color:var(--q);
-  flex-shrink:0;
-}
-.author-name{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-45);}
-.article-date{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-20);letter-spacing:.06em;}
-.article-read{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-20);letter-spacing:.06em;}
-.meta-sep{color:var(--ink-08);font-size:16px;}
-
-/* ARTICLE GRID */
-.articles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-.article-card{
-  background:var(--depth);border:1px solid var(--q-border);
-  border-radius:var(--r-lg);overflow:hidden;
-  transition:transform .3s var(--smooth),border-color .3s,box-shadow .3s;cursor:none;
-  display:flex;flex-direction:column;
-}
-.article-card:hover{transform:translateY(-6px);border-color:var(--q-border2);box-shadow:0 24px 56px rgba(0,0,0,.5),0 0 40px rgba(0,229,255,.06);}
-.article-card-visual{
-  height:160px;position:relative;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-  border-bottom:1px solid var(--q-border);
-}
-.card-glyph{
-  font-family:var(--f-display);
-  font-size:96px;
-  color:rgba(0,229,255,.07);
-  line-height:1;letter-spacing:.04em;
-}
-.card-visual-q{background:linear-gradient(135deg,rgba(0,229,255,.05) 0%,rgba(0,0,0,0) 100%);}
-.card-visual-am{background:linear-gradient(135deg,rgba(255,184,0,.04) 0%,rgba(0,0,0,0) 100%);}
-.card-visual-cr{background:linear-gradient(135deg,rgba(255,51,85,.04) 0%,rgba(0,0,0,0) 100%);}
-.card-visual-em{background:linear-gradient(135deg,rgba(0,255,157,.04) 0%,rgba(0,0,0,0) 100%);}
-.card-visual-vi{background:linear-gradient(135deg,rgba(168,85,247,.04) 0%,rgba(0,0,0,0) 100%);}
-.article-card-body{padding:28px;flex:1;display:flex;flex-direction:column;}
-.article-card-title{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:10px;line-height:1.1;letter-spacing:.01em;}
-.article-card-excerpt{font-size:13px;color:var(--ink-45);line-height:1.7;flex:1;margin-bottom:20px;}
-.article-card-footer{display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--q-border);}
-.ac-author{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-20);}
-.ac-date{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-20);}
-
-/* NEWSLETTER */
-.newsletter-card{
-  background:var(--depth);border:1px solid var(--q-border);
-  border-radius:var(--r-xl);padding:64px;
-  display:grid;grid-template-columns:1fr auto;
-  gap:56px;align-items:center;
-  position:relative;overflow:hidden;
-}
-.newsletter-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--q),transparent);}
-.newsletter-form{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;}
-.newsletter-input{
-  flex:1;min-width:220px;
-  background:rgba(0,229,255,.03);border:1px solid var(--q-border);
-  border-radius:var(--r);padding:13px 18px;
-  font-family:var(--f-mono);font-size:12px;
-  color:var(--ink);outline:none;
-  transition:border-color .2s,background .2s;
-}
-.newsletter-input::placeholder{color:var(--ink-20);}
-.newsletter-input:focus{border-color:var(--q-border2);background:var(--q-ghost);}
-.newsletter-big-text{
-  font-family:var(--f-display);
-  font-size:clamp(80px,10vw,140px);
-  color:rgba(0,229,255,.03);
-  position:absolute;right:-20px;bottom:-20px;
-  pointer-events:none;letter-spacing:.04em;line-height:1;
-}
-
-/* TOPICS */
-.topics-strip{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:48px;}
-.topic-tag{
-  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
-  padding:8px 16px;border-radius:var(--r);
-  background:var(--depth);border:1px solid var(--q-border);
-  color:var(--ink-45);cursor:none;transition:color .2s,border-color .2s,background .2s;
-}
-.topic-tag:hover,.topic-tag.active{color:var(--q);border-color:var(--q-border2);background:var(--q-ghost);}
-
-/* SERIES */
-.series-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-.series-card{
-  background:var(--depth);border:1px solid var(--q-border);
-  border-radius:var(--r-lg);padding:32px;
-  display:flex;align-items:flex-start;gap:20px;
-  transition:border-color .25s,transform .25s var(--smooth);cursor:none;
-}
-.series-card:hover{border-color:var(--q-border2);transform:translateX(4px);}
-.series-num{
-  font-family:var(--f-display);font-size:42px;
-  line-height:1;flex-shrink:0;
-  color:rgba(0,229,255,.2);
-}
-.series-title{font-family:var(--f-display);font-size:20px;color:var(--ink);margin-bottom:6px;letter-spacing:.01em;}
-.series-count{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--q2);margin-bottom:10px;}
-.series-desc{font-size:13px;color:var(--ink-45);line-height:1.65;}
-
-@media(max-width:1200px){
-  .featured-article{grid-template-columns:1fr;}
-  .featured-article-visual{display:none;}
-  .articles-grid{grid-template-columns:1fr 1fr;}
-  .newsletter-card{grid-template-columns:1fr;}
-}
-@media(max-width:768px){
-  .articles-grid{grid-template-columns:1fr;}
-  .series-grid{grid-template-columns:1fr;}
-  .newsletter-card{padding:36px 28px;}
-  .featured-article-body{padding:36px 28px;}
-}
-</style>
 </head>
-<body>
-<div id="nav-inject"></div>
-
-<!-- HERO -->
-<section class="page-hero z">
-  <div class="wrap">
-    <div class="eyebrow">Research &amp; Writing</div>
-    <h1 class="h1 mb-6">
-      The Quantum<br/>
-      <span class="q">Cryptography Blog.</span>
-    </h1>
-    <p class="body-lg" style="max-width:560px">
-      Technical writing on post-quantum cryptography, BFT consensus, STARK proofs,
-      and the BLEEP protocol. Research-grade content, hype-free.
-    </p>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="BLEEP home"><img src="assets/mark.svg" width="18" height="32" alt="">BLEEP</a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="technology.html">Technology</a><a href="bridge.html">Bridge</a><a href="ecosystem.html">Economics</a><a href="developers.html">Developers</a><a href="blog.html" aria-current="page">Research</a><a href="superapp.html">Haven</a><a href="bleepscan.html">BLEEPscan</a><a class="nav-gh" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">GitHub</a></nav>
+    <a class="btn btn-s" href="developers.html">Run a node</a>
+    <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
+</header>
+<main id="main">
+<header class="wrap page-head">
+  <h1>Working notes, in the open</h1>
+  <p class="lead">Papers, measurements and the problems nobody here has solved yet. Everything lives in the repository, next to the code it describes.</p>
+</header>
+<section class="wrap" style="padding-bottom:var(--sec)">
+  <ul class="rows">
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/WHITEPAPER.md" rel="noopener"><b>Whitepaper</b><span>The full protocol: cryptography, consensus, execution, bridge, economics and limits.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/RESEARCH.md" rel="noopener"><b>Post-quantum execution research</b><span>What the implementation has shown so far, and why it matters to Ethereum.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/benchmark.md" rel="noopener"><b>Benchmark report</b><span>Measured throughput on one, three and four nodes, including the runs that went badly.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/THREAT_MODEL.md" rel="noopener"><b>Threat model</b><span>Who might attack, where, and what stops them.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/CHAOS_TESTING.md" rel="noopener"><b>Chaos testing</b><span>How crashes, partitions and double-signing are staged.</span></a></li>
+    <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/ROADMAP.md" rel="noopener"><b>Roadmap</b><span>Nine phases, with the conditions for passing each one.</span></a></li>
+  </ul>
 </section>
-
-<hr class="rule z"/>
-
-<!-- TOPICS -->
-<section class="sec-sm z">
+<section class="navy sec" id="open"><div class="wrap">
+  <div class="duo"><h2>Problems we’d like help with</h2><p class="lead">Each of these is unsolved. If you work on one, open an issue or write to the team.</p></div>
+  <ul class="qs">
+    <li><h3>Can hash-based signatures be combined?</h3><p>With 21 validators, votes alone come to about 1 MB a block. Merging them without losing post-quantum security would change what’s possible.</p></li>
+    <li><h3>What should a block proof cover?</h3><p>Today’s proof covers metadata only. How much circuit does it take to say something useful about execution?</p></li>
+    <li><h3>Does consensus stay live when votes are huge?</h3><p>BLEEP’s signatures are nearly 780 times larger than Ethereum’s. At some number of validators, that starts to cost blocks. Nobody knows where.</p></li>
+    <li><h3>What does it cost to verify on Ethereum?</h3><p>A bridge that checks SPHINCS+ in a Solidity contract is easy to trust. It may be too expensive to use.</p></li>
+    <li><h3>Is proving fast enough in the wild?</h3><p>It takes 850 ms on good hardware with low latency. Fifty validators on six continents is a different test.</p></li>
+    <li><h3>How should validators rotate keys?</h3><p>Encryption keys need replacing over time, without tripping the rules that slash a validator for acting strangely.</p></li>
+  </ul>
+</div></section>
+<section class="sec"><div class="wrap">
+  <h2>Quick answers</h2>
+  <ul class="qs">
+    <li><h3>Can quantum computers break blockchains now?</h3><p>No. Today’s machines are far too small and error-prone. The worry is that public keys recorded now will still be there when bigger machines arrive.</p></li>
+    <li><h3>Why not upgrade an existing chain?</h3><p>It can be done, but every wallet, exchange and bridge has to move together, and lost or idle wallets never will. A new chain can start on the other side of that.</p></li>
+    <li><h3>Why SPHINCS+ and not something smaller?</h3><p>Lattice signatures such as ML-DSA are around ten times smaller, but rest on newer mathematics. SPHINCS+ needs only a sound hash function. BLEEP trades size for that caution.</p></li>
+    <li><h3>Why STARKs and not SNARKs?</h3><p>Many SNARKs need a secret setup ceremony and rely on elliptic curves. STARKs need neither. The price is a bigger proof, about 100 KB.</p></li>
+  </ul>
+</div></section>
+</main>
+<footer class="foot">
   <div class="wrap">
-    <div class="topics-strip reveal">
-      <span class="topic-tag active">All</span>
-      <span class="topic-tag">Post-Quantum Crypto</span>
-      <span class="topic-tag">Protocol</span>
-      <span class="topic-tag">Security</span>
-      <span class="topic-tag">STARK Proofs</span>
-      <span class="topic-tag">Governance</span>
-      <span class="topic-tag">Economics</span>
-      <span class="topic-tag">BLEEP Haven</span>
-      <span class="topic-tag">Research</span>
+    <div class="foot-top">
+      <div class="foot-lead">
+        <img src="assets/mark-light.svg" width="54" height="96" alt="">
+        <p>BLEEP is an open-source, post-quantum Layer 1. It is pre-testnet software, and no token is on sale.</p>
+      </div>
+      <nav aria-label="Protocol"><h2>Protocol</h2><a href="technology.html">Technology</a><a href="bridge.html">BLEEP Connect</a><a href="ecosystem.html">Economics</a><a href="ecosystem.html#governance">Governance</a><a href="technology.html#security">Security</a></nav>
+      <nav aria-label="Use"><h2>Use</h2><a href="haven-app.html">Haven wallet</a><a href="haven-app.html#faucet">Test faucet</a><a href="bleepscan.html">BLEEPscan</a></nav>
+      <nav aria-label="Build"><h2>Build</h2><a href="developers.html">Run a node</a><a href="developers.html#rpc">RPC reference</a><a href="developers.html#contracts">Contracts</a><a href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">Source code</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a></nav>
+      <nav aria-label="Read"><h2>Read</h2><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/WHITEPAPER.md" rel="noopener">Whitepaper</a><a href="blog.html" aria-current="page">Research</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/ROADMAP.md" rel="noopener">Roadmap</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/benchmark.md" rel="noopener">Benchmarks</a><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/THREAT_MODEL.md" rel="noopener">Threat model</a></nav>
+      <nav aria-label="Community"><h2>Community</h2><a href="https://discord.gg/bleepecosystem" rel="noopener">Discord</a><a href="https://t.me/bleepecosystem" rel="noopener">Telegram</a><a href="https://x.com/bleepecosystem" rel="noopener">X</a><a href="https://zealy.io/c/bleepecosystem" rel="noopener">Zealy</a><a href="team.html">Team</a></nav>
+    </div>
+    <div class="foot-end">
+      <p>© 2026 BLEEP Project. Core protocol MIT or Apache 2.0. <code>bleep-vm</code> is BSL 1.1 until 13 July 2028.</p>
+      <p>Found a vulnerability? <a href="mailto:security@bleepecosystem.com">security@bleepecosystem.com</a></p>
     </div>
   </div>
-</section>
-
-<!-- FEATURED -->
-<section class="sec z" style="padding-top:0">
-  <div class="wrap">
-    <div class="eyebrow reveal">Featured</div>
-    <a href="#" class="featured-article reveal" style="text-decoration:none;display:grid;">
-      <div class="featured-article-body">
-        <span class="article-cat cat-sec">Security</span>
-        <h2 class="article-title">The Harvest-Now, Decrypt-Later Threat: Why Every Classical Blockchain Transaction Is a Ticking Clock</h2>
-        <p class="article-excerpt">An adversary today needs only storage, not quantum hardware. Every transaction on a classical blockchain is a permanent record. We quantify the archival threat model, estimate the timeline to cryptographically relevant quantum computers, and explain why BLEEP's genesis-native design is the only clean answer.</p>
-        <div class="article-meta">
-          <div class="article-author">
-            <div class="author-avatar">HM</div>
-            <span class="author-name">Hameeda Muhammad</span>
-          </div>
-          <span class="meta-sep">·</span>
-          <span class="article-date">May 2026</span>
-          <span class="meta-sep">·</span>
-          <span class="article-read">14 min read</span>
-          <span class="badge badge-q" style="margin-left:4px">Deep Dive</span>
-        </div>
-      </div>
-      <div class="featured-article-visual">
-        <div class="featured-glyph">Q</div>
-      </div>
-    </a>
-
-    <!-- Article grid -->
-    <div class="articles-grid mt-4">
-
-      <a href="#" class="article-card reveal" style="text-decoration:none">
-        <div class="article-card-visual card-visual-q">
-          <div class="card-glyph">STARK</div>
-        </div>
-        <div class="article-card-body">
-          <span class="article-cat cat-q" style="margin-bottom:14px;font-size:8.5px">Post-Quantum Crypto</span>
-          <div class="article-card-title">Why STARKs and Not SNARKs: The Trusted Setup Problem and What It Costs You</div>
-          <p class="article-card-excerpt">SNARKs require a structured reference string generated in a multi-party ceremony. If any participant is compromised, all proofs become forgeable. We explain why BLEEP chose Winterfell STARKs and what the transparency trade-off actually means in practice.</p>
-          <div class="article-card-footer">
-            <span class="ac-author">Muhammad Attahir</span>
-            <span class="ac-date">April 2026 · 11 min</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="#" class="article-card reveal delay-1" style="text-decoration:none">
-        <div class="article-card-visual card-visual-am">
-          <div class="card-glyph" style="color:rgba(255,184,0,.09)">BFT</div>
-        </div>
-        <div class="article-card-body">
-          <span class="article-cat cat-prot" style="margin-bottom:14px;font-size:8.5px">Protocol</span>
-          <div class="article-card-title">Constitutional Immutability: When Governance Cannot Override the Compiler</div>
-          <p class="article-card-excerpt">Four BLEEP parameters are enforced by Rust const_assert macros at compile time. A governance vote that sets MaxInflationBps above 500 does not fail at runtime — the binary that would permit it literally does not compile. We explain the design decision and its implications.</p>
-          <div class="article-card-footer">
-            <span class="ac-author">Muhammad Attahir</span>
-            <span class="ac-date">April 2026 · 9 min</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="#" class="article-card reveal delay-2" style="text-decoration:none">
-        <div class="article-card-visual card-visual-cr">
-          <div class="card-glyph" style="color:rgba(255,51,85,.08)">FIPS</div>
-        </div>
-        <div class="article-card-body">
-          <span class="article-cat cat-sec" style="margin-bottom:14px;font-size:8.5px">Security</span>
-          <div class="article-card-title">FIPS 205 vs Ed25519: What the Signature Size Difference Actually Costs a Blockchain</div>
-          <p class="article-card-excerpt">A SPHINCS+ signature is 7,856 bytes. An Ed25519 signature is 64 bytes. On a 4,096-transaction block, that is 32 MB of aggregate signature data and ~87 MB/s minimum bandwidth. We explain why BLEEP accepts this overhead as an explicit design trade-off.</p>
-          <div class="article-card-footer">
-            <span class="ac-author">Hameeda Muhammad</span>
-            <span class="ac-date">March 2026 · 8 min</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="#" class="article-card reveal" style="text-decoration:none">
-        <div class="article-card-visual card-visual-em">
-          <div class="card-glyph" style="color:rgba(0,255,157,.08)">ZK</div>
-        </div>
-        <div class="article-card-body">
-          <span class="article-cat cat-app" style="margin-bottom:14px;font-size:8.5px">BLEEP Haven</span>
-          <div class="article-card-title">Progressive Disclosure: Why the Right UX for a Post-Quantum Wallet Looks Nothing Like a Crypto App</div>
-          <p class="article-card-excerpt">SPHINCS+ and Kyber-1024 are architectural facts, not user-facing features. A new user's first interaction with a quantum-safe wallet should feel simpler than their last banking app. We explain the three-layer disclosure architecture behind BLEEP Haven.</p>
-          <div class="article-card-footer">
-            <span class="ac-author">Halima Abdulazeez</span>
-            <span class="ac-date">March 2026 · 7 min</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="#" class="article-card reveal delay-1" style="text-decoration:none">
-        <div class="article-card-visual card-visual-vi">
-          <div class="card-glyph" style="color:rgba(168,85,247,.09)">GOV</div>
-        </div>
-        <div class="article-card-body">
-          <span class="article-cat cat-res" style="margin-bottom:14px;font-size:8.5px">Research</span>
-          <div class="article-card-title">ZK-Private Governance: How EncryptedBallot Prevents Both Coercion and Double-Voting</div>
-          <p class="article-card-excerpt">Most blockchain governance is fully public — every vote is on-chain and attributable. BLEEP ZKVotingEngine uses EncryptedBallot structs with VoteCommitment-based double-vote prevention and nonce-based replay resistance. We open the mechanism up completely.</p>
-          <div class="article-card-footer">
-            <span class="ac-author">Halima Abdulazeez</span>
-            <span class="ac-date">February 2026 · 12 min</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="#" class="article-card reveal delay-2" style="text-decoration:none">
-        <div class="article-card-visual card-visual-q">
-          <div class="card-glyph" style="color:rgba(0,229,255,.08)">PQ</div>
-        </div>
-        <div class="article-card-body">
-          <span class="article-cat cat-prot" style="margin-bottom:14px;font-size:8.5px">Protocol</span>
-          <div class="article-card-title">The Migration Problem: Why No Classical Blockchain Can Cleanly Upgrade to Post-Quantum Cryptography</div>
-          <p class="article-card-excerpt">Wallets, exchanges, bridges, indexers, relayers, and the ecosystem of tooling must all upgrade simultaneously. We trace the coordination failure through the history of TLS deprecation, the DigiNotar incident, and Ethereum's move away from PoW — and explain why the post-quantum upgrade is categorically harder.</p>
-          <div class="article-card-footer">
-            <span class="ac-author">Muhammad Attahir</span>
-            <span class="ac-date">January 2026 · 15 min</span>
-          </div>
-        </div>
-      </a>
-
-    </div>
-  </div>
-</section>
-
-<hr class="rule z"/>
-
-<!-- SERIES -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="eyebrow reveal">Series</div>
-    <h2 class="h2 mb-12 reveal">Long-Form Research<br/><span class="q">Collections.</span></h2>
-    <div class="series-grid">
-      <div class="series-card reveal">
-        <div class="series-num">01</div>
-        <div>
-          <div class="series-title">Post-Quantum Primitives Explained</div>
-          <div class="series-count">6 articles · Ongoing</div>
-          <p class="series-desc">A technical series covering SPHINCS+, Kyber-1024, BLAKE3, SHA3-256, Winterfell STARK, and Module-LWE — from first principles to implementation details in the BLEEP codebase.</p>
-        </div>
-      </div>
-      <div class="series-card reveal delay-1">
-        <div class="series-num">02</div>
-        <div>
-          <div class="series-title">Inside the BLEEP Codebase</div>
-          <div class="series-count">4 articles · In progress</div>
-          <p class="series-desc">Deep dives into specific crates: how bleep-zkp wires Winterfell to consensus, how bleep-auth builds tamper-evident audit logs, how bleep-consensus implements three-mode BFT.</p>
-        </div>
-      </div>
-      <div class="series-card reveal delay-2">
-        <div class="series-num">03</div>
-        <div>
-          <div class="series-title">Quantum Threat Timeline</div>
-          <div class="series-count">3 articles · Planned</div>
-          <p class="series-desc">State of quantum hardware, IBM and Google roadmaps, NIST's assessment of cryptographically relevant timelines, and what "harvest-now, decrypt-later" means for current transaction archives.</p>
-        </div>
-      </div>
-      <div class="series-card reveal delay-3">
-        <div class="series-num">04</div>
-        <div>
-          <div class="series-title">Building on BLEEP</div>
-          <div class="series-count">5 articles · Planned</div>
-          <p class="series-desc">Developer tutorials: submitting your first transaction, verifying a STARK proof independently, deploying a PAT, running a validator, and integrating the TypeScript SDK.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<hr class="rule z"/>
-
-<!-- NEWSLETTER -->
-<section class="sec z">
-  <div class="wrap">
-    <div class="newsletter-card reveal">
-      <div>
-        <div class="eyebrow">Newsletter</div>
-        <h2 class="h2 mt-4 mb-4">Protocol updates.<br/><span class="q">Research releases.</span></h2>
-        <p class="body" style="max-width:480px">
-          Low-volume. High-signal. New articles, protocol milestones, security audit updates,
-          and testnet announcements — nothing else.
-        </p>
-        <div class="newsletter-form">
-          <input class="newsletter-input" type="email" placeholder="your@email.com"/>
-          <button class="btn btn-primary" type="button">Subscribe</button>
-        </div>
-        <p class="mono mt-4" style="font-size:9.5px;color:var(--ink-20)">No spam. Unsubscribe anytime. Your email is never shared.</p>
-      </div>
-      <div style="text-align:center">
-        <div style="font-family:var(--f-display);font-size:88px;color:rgba(0,229,255,.08);line-height:1;letter-spacing:.04em">BLEEP<br/>POST</div>
-      </div>
-      <div class="newsletter-big-text">POST</div>
-    </div>
-  </div>
-</section>
-
-<div id="footer-inject"></div>
-<script src="js/layout.js"></script>
-<script src="js/global.js"></script>
-<script>
-// Topic filter interaction
-document.querySelectorAll('.topic-tag').forEach(tag => {
-  tag.addEventListener('click', () => {
-    document.querySelectorAll('.topic-tag').forEach(t => t.classList.remove('active'));
-    tag.classList.add('active');
-  });
-});
-</script>
+</footer>
 </body>
 </html>

@@ -1,0 +1,134 @@
+<!--{"title":"Technology: how BLEEP works","desc":"The signatures, key exchange, proofs, consensus and execution engine behind BLEEP, including what each part does not do yet."}-->
+<header class="wrap page-head">
+  <h1>How the chain holds together</h1>
+  <p class="lead">Every layer starts from the same assumption: someone will eventually have a quantum computer. This page covers what BLEEP does about that, what it costs, and what isn’t finished.</p>
+</header>
+<div class="wrap doc">
+  <nav class="toc" aria-label="On this page"><a href="#signatures">Signatures</a><a href="#network">Network</a><a href="#proofs">Proofs</a><a href="#consensus">Consensus</a><a href="#execution">Execution</a><a href="#state">State</a><a href="#speed">Speed</a><a href="#security">Security</a></nav>
+  <div>
+    <section class="doc-sec" id="signatures">
+      <h2>Signatures made only of hashes</h2>
+      <p class="lead">BLEEP signs with SPHINCS+-SHAKE-256f. Its security rests on a hash function being hard to reverse, one of the oldest and best-studied assumptions in cryptography.</p>
+      <div class="block">{{ANATOMY}}</div>
+      <h3>What it costs</h3>
+      <div class="block tbl"><table>
+        <thead><tr><th></th><th>BLEEP</th><th>Bitcoin and Ethereum</th></tr></thead>
+        <tbody>
+          <tr><th>Scheme</th><td>SPHINCS+-SHAKE-256f</td><td>secp256k1 signatures</td></tr>
+          <tr><th>Signature</th><td class="n">49,856 bytes</td><td class="n">About 64 bytes</td></tr>
+          <tr><th>Public key</th><td class="n">64 bytes</td><td class="n">33 bytes</td></tr>
+          <tr><th>Broken by Shor’s algorithm</th><td class="yes">No known way</td><td>Yes, on a large enough machine</td></tr>
+        </tbody></table></div>
+      <h3>Making room for them</h3>
+      <p>The Signature Availability Layer replaces the signatures in a block with one 32-byte commitment. Validators attest that they hold the signatures, and anyone can fetch and check them. For a 512-transaction block, the design cuts gossip from about 24 MB to 320 KB.</p>
+      <p>Blocks already carry the commitment. They also still carry the full signatures, because the metadata proof doesn’t show that a signature is valid or that the commitment was built correctly. Until that’s solved, validators check every signature the ordinary way.</p>
+      <div class="block note"><b>On standards.</b> New wallet addresses, starting with <code>BLEEP2</code>, sign transfers with SLH-DSA as written in FIPS 205. Validators still sign blocks with the earlier “simple” SPHINCS+ API. Neither is a validated build, and BLEEP makes no FIPS conformance claim. An Ed25519 dependency also remains for compatibility; it’s kept off sensitive paths by default and is due for removal in Phase 9.</div>
+    </section>
+
+    <section class="doc-sec" id="network">
+      <h2>Private links between nodes</h2>
+      <p class="lead">Peers agree on session keys with ML-KEM-1024, a lattice-based scheme standardised by NIST. Traffic is then encrypted with AES-256-GCM.</p>
+      <p>Every peer message is signed. A message with a missing or wrong signature is dropped before anything reads its contents. For privacy, a transaction can also travel by onion routing, where each hop knows only the hop before and after it.</p>
+    </section>
+
+    <section class="doc-sec" id="proofs">
+      <h2>A narrow proof, clearly labelled</h2>
+      <p class="lead">Each block carries a STARK built with Winterfell. It needs no trusted setup and takes about 12 ms to check. It proves facts about the block’s metadata, not that the whole block is correct.</p>
+      <div class="block tbl"><table>
+        <thead><tr><th>Claim about a block</th><th>Checked by</th></tr></thead>
+        <tbody>
+          <tr><th>Epoch and block numbers add up</th><td class="yes">STARK proof</td></tr>
+          <tr><th>Transaction and signature counts are in range</th><td class="yes">STARK proof</td></tr>
+          <tr><th>Batch sequence is right</th><td class="yes">STARK proof</td></tr>
+          <tr><th>Signatures are valid</th><td>Each validator, directly</td></tr>
+          <tr><th>State root matches</th><td>Each validator, directly</td></tr>
+          <tr><th>Transactions executed correctly</th><td>Each validator, directly</td></tr>
+        </tbody></table></div>
+      <p class="block">Making the proof takes about 850 ms on an 8-core machine. Extending it to cover execution is an <a class="a" href="blog.html#open">open research question</a>.</p>
+    </section>
+
+    <section class="doc-sec" id="consensus">
+      <h2>Two thirds must agree</h2>
+      <p class="lead">A block is final once validators holding more than 66.67% of all stake have signed off on it. After that it can’t be reversed. Take some validators offline and see what happens.</p>
+      <div class="block quorum" id="quorum">
+        <svg viewBox="-100 -100 200 200" role="group" aria-label="Seven validators with equal stake"><g></g><text class="q-n" y="12" text-anchor="middle" font-size="36" font-weight="600" font-family="Funnel Display" fill="#16104A">7/7</text></svg>
+        <output aria-live="polite"></output>
+      </div>
+      <h3>When things go wrong</h3>
+      <div class="block tbl wide"><table>
+        <thead><tr><th>Mode</th><th>When it’s used</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><th>Normal</th><td>More than 67% of validators respond</td><td>Proposers are picked in proportion to stake</td></tr>
+          <tr><th>Emergency</th><td>Fewer than 67% respond</td><td>PBFT with a smaller set, putting safety ahead of speed</td></tr>
+          <tr><th>Recovery</th><td>After a network split</td><td>Resyncs from the last final block, anchored by proof of work</td></tr>
+        </tbody></table></div>
+      <h3>What misbehaving costs</h3>
+      <div class="block tbl"><table>
+        <thead><tr><th>Offence</th><th>Penalty</th></tr></thead>
+        <tbody>
+          <tr><th>Signing two blocks at one height</th><td>At least 33% of stake, and permanent removal</td></tr>
+          <tr><th>Voting two ways at once</th><td>25% of stake</td></tr>
+          <tr><th>Going offline</th><td>0.1% for each missed block in a row</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section class="doc-sec" id="execution">
+      <h2>One router, several engines</h2>
+      <p class="lead">You sign an intent that names a result. The router sends it to the right engine, which returns a list of proposed changes. Nothing touches state until validators agree.</p>
+      <div class="block tbl wide"><table>
+        <thead><tr><th>Engine</th><th>Handles</th><th>Metering</th></tr></thead>
+        <tbody>
+          <tr><th>Native</th><td>Transfers, staking and votes</td><td>Flat</td></tr>
+          <tr><th>EVM (revm)</th><td>Solidity contracts</td><td>Ethereum gas rules</td></tr>
+          <tr><th>WebAssembly (Wasmer)</th><td>Rust and ink! contracts</td><td>Fuel limit you set</td></tr>
+          <tr><th>STARK (Winterfell)</th><td>Proof checks inside a transaction</td><td>Fixed per check</td></tr>
+          <tr><th>Cross-chain</th><td>Hand-off to BLEEP Connect</td><td>Fee in basis points</td></tr>
+          <tr><th>AI advisory</th><td>Flags risky changes. Advice only, unless an operator turns on enforcement</td><td>None</td></tr>
+        </tbody></table></div>
+      <p class="block">These engines run in the <code>bleep-vm</code> crate. Nodes don’t yet accept contract deployments over RPC.</p>
+    </section>
+
+    <section class="doc-sec" id="state">
+      <h2>Ten shards, one state root</h2>
+      <p class="lead">Accounts are spread over ten shards. A transfer between shards commits on both or on neither, using a two-phase commit signed with SPHINCS+.</p>
+      <p>Accounts live in a 256-level sparse Merkle trie. Any balance can be proven against the state root with 8,192 bytes, whether there are ten accounts or ten billion. If a shard faults, the node can isolate it, roll back to a checkpoint, replay and rejoin.</p>
+    </section>
+
+    <section class="doc-sec" id="speed">
+      <h2>How fast it is today</h2>
+      <p class="lead">Slow, so far. These numbers come from a developer machine, not a network of independent servers.</p>
+      <div class="block perf">
+        <div style="--c:var(--green)"><b class="big">26.3</b><h3>transactions a second, measured</h3><p class="small">One node, 32 parallel senders. All 10,000 transactions went through with no errors in 380 seconds. Four local validators managed 2.6 a second.</p></div>
+        <div style="--c:var(--line)"><b class="big">10,921</b><h3>transactions a second, simulated</h3><p class="small">Assumes ten shards with 4,096 transactions per block. Nobody has run this. Current builds cap a block at 27 transactions so it fits in a 2 MB network frame.</p></div>
+      </div>
+      <p class="block"><a class="a" href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/benchmark.md" rel="noopener">Full benchmark report</a>, with methods and raw output.</p>
+    </section>
+
+    <section class="doc-sec" id="security">
+      <h2>What’s been tested, and by whom</h2>
+      <p class="lead">So far, only by the people who built it. An internal audit covered 49,677 lines in six core crates. No outside firm has reviewed BLEEP yet.</p>
+      <div class="block tbl"><table>
+        <thead><tr><th>Internal audit</th><th class="n">Found</th><th class="n">Fixed</th><th class="n">Acknowledged</th></tr></thead>
+        <tbody>
+          <tr><th>Critical</th><td class="n">2</td><td class="n">2</td><td class="n">0</td></tr>
+          <tr><th>High</th><td class="n">3</td><td class="n">3</td><td class="n">0</td></tr>
+          <tr><th>Medium</th><td class="n">4</td><td class="n">3</td><td class="n">1</td></tr>
+          <tr><th>Low</th><td class="n">3</td><td class="n">3</td><td class="n">0</td></tr>
+          <tr><th>Informational</th><td class="n">2</td><td class="n">1</td><td class="n">1</td></tr>
+        </tbody></table></div>
+      <h3>Attacks run against it</h3>
+      <div class="block tbl"><table>
+        <thead><tr><th>Scenario</th><th>Outcome</th></tr></thead>
+        <tbody>
+          <tr><th>One or two of seven validators crash</th><td>Consensus resumed</td></tr>
+          <tr><th>Network splits four to three</th><td>The larger side continued, then the two healed</td></tr>
+          <tr><th>History rewritten 10 and 50 blocks deep</th><td>Rejected</td></tr>
+          <tr><th>A validator signs twice</th><td>Slashed and removed</td></tr>
+          <tr><th>An old transaction is replayed</th><td>Rejected</td></tr>
+          <tr><th>1,000 invalid blocks at once</th><td>Rejected at the signature check, and the peer was throttled</td></tr>
+          <tr><th>A proof is altered</th><td>Rejected</td></tr>
+        </tbody></table></div>
+      <div class="block note"><b>Found something?</b> Write to <a class="a" href="mailto:security@bleepecosystem.com">security@bleepecosystem.com</a> before posting publicly. The team aims to reply within 48 hours. There’s no paid bug bounty yet. <a class="a" href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/docs/THREAT_MODEL.md" rel="noopener">Read the threat model</a></div>
+    </section>
+  </div>
+</div>
