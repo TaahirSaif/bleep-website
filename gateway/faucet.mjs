@@ -13,7 +13,7 @@ export class FaucetError extends Error {
 }
 
 export async function createFaucet(settings, node, dataDir) {
-  if (!settings.keyFile) return null;
+  if (!settings.keyFile && !settings.phrase) return null;
   const file = join(dataDir, 'faucet.json');
   let store = { salt: randomBytes(16).toString('hex'), claims: {}, ips: {}, total: 0 };
   try { store = JSON.parse(readFileSync(file, 'utf8')); } catch { /* first run */ }
@@ -29,7 +29,7 @@ export async function createFaucet(settings, node, dataDir) {
   };
   const hashIp = (ip) => createHmac('sha256', store.salt).update(ip).digest('hex').slice(0, 24);
 
-  const worker = new Worker(new URL('./sign.worker.mjs', import.meta.url), { workerData: { phrase: readFileSync(settings.keyFile, 'utf8').trim() } });
+  const worker = new Worker(new URL('./sign.worker.mjs', import.meta.url), { workerData: { phrase: (settings.phrase || readFileSync(settings.keyFile, 'utf8')).trim() } });
   worker.unref();
   const jobs = new Map();
   let ids = 0;

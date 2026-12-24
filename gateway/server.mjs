@@ -1,9 +1,15 @@
 // Serves the site and connects it to a BLEEP node. See "Connecting to a node" in README.md.
+import { fork } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createApi } from '../explorer/api.mjs';
+import { config as explorerConfig } from '../explorer/config.mjs';
+import { isPostgres, openDb } from '../explorer/db.mjs';
+import { attachLive } from '../explorer/live.mjs';
+import { parse } from '../explorer/node.mjs';
 import { config as defaults } from './config.mjs';
 import { createFaucet, FaucetError } from './faucet.mjs';
 import { createNodeClient, NodeUnreachable } from './node-client.mjs';
@@ -40,7 +46,7 @@ async function readBody(req) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-export async function createGateway(config = defaults) {
+export async function createGateway(config = defaults, explorerDb = null) {
   const node = createNodeClient(config);
   const faucet = await createFaucet(config.faucet, node, config.dataDir);
   const readAllowed = limiter(config.limits.readsPerMinute), submitAllowed = limiter(config.limits.submitsPerMinute);
@@ -58,6 +64,8 @@ export async function createGateway(config = defaults) {
   };
   const clientIp = (req) => (config.trustProxy && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress || 'unknown';
 
+  const explorer = explorerDb && createApi({ db: explorerDb, config: explorerConfig, read: async (path) => { const r = await cachedRead(path); return { status: r.status, data: r.status === 200 ? parse(r.text) : null }; } });
+
   async function api(req, res, url) {
     const json = (status, data, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers }); res.end(typeof data === 'string' ? data : JSON.stringify(data)); };
     const ip = clientIp(req), path = decodeURIComponent(url.pathname), address = url.searchParams.get('address');
@@ -66,7 +74,12 @@ export async function createGateway(config = defaults) {
       if (!readAllowed(ip)) return json(429, { error: 'Too many requests. Slow down a little.' }, { 'retry-after': '10' });
       if (path === '/gateway/status') {
         if (node.configured && !node.ready) node.getToken().catch((e) => { if (!(e instanceof NodeUnreachable)) console.error(`[session] ${e.message}`); });
-        return json(200, { gateway: 1, label: config.label, submit: node.configured, session: node.ready, faucet: Boolean(faucet) });
+        return json(200, { gateway: 1, label: config.label, submit: node.configured, session: node.ready, faucet: Boolean(faucet), explorer: Boolean(explorer) });
+      }
+      if (/^\/api(\/|$)/.test(path)) {
+        if (!explorer) return json(503, { error: { code: 'no_explorer', message: 'This gateway has no explorer index.' } });
+        const r = await explorer.handle(path, url.searchParams);
+        return json(r.status, r.body, { 'content-type': r.type, 'x-content-type-options': 'nosniff' });
       }
       if (path === '/faucet/status' && faucet) return json(200, await faucet.status(address));
       if (path === '/faucet/status' || (READS.some((r) => r.test(path)) && !path.includes('..'))) {
@@ -104,7 +117,7 @@ export async function createGateway(config = defaults) {
     try {
       const url = new URL(req.url, 'http://gateway');
       try { decodeURIComponent(url.pathname); } catch { throw Object.assign(new Error('That address is not valid.'), { status: 400 }); }
-      const isApi = /^\/(rpc|faucet|gateway)\//.test(url.pathname);
+      const isApi = /^\/(rpc|faucet|gateway|api)(\/|$)/.test(url.pathname);
       const origin = req.headers.origin;
       if (isApi && origin && (config.allowedOrigins.includes('*') || config.allowedOrigins.includes(origin))) {
         res.setHeader('access-control-allow-origin', origin);
@@ -125,15 +138,33 @@ export async function createGateway(config = defaults) {
       res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
     }
   });
+  if (explorer) server.on('close', attachLive(server, { head: explorer.head, ip: clientIp }));
   server.on('close', () => faucet?.close());
   return { server, node, faucet };
 }
 
+/** Runs the indexers beside the gateway, in a process of their own that is never given the gateway's secrets. */
+function startIndexers() {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(BLEEPSCAN_|SEPOLIA_|BLEEP_(NODE_URL|DATA_DIR|NETWORK_LABEL|CONNECT_CONTRACT)$|PG(USER|PASSWORD)$|PATH$|HOME$|NODE_ENV$|NODE_EXTRA_CA_CERTS$)/.test(k)));
+  env.BLEEPSCAN_CHILD = '1'; // the settings are already here, so it has no need to open .env
+  let child, stopping = false;
+  const run = () => { child = fork(new URL('../explorer/index.mjs', import.meta.url), ['index'], { env, execArgv: ['--disable-warning=ExperimentalWarning'] }); child.on('exit', (code) => { if (!stopping) { console.error(`[explorer] indexers stopped (${code}), starting them again`); setTimeout(run, 3000); } }); };
+  run();
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { stopping = true; child.kill(); setTimeout(() => process.exit(0), 500); });
+}
+/** The API reads through its own read-only connection, so nothing a visitor sends can change the index. */
+async function openExplorer() {
+  if (!isPostgres(explorerConfig.db)) await (await openDb(explorerConfig.db)).close(); // SQLite needs the file to exist first
+  return openDb(explorerConfig.dbRead, { readOnly: true });
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { server, node, faucet } = await createGateway();
+  if (defaults.indexer) startIndexers();
+  const explorerDb = defaults.explorer ? await openExplorer().catch((e) => { console.error(`BLEEPscan is off: ${e.message}`); return null; }) : null;
+  const { server, node, faucet } = await createGateway(defaults, explorerDb);
   server.listen(defaults.port, defaults.host, () => {
     console.log(`BLEEP gateway on http://${defaults.host}:${defaults.port} -> ${defaults.nodeUrl}`);
-    console.log(faucet ? `Faucet account ${faucet.address}` : 'Faucet: no BLEEP_FAUCET_KEY_FILE, forwarding to the node');
+    console.log(faucet ? `Faucet account ${faucet.address}` : 'Faucet: no key set, forwarding to the node');
     if (!node.configured) console.log('Read-only: set BLEEP_ADMIN_DIR and BLEEP_ADMIN_SIGN_BIN, or BLEEP_GATEWAY_ID and BLEEP_GATEWAY_PASSWORD, to submit transactions');
     else node.getToken().then(() => console.log('Node session ready'), (e) => console.error(`Node session failed: ${e.message}`));
   });
