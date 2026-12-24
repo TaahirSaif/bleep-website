@@ -48,7 +48,7 @@ if (toc) {
 // technology: the quorum model
 const q = $('#quorum');
 if (q) {
-  const N = 7, off = new Set(), g = $('g', q), out = $('output', q), cols = ['#2F45FF', '#7C8BFF', '#4CC3F2', '#7BEA3C', '#FFD21A', '#FF5A1F', '#CDBBFF'];
+  const N = 7, off = new Set(), g = $('g', q), out = $('output', q), cols = ['#4146E0', '#5F8FE8', '#73C0DA', '#62CE68', '#5CE52A', '#16104A', '#A9AEF2'];
   const pt = (a, r) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
   for (let i = 0; i < N; i++) {
     const a = (i / N - .25) * 2 * Math.PI + .035, b = ((i + 1) / N - .25) * 2 * Math.PI - .035;

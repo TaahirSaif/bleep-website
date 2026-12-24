@@ -7,14 +7,15 @@ const N = 49856, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), root 
    t = point looked at, w = wall units across the screen, az/el = angle,
    o = where the shape sits and how big, tall = phones */
 const shots = [
-  { scene: 'hand', pal: 'cobalt', t: [19, 0], w: 206, az: -26, el: 9, x: .045, o: [58, -14, 50], a: [1], tall: { t: [54, -4], w: 138, y: .2, az: -22, x: .02 } },
-  { scene: 'bytes', pal: 'night', t: [46, 0], w: 150, az: -34, el: 16, x: .06, o: [64, 4, 1], a: [0, 0], tall: { t: [66, 4], w: 92, y: .22 } },
-  { scene: 'bytes', pal: 'yellow', t: [20, 0], w: 236, az: -32, el: 20, o: [64, 4, 1], a: [1, 0], tall: { t: [30, 0], w: 150, y: .16 } },
-  { scene: 'word', pal: 'white', t: [36, 0], w: 220, az: -24, el: 14, x: .06, o: [0, 0, 30], tall: { x: 0, t: [0, 0], w: 150, y: .22, az: -18 } },
-  { scene: 'sig', pal: 'white', t: [30, 0], w: 236, az: -30, el: 18, a: [1, -1], tall: { t: [0, 0], w: 150, y: .22 } },
-  { scene: 'blocks', pal: 'lilac', t: [30, 0], w: 226, az: -22, el: 13, x: .05, o: [68, -4, 37], a: [0], tall: { x: 0, t: [64, 0], w: 150, y: .2 } },
-  { scene: 'bridge', pal: 'green', t: [30, 4], w: 240, az: -26, el: 15, x: .05, o: [76, 14, 50], a: [0], tall: { x: 0, t: [70, 10], w: 150, y: .2 } },
-  { scene: 'word', pal: 'cobalt', t: [1, 0], w: 314, az: -20, el: 20, o: [0, 0, 44], tall: { t: [0, 10], w: 176, y: .16, az: -16 } },
+  { scene: 'mark', pal: 'paper', t: [26, 0], w: 206, az: -22, el: 8, x: .045, o: [72, -4, 16], a: [1, 1], tall: { t: [74, -6], w: 124, y: .2, az: -18, x: 0 } },
+  { scene: 'bytes', pal: 'iris', t: [46, 0], w: 150, az: -34, el: 16, x: .06, o: [64, 4, 1], a: [0, 0], tall: { t: [66, 4], w: 92, y: .22 } },
+  { scene: 'bytes', pal: 'paper', t: [20, 0], w: 236, az: -32, el: 20, o: [64, 4, 1], a: [1, 0], tall: { t: [30, 0], w: 150, y: .16 } },
+  { scene: 'word', pal: 'sky', t: [36, 0], w: 220, az: -24, el: 14, x: .06, o: [0, 0, 30], a: [0, 0, 0, 60], tall: { x: 0, t: [0, 0], w: 150, y: .22, az: -18 } },
+  { scene: 'sig', pal: 'paper', t: [30, 0], w: 236, az: -30, el: 18, a: [1, -1], tall: { t: [0, 0], w: 150, y: .22 } },
+  { scene: 'cave', pal: 'mint', t: [32, 0], w: 216, az: -20, el: -14, x: .05, o: [72, 6, 46], a: [0], tall: { x: 0, t: [72, 0], w: 140, y: .2, az: -12, el: 8 } },
+  { scene: 'blocks', pal: 'iris', t: [30, 0], w: 226, az: -22, el: 13, x: .05, o: [68, -4, 37], a: [0], tall: { x: 0, t: [64, 0], w: 150, y: .2 } },
+  { scene: 'bridge', pal: 'sky', t: [30, 4], w: 240, az: -26, el: 15, x: .05, o: [76, 14, 50], a: [0], tall: { x: 0, t: [70, 10], w: 150, y: .2 } },
+  { scene: 'word', pal: 'paper', t: [1, 0], w: 314, az: -20, el: 20, o: [0, 24, 44], a: [0, 0, 0, 70], tall: { o: [0, 14, 44], t: [0, 10], w: 176, y: .16, az: -16 } },
 ];
 const chapters = $$('.ch').map((el) => ({ el, in: $('.in', el), txt: $('.txt', el), k: +el.dataset.k }));
 let at = 0, now = 0, signed = false, w = null, hold1 = 0;
@@ -37,18 +38,18 @@ function locate() {
 /* ── lettering: the visitor's words, then the name at the end ─────── */
 const input = $('#words'); let spelt = '';
 function spell(force) {
-  if (!w) return; const end = at > 5.5, tall = innerWidth / innerHeight < .85, text = end ? 'BLEEP' : input.value.trim() || 'YOUR WORDS', key = `${end}${tall}${text}`; if (key === spelt && !force) return; spelt = key;
+  if (!w) return; const end = at > 6.5, tall = innerWidth / innerHeight < .85, text = end ? 'BLEEP' : input.value.trim() || 'YOUR WORDS', key = `${end}${tall}${text}`; if (key === spelt && !force) return; spelt = key;
   if (end) w.write('BLEEP', { y: tall ? 14 : 24, max: tall ? 158 : 262, tallest: 78 });
-  else w.write(wrap(text), { x: tall ? 0 : 69, y: tall ? 0 : -2, max: tall ? 112 : 120, tallest: 54 });
+  else w.write(wrap(text), { x: tall ? 0 : 78, y: tall ? 0 : -2, max: tall ? 112 : 108, tallest: 50 });
 }
 input.addEventListener('input', () => { if (signed) { signed = false; sig = null; cut = -1; verdict.hidden = after.hidden = true; locate(); } spell(); });
 
 /* ── per frame ───────────────────────────────────────────────────── */
 let blocks = 0, blockGoal = 0, quietFor = 0, drive = 0;
 function onFrame(a, dt) {
-  drive += dt; a.uA[6][0] = drive * 1.6; a.uA[1][1] = clamp(hold1 * 2.2 - .9);
+  drive += dt; a.uA[7][0] = drive * 1.6; a.uA[5][0] = drive / 6.5; a.uA[1][1] = clamp(hold1 * 2.2 - .9);
   if (!height && (quietFor += dt) > 3) { quietFor = 0; blockGoal++; } // no node: an unhurried illustration
-  if (blockGoal > blocks) { const d = Math.min(blockGoal - blocks, dt * 1.7); blocks += d; if (blockGoal - blocks < .001) blocks = blockGoal; } a.uA[5][0] = blocks;
+  if (blockGoal > blocks) { const d = Math.min(blockGoal - blocks, dt * 1.7); blocks += d; if (blockGoal - blocks < .001) blocks = blockGoal; } a.uA[6][0] = blocks;
 }
 addEventListener('scroll', locate, { passive: true }); addEventListener('resize', locate); locate();
 stage($('.world canvas'), { shots, area: $('main'), quiet: () => chapters[now].txt, onFrame }).then((x) => {

@@ -1,16 +1,12 @@
 // Puts the pin wall on a page: colours, pointer, sound, and when to run or rest.
 import { createWall, W, H } from './wall.js';
 const root = document.documentElement;
-const INK = '#14121C';
+const INK = '#16104A';
+// The wall is always light. Shapes and the sides of the pins carry the logo's colours (see brand() in wall.js).
+const LIGHT = { hot: '#5CE52A', mid: '#62A6E4', deep: '#3A3FD8', shade: '#A3AFDD', marks: ['#E5311D'] };
 export const PALETTES = {
-  cobalt: { cap: '#2F45FF', hot: '#FFD21F', mid: '#FF5A1F', deep: '#7A0B3A', shade: '#1420A8', marks: ['#FFD21F'] },
-  night: { cap: '#1B1A24', hot: '#FF5A1F', mid: '#F01E3C', deep: '#4A0A3C', shade: '#07070C', marks: ['#FF5A1F'] },
-  yellow: { cap: '#FFD21A', hot: '#FF3B1D', mid: '#C80F4C', deep: '#3A0A4A', shade: '#D08A00', marks: ['#2F45FF'] },
-  white: { cap: '#F2F5F7', hot: '#5CE52A', mid: '#4FA8F0', deep: '#2A1FC0', shade: '#A6B2D6', marks: ['#FF3D14'] },
-  lilac: { cap: '#CDBBFF', hot: '#FF4A1C', mid: '#D11B4F', deep: '#3B0F6E', shade: '#8E78DA', marks: ['#FFD21A'] },
-  green: { cap: '#7BEA3C', hot: '#2B34FF', mid: '#1B1FB0', deep: '#0C0B4A', shade: '#36A03A', marks: ['#FF4A1C', '#FFD21A', '#FFFFFF'] },
-  coral: { cap: '#FF6B45', hot: '#2F45FF', mid: '#2414A0', deep: '#150A4A', shade: '#C23318', marks: ['#FFD21A'] },
-  pools: { cap: '#F2F5F7', hot: '#5CE52A', mid: '#4FA8F0', deep: '#2A1FC0', shade: '#A6B2D6', marks: ['#2F45FF', '#7C8BFF', '#4CC3F2', '#7BEA3C', '#FFD21A', '#FF5A1F'] },
+  paper: { ...LIGHT, cap: '#F5F7FC' }, mint: { ...LIGHT, cap: '#EDF8EE', shade: '#9CC4B4' }, sky: { ...LIGHT, cap: '#E9F4FB', shade: '#9BBBD9' }, iris: { ...LIGHT, cap: '#EEEFFD', shade: '#A6A9E4' },
+  pools: { ...LIGHT, cap: '#F5F7FC', marks: ['#4146E0', '#5F8FE8', '#73C0DA', '#62CE68', '#5CE52A', '#16104A'] },
 };
 const hex = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`;
 

@@ -35,7 +35,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="${view || cls === 'home' ? '#2F45FF' : '#14121C'}">
+<meta name="theme-color" content="#F5F7FC">
 <link rel="icon" type="image/svg+xml" href="${r}assets/favicon.svg">
 <link rel="preload" href="${r}assets/fonts/special-gothic-wide.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${r}assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
@@ -61,7 +61,7 @@ ${body.trim()}
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-lead">
-        <img src="${r}assets/mark-light.svg" width="54" height="96" alt="">
+        <img src="${r}assets/mark.svg" width="54" height="96" alt="">
         <p>BLEEP is an open-source, post-quantum Layer 1. It is pre-testnet software, and no token is on sale.</p>
       </div>
       ${Object.entries(FOOT).map(([h, l]) => `<nav aria-label="${h}"><h2>${h}</h2>${links(l, file, r)}</nav>`).join('\n      ')}

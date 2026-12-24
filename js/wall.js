@@ -4,6 +4,8 @@ export const W = 304, H = 164, N = W * H;
 
 const VS = `#version 300 es
 void main(){gl_Position=vec4(vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.),0,1);}`;
+// What a pin's cap is coloured with: 1 to 9 pick a colour from the palette, 10 to 19.9 run down the logo's own
+// gradient from green to indigo, and 20 is the logo's navy. 0 leaves the pin plain.
 const HEAD = `#version 300 es
 precision highp float;precision highp sampler2D;out vec4 o;
 uniform float uT;uniform vec4 uA;uniform vec3 uAt;uniform vec2 uPtr;uniform sampler2D uTex;
@@ -16,6 +18,19 @@ float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(
 float box2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float cap(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-mix(r1,r2,h);}
 float ell(vec3 p,vec3 r){float k=length(p/r);return k*(k-1.)/length(p/r/r);}
+float ell2(vec2 p,vec2 r){float k=length(p/r);return k*(k-1.)/max(length(p/r/r),.001);}
+float tint(float t){return 10.+9.9*clamp(t,0.,1.);}
+float dome(float d,float r){float k=1.-clamp(-d/r,0.,1.);return d<0.?.6+.4*sqrt(1.-k*k):0.;}
+`;
+// The BLEEP mark, traced from assets/mark.svg at a hundredth of its size. Gives distance to the edge, colour and height.
+const MARK = `vec3 mark(vec2 p,float slide){vec2 s=vec2(p.x+5.22,5.1-p.y);
+ float bar=max(length(vec2(s.x-3.755,s.y-clamp(s.y,2.115,8.075)))-.395,.623-length(s-vec2(4.41,5.135)));
+ vec2 c=s-vec2(4.89,5.11);float ring=max(max(ell2(c,vec2(2.19,2.39)),-ell2(c,vec2(1.34,1.775))),-c.x);
+ float yy=abs(c.y),ink=box2(s-vec2(4.97+slide,5.125),vec2(.92,.355),.355);
+ ink=min(ink,smax(box2(vec2(c.x-.39,yy-1.07),vec2(.39,.44),.1),dot(vec2(c.x-.66,yy-1.12),vec2(.7,.714)),.12));
+ vec3 o=vec3(bar,tint((s.y-1.72)/6.75+.16*smoothstep(.05,-.05,length((s-vec2(6.2,5.2))/vec2(2.84,2.6))-1.)),18.);
+ if(ring<o.x)o=vec3(ring,tint((s.y-2.72)/4.9+(ell2(c,vec2(1.7,1.79))<0.?.3:0.)),ell2(c,vec2(1.7,1.79))<0.?11.:16.);
+ if(ink<o.x)o=vec3(ink,20.,20.);return o;}
 `;
 // Solid shapes are ray-marched straight down onto the wall, so the pins trace their surface.
 const solid = (map, top, mark = '0.') => `${HEAD}${map}
@@ -25,60 +40,88 @@ float h=d<.02?max(z,0.):0.;o=vec4(h*uAt.z,h>.0?${mark}:0.,0,1);}`;
 const flat = (body) => `${HEAD}${body}`;
 
 const SCENES = {
-  // An open palm. uA.x = how far it has pushed through, y/z = tilt
-  hand: solid(`
-  float map(vec3 p){p.z-=-.62+.62*uA.x;p.yz=rot(-.1+uA.z*.2)*p.yz;p.xz=rot(uA.y*.3)*p.xz;
-   float s=sin(uT*.7)*.04;
-   float d=box(p-vec3(0,-.08,.1),vec3(.4-.05*smoothstep(.2,-.6,p.y),.47,.13),.13);
-   d=smin(d,ell(p-vec3(-.24,-.22,.2),vec3(.2,.32,.16)),.12);d=smin(d,ell(p-vec3(.25,-.2,.18),vec3(.15,.32,.13)),.12);
-   d=smin(d,cap(p*vec3(1,1,1.25),vec3(0,-.5,.08),vec3(.02,-1.9,.02),.25,.3),.16);
-   for(int i=0;i<4;i++){float f=float(i),a=(f-1.5)*.125+.02,L=i==0?.74:i==1?.86:i==2?.8:.6,r=i==3?.088:.106;
-     float c=.05+.07*sin(uT*.9-f*.7);vec3 b=vec3((f-1.5)*.215,.36-.035*abs(f-1.3),.1);
-     vec3 dir=vec3(sin(a),cos(a),0);vec3 m=b+dir*L*.52+vec3(0,0,c),e=m+dir*L*.46+vec3(0,0,c*1.5+.03);
-     float g=smin(cap(p,b,m,r*1.04,r*.98),cap(p,m,e,r*.98,r*.86),.03);d=smin(d,g,.055);}
-   vec3 t0=vec3(-.28,-.3,.17),t1=vec3(-.62,.06,.24+s),t2=vec3(-.76,.38,.24+s*2.);
-   d=smin(d,smin(cap(p,t0,t1,.17,.125),cap(p,t1,t2,.125,.098),.04),.1);
-   float cr=min(abs(length(p.xy-vec2(-.42,-.4))-.42),min(abs(p.y-.13-.1*p.x*p.x+.08*p.x),abs(p.y+.02-.22*p.x)+step(.3,p.x)));
-   return d+.018*smoothstep(.03,.0,cr)*smoothstep(.36,.2,abs(p.x))*smoothstep(-.62,-.3,p.y);}`, '1.3'),
+  // The logo, with quantum interference breaking against it. uA.x = how far the logo stands out, uA.y = strength of the waves
+  mark: flat(`${MARK}void main(){vec2 c=gl_FragCoord.xy-G*.5,q=(c-uAt.xy)/uAt.z;
+   vec3 m=mark(q,.09*sin(uT*.8));float a=length(c-vec2(168,74)),b=length(c-vec2(168,-66)),out_=max(m.x,0.)*uAt.z;
+   float w=cos(a*.3-uT*2.1)+cos(b*.3-uT*2.1);w=w*w*.25;
+   float reach=smoothstep(uAt.x-30.,uAt.x+70.,c.x)*smoothstep(3.,26.,out_);
+   float h=w*8.*reach*uA.y;if(m.x<0.)h=dome(m.x,.3)*m.z*uA.x;o=vec4(h,m.x<0.?m.y:0.,0,1);}`),
 
-  // uA.x: 0 = only 64 pins stand, 1 = all 49,856 do. uA.y = how far the 64 have fallen
+  // uA.x: 0 = only 64 pins stand, 1 = all 49,856 do. uA.y = how far the 64 have fallen to the waves
   bytes: flat(`void main(){vec2 c=floor(gl_FragCoord.xy);float b=texelFetch(uTex,ivec2(c.x,163.-c.y),0).r;
-   vec2 q=c-floor(uAt.xy+G*.5-4.);bool few=q.x>=0.&&q.y>=0.&&q.x<8.&&q.y<8.;
-   float d=length(c-uAt.xy-G*.5)/250.,g=clamp(uA.x*1.7-d,0.,1.);g=g*g*(3.-2.*g);
+   vec2 q=c-floor(uAt.xy+G*.5-4.);bool few=q.x>=0.&&q.y>=0.&&q.x<8.&&q.y<8.;vec2 v=c-uAt.xy-G*.5;
+   float d=length(v)/250.,g=clamp(uA.x*1.7-d,0.,1.);g=g*g*(3.-2.*g);
    float swell=.55+.45*sin(c.x*.045+uT*.3)*sin(c.y*.06-uT*.23);
-   float h=(3.+b*b*30.)*swell*g;
-   if(few)h=mix((26.+hash(c)*9.)*(1.-uA.y*.96),h,g);o=vec4(h,few&&g<.6?1.:0.,0,1);}`),
+   float w=cos(length(v-vec2(70,46))*.42-uT*2.4)+cos(length(v-vec2(70,-46))*.42-uT*2.4);
+   float front=smoothstep(0.,26.,length(v-vec2(70,0))-0.)*smoothstep(12.,-6.,length(v-vec2(70,0))-uA.y*92.);
+   float h=(3.+b*b*30.)*swell*g+w*w*2.*front*(1.-g);
+   if(few)h=mix((26.+hash(c)*9.)*(1.-uA.y*.96),h,g);o=vec4(h,few&&g<.6?tint((7.-q.y)/7.):0.,0,1);}`),
 
-  // Raised lettering from a canvas. uA.x mixes letters into signature bytes
-  word: flat(`void main(){vec2 c=floor(gl_FragCoord.xy);float v=texelFetch(uTex,ivec2(c.x,163.-c.y),0).g,b=texelFetch(uTex,ivec2(c.x,163.-c.y),0).r;
-   float h=v*(uAt.z+2.2*sin(c.x*.05-uT*1.1+c.y*.03));o=vec4(h,0,0,1);}`),
+  // Raised lettering from a canvas
+  word: flat(`void main(){vec2 c=floor(gl_FragCoord.xy);float v=texelFetch(uTex,ivec2(c.x,163.-c.y),0).g;
+   float h=v*(uAt.z+2.2*sin(c.x*.05-uT*1.1+c.y*.03));o=vec4(h,v>.3?tint(.5-(c.y-82.-uAt.y)/max(uA.w,40.)):0.,0,1);}`),
 
-  // Your signature. uA.x: 1 = valid, 0 = refused. uA.y = the pin that was changed
-  sig: flat(`void main(){vec2 c=floor(gl_FragCoord.xy);float i=(163.-c.y)*304.+c.x;float b=texelFetch(uTex,ivec2(c.x,163.-c.y),0).b;
-   float s=.62+.38*sin(c.x*.05+uT*.35)*cos(c.y*.07+uT*.2);float h=(2.+b*b*30.)*s*uA.x;
-   vec2 k=vec2(mod(uA.y,304.),163.-floor(uA.y/304.));bool me=uA.y>=0.&&distance(c,k)<1.6;
-   if(me)h=46.;o=vec4(h,me?1.:0.,0,1);}`),
+  // Zero knowledge, as the cave with a locked door. Someone walks in either way, opens the door with a secret, and comes out
+  // on the other side. uA.x counts rounds
+  cave: flat(`${MARK}void main(){vec2 p=(gl_FragCoord.xy-G*.5-uAt.xy)/uAt.z;float r=length(p),t=fract(uA.x),n=floor(uA.x);
+   float side=hash(vec2(n,7.))<.5?-1.:1.,go=smoothstep(.12,.88,t),ang=side*go*6.2832; // 0 at the mouth, half way round at the door
+   vec2 at=t<.12?vec2(0,mix(-1.62,-.78,smoothstep(0.,.12,t))):t>.88?vec2(0,mix(-.78,-1.62,smoothstep(.88,1.,t))):.78*vec2(sin(ang),-cos(ang));
+   float hall=abs(r-.78)-.17;if(p.y<0.)hall=min(hall,max(abs(p.x)-.17,-p.y-1.7));if(r<.61)hall=max(hall,.61-r);
+   float rock=max(r-1.2,-hall);rock=min(rock,max(max(abs(p.x)-.36,-hall),max(-p.y-1.5,p.y)));
+   float h=rock<0.?20.*dome(rock,.12):0.,m=rock<0.?tint(.5-p.y*.42):0.;
+   if(r<.56){vec3 k=mark(p/.128,0.);h=17.;m=0.;if(k.x<0.){h=25.;m=k.y;}}
+   float open=smoothstep(.62,.2,length(at-vec2(0,.78))),door=box2(p-vec2(0,.78),vec2(.05,.18),.0);if(door<0.){h=mix(30.,1.5,open);m=20.;}
+   float who=length(p-at)-.115;if(who<0.){h=9.+15.*sqrt(max(0.,1.-pow(1.+who/.115,2.)));m=20.;}
+   o=vec4(h,m,0,1);}`),
 
-  // Linked blocks. uA.x counts blocks and glides up one at a time; the newest is marked
+  // A lattice, as in BLEEP's key exchange. The navy pin's secret is which point of the lattice it was moved from. uT changes the point
+  lattice: flat(`void main(){vec2 p=(gl_FragCoord.xy-G*.5-uAt.xy)/uAt.z;const mat2 B=mat2(.5,.13,.17,.47);mat2 I=inverse(B);vec2 u=I*p,n=floor(u+.5),f=u-n;float h=0.,m=0.,t=tint(.5-p.y*.42);
+   bool here=max(abs(n.x),abs(n.y))<2.5;float lift=.72+.28*sin(n.x*1.1+n.y*.8-uT*.9);
+   vec2 e=max(abs(u)-2.,0.);float rx=max(abs(p.y-(B*vec2(u.x,n.y)).y-0.)*.96,0.),ry=abs(p.x-(B*vec2(n.x,u.y)).x)*.96;
+   if(e.x<=0.&&abs(n.y)<2.5&&rx<.024||e.y<=0.&&abs(n.x)<2.5&&ry<.024){h=7.;m=t;}
+   float d=length(p-B*n)-.115;if(here&&d<0.){h=26.*lift*dome(d,.115);m=t;}
+   float k=floor(uT/6.),s=fract(uT/6.);vec2 g=floor(vec2(hash(vec2(k,1.)),hash(vec2(k,2.)))*3.)-1.,a=B*g,z=a+vec2(cos(k*2.4),sin(k*2.4))*.24*smoothstep(0.,.25,s)*smoothstep(1.,.85,s);
+   if(length(p-z)<.085){h=34.*dome(length(p-z)-.085,.085);m=20.;}
+   o=vec4(h,m,0,1);}`),
+
+  // A hash tree, the structure inside a SPHINCS+ signature. The path that proves one leaf climbs to the root. uA.x counts leaves
+  tree: flat(`void main(){vec2 p=(gl_FragCoord.xy-G*.5-uAt.xy)/uAt.z;float h=0.,m=0.,n=floor(uA.x),t=fract(uA.x)*1.5,leaf=floor(hash(vec2(n,3.))*16.);
+   for(float l=0.;l<5.;l++){float k=exp2(l),w=3./k,y=.98-l*.5,i=clamp(floor((p.x+1.5)/w),0.,k-1.),x=(i+.5)*w-1.5;
+    bool on=floor(leaf/exp2(4.-l))==i&&t>(4.-l)*.2;float s=l<.5?.2:l<2.5?.13:l<3.5?.1:.066;
+    float d=box2(p-vec2(x,y),vec2(s),.03),c=on?20.:tint(l/4.);
+    if(l<4.){float yy=y-.25,line=min(max(abs(p.y-yy)-.022,abs(p.x-x)-w*.25-.022),max(abs(p.x-x)-.022,abs(p.y-(y+yy)*.5)-.13));line=min(line,max(abs(abs(p.x-x)-w*.25)-.022,abs(p.y-(yy+y-.5)*.5)-.13));
+     if(line<0.&&h<7.){h=7.;m=c;float q=floor(leaf/exp2(3.-l)),px=(q+.5)*w*.5-1.5;if(on&&(p.y>yy?true:sign(p.x-x)==sign(px-x))&&(p.y>yy+.022||sign(p.x-x)==sign(px-x)||abs(p.x-x)<.03))h=13.;else if(on)m=tint(l/4.);}}
+    if(d<0.){h=(on?30.:18.)*dome(d,.05);m=c;}}
+   o=vec4(h,m,0,1);}`),
+
+  // Nodes that check each other, with messages passing between them
+  net: flat(`void main(){vec2 p=(gl_FragCoord.xy-G*.5-uAt.xy)/uAt.z;float h=0.,m=0.;vec2 n[7];n[0]=vec2(0);
+   for(int i=1;i<7;i++){float a=float(i)*1.0472+.35+.05*sin(uT*.4+float(i)*2.);n[i]=vec2(cos(a),sin(a))*(1.+.12*sin(float(i)*4.));}
+   for(int i=0;i<7;i++)for(int j=i+1;j<7;j++){bool near=i==0||j==i+1||(i==1&&j==6);if(!near)continue;vec2 b=n[j]-n[i],a=p-n[i];float k=clamp(dot(a,b)/dot(b,b),0.,1.),d=length(a-b*k)-.03;
+    if(d<0.&&h<8.){h=8.;m=tint(.5-p.y*.42);}float s=fract(uT*.32+float(i*3+j)*.37);if(mod(float(i+j),2.)>.5)s=1.-s;if(length(p-n[i]-b*s)<.062){h=17.;m=20.;}}
+   for(int i=0;i<7;i++){float R=i==0?.34:.19+.05*sin(float(i)*5.),d=length(p-n[i])-R;if(d<0.){h=(i==0?32.:24.)*dome(d,R);m=i==0?20.:tint(.5-p.y*.42);}}
+   o=vec4(h,m,0,1);}`),
+
+  // Linked blocks. uA.x counts blocks and glides up one at a time; the newest is navy
   blocks: solid(`
   float bx(vec2 q){return (rot(-.62)*q).x-.35+fract(uA.x)*1.5;}
   float map(vec3 p){float x=bx(p.xy),f=fract(uA.x),i=floor(x/1.5+.5);p.y=(rot(-.62)*p.xy).y;
    float d=9.;for(float k=-1.;k<2.;k++){float j=i+k;if(j>1.)continue;float g=j>.5?smoothstep(0.,.5,f):1.;if(g<=0.)continue;
     vec3 r=vec3(x-j*1.5,p.y,p.z-.5+(1.-g)*1.4);r.xz=rot(.62)*r.xz;r.yz=rot(-.5)*r.yz;d=min(d,box(r,vec3(.44),.05));}
-   return min(d,max(length(vec2(p.y,p.z-.3))-.085,x-1.5*f));}`, '1.5', '(bx(q)>(fract(uA.x)>.02?.75:-.75)?1.:0.)'),
+   return min(d,max(length(vec2(p.y,p.z-.3))-.085,x-1.5*f));}`, '1.5', '(bx(q)>(fract(uA.x)>.02?.75:-.75)?20.:tint(.5-q.y*.3))'),
 
-  // A suspension bridge, side on, with crossings. uA.x moves them, uA.y picks a lane
-  bridge: flat(`void main(){vec2 p=(gl_FragCoord.xy-G*.5-uAt.xy)/uAt.z;float h=0.,m=0.;
+  // A suspension bridge, side on, with crossings. uA.x moves them
+  bridge: flat(`void main(){vec2 p=(gl_FragCoord.xy-G*.5-uAt.xy)/uAt.z;float h=0.,m=0.,c=tint(.48-p.y*.62);
    float ax=abs(p.x),tw=.92;
    float cab=ax<tw?.09+.62*pow(ax/tw,2.):mix(.71,.02,(ax-tw)/.85);cab=ax>1.77?-9.:cab;
-   float hang=step(abs(fract(p.x*9.2)-.5),.12)*step(-.12,p.y)*step(p.y,cab);h=max(h,hang*5.);
-   h=max(h,14.*smoothstep(.034,.018,abs(p.y-cab)));
-   float deck=box2(p-vec2(0,-.15),vec2(3.,.05),.01);h=max(h,deck<0.?17.:0.);
+   float hang=step(abs(fract(p.x*9.2)-.5),.12)*step(-.12,p.y)*step(p.y,cab);if(hang>0.){h=5.;m=c;}
+   float ch=14.*smoothstep(.034,.018,abs(p.y-cab));if(ch>h){h=ch;m=c;}
+   if(box2(p-vec2(0,-.15),vec2(3.,.05),.01)<0.){h=17.;m=c;}
    float tower=min(box2(vec2(ax-tw,p.y-.05),vec2(.075,.75),.02),box2(vec2(ax-tw,p.y+.62),vec2(.15,.16),.02));
-   h=max(h,tower<0.?28.:0.);
-   h=max(h,p.y<-.44?2.6+2.4*sin(p.x*9.+uT*.9+sin(p.y*16.+uT)*1.4)*smoothstep(-.44,-.6,p.y):0.);
+   if(tower<0.){h=28.;m=c;}
+   if(h<1.&&p.y<-.44)h=2.6+2.4*sin(p.x*9.+uT*.9+sin(p.y*16.+uT)*1.4)*smoothstep(-.44,-.6,p.y);
    for(float i=0.;i<5.;i++){float dir=mod(i,2.)<.5?1.:-1.,x=mod(uA.x*(.18+.05*i)*dir+i*.83,4.4)-2.2;vec2 q=p-vec2(x,-.005);
-     if(box2(q,vec2(.085,.085),.02)<0.){h=33.;m=i<2.?1.:i<4.?2.:3.;}}
+     if(box2(q,vec2(.085,.085),.02)<0.){h=33.;m=20.;}}
    o=vec4(h,m,0,1);}`),
 
   // Supply as columns. uA.x = the pool that is picked out
@@ -87,35 +130,27 @@ const SCENES = {
    for(int i=0;i<6;i++){if(x>a+.45&&x<a+w[i]-.45){float top=w[i]*1.5-24.;if(p.y<top&&p.y>-44.){h=8.+w[i]*.72+1.2*sin(uT*.8+float(i));m=float(i+1);if(uA.x>=0.)h=abs(uA.x-float(i))<.5?44.:5.;}}a+=w[i];}
    o=vec4(h,m,0,1);}`),
 
-  // Chain links, each turned through the next
-  chain: solid(`
-  float link(vec3 p){p.x-=clamp(p.x,-.3,.3);return length(vec2(length(p.xy)-.4,p.z))-.135;}
-  float map(vec3 p){p.xy=rot(.42)*p.xy;p.z-=.42;p.yz=rot(.72+sin(uT*.35)*.16+uPtr.y*.2)*p.yz;float x=p.x+uT*.06,d=9.;
-   float i=floor(x/.94);for(float k=-1.;k<2.;k++){float j=i+k;vec3 q=vec3(x-(j+.5)*.94,p.yz);if(mod(j,2.)<.5)q.yz=q.zy*vec2(1,-1);d=min(d,link(q));}return d;}`, '1.4'),
+  // A phone with the mark on its screen
+  phone: flat(`${MARK}void main(){vec2 p=(gl_FragCoord.xy-G*.5-uAt.xy)/uAt.z;p=rot(.16)*p;float h=0.,m=0.,b=box2(p,vec2(.58,1.1),.16),s=box2(p,vec2(.49,1.),.09);
+   if(b<0.){h=24.*dome(b,.08);m=tint(.5-p.y*.42);}if(s<0.){h=12.;m=0.;vec3 k=mark((p-vec2(0,.2))/.158,.09*sin(uT*.8));if(k.x<0.){h=12.+k.z*.42;m=k.y;}
+    if(box2(p-vec2(0,-.66),vec2(.34,.1),.1)<0.){h=19.;m=20.;}}
+   o=vec4(h,m,0,1);}`),
 
-  // Four people
-  heads: solid(`
-  float bust(vec3 p,float n){p.xz=rot(uPtr.x*.5+sin(uT*.5+n*2.)*.22)*p.xz;float d=ell(p-vec3(0,.36,.12),vec3(.24,.31,.27));d=smin(d,ell(p-vec3(0,.27,.34),vec3(.045,.1,.06)),.05);
-   d=smin(d,cap(p,vec3(0,.12,.05),vec3(0,-.2,0),.12,.14),.1);d=smin(d,ell(p-vec3(0,-.52,-.02),vec3(.52,.38,.24)),.12);
-   float hair=n<.5?9.:n<1.5?ell(p-vec3(0,.42,.0),vec3(.31,.36,.27)):n<2.5?smin(ell(p-vec3(0,.36,.0),vec3(.33,.4,.24)),ell(p-vec3(0,-.02,-.03),vec3(.33,.38,.2)),.1):9.;
-   return smin(d,hair,.03);}
-  float map(vec3 p){float d=9.;for(int i=0;i<4;i++){float f=float(i);d=min(d,bust((p-vec3((f-1.5)*.98,mod(f,2.)*.16-.05,.15)),f));}return d;}`, '1.0'),
 
-  // An open book with ruled lines
-  book: solid(`
-  float map(vec3 p){p.xy=rot(-.16)*p.xy;p.yz=rot(-.3)*p.yz;float a=abs(p.x),z=.17+.2*sin(min(a,1.1)*2.4)-.05*a;float t=max(max(a-1.06,abs(p.y)-.72),abs(p.z-z*.5)-z*.5);
-   float ln=step(abs(fract((p.y)*8.)-.5),.2)*step(abs(a-.55),.38)*step(abs(p.y),.56)*step(hash(vec2(floor(p.y*8.),sign(p.x)))*.3,.96-a);
-   float cover=box(p-vec3(0,0,.02),vec3(1.14,.8,.05),.02);return min(t-ln*.05,cover)*.8;}`, '1.0'),
 
-  // A phone, with a coin coming out of it
-  phone: solid(`
-  vec3 tn(vec3 p){p.xy=rot(.2)*p.xy;p.xz=rot(-.26+uPtr.x*.15)*p.xz;return p;}
-  float map(vec3 p){vec3 q=tn(p-vec3(0,0,.12));float d=box(q,vec3(.52,1.02,.1),.1);d=max(d,-box(q-vec3(0,0,.12),vec3(.45,.94,.06),.05));
-   vec2 g=vec2((fract((q.x+.42)/.28)-.5)*.28,(fract((q.y+.86)/.2)-.5)*.2);if(abs(q.x)<.42&&q.y<-.06&&q.y>-.86)d=min(d,box(vec3(g,q.z-.09),vec3(.11,.07,.05),.03));
-   vec3 c=q-vec3(.0,.42,.5+.05*sin(uT*1.1));c.xz=rot(uT*.5)*c.xz;d=min(d,max(length(c.xy)-.36,abs(c.z)-.07));
-   return d;}`, '1.3'),
+  // Your signature. uA.x: 1 = valid, 0 = refused. uA.y = the pin that was changed
+  sig: flat(`void main(){vec2 c=floor(gl_FragCoord.xy);float i=(163.-c.y)*304.+c.x;float b=texelFetch(uTex,ivec2(c.x,163.-c.y),0).b;
+   float s=.62+.38*sin(c.x*.05+uT*.35)*cos(c.y*.07+uT*.2);float h=(2.+b*b*30.)*s*uA.x;
+   vec2 k=vec2(mod(uA.y,304.),163.-floor(uA.y/304.));bool me=uA.y>=0.&&distance(c,k)<1.6;
+   if(me)h=46.;o=vec4(h,me?1.:0.,0,1);}`),
 
-  flat: flat(`void main(){vec2 c=gl_FragCoord.xy;o=vec4(max(0.,sin(length(c-G*.5-uAt.xy)*.16-uT*1.6))*3.*exp(-length(c-G*.5-uAt.xy)*.02),0,0,1);}`),
+
+
+
+
+
+
+
 };
 
 const SIM = `#version 300 es
@@ -131,7 +166,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec2 w=gl_FragCoord.xy-G*.5;float r=h
  vec4 e4=uV*vec4(w,0,1);vec2 sp=(e4.xy/e4.w*vec2(.5,-.5)+.5)*uPx,q=max(uQ.xy-sp,sp-uQ.zw);float hu=smoothstep(uPx.y*.012,uPx.y*.12,length(max(q,0.)));h*=hu;
  float pd=length(w-uP.xy);h+=uP.z*9.*exp(-pd*pd*.012);
  for(int i=0;i<4;i++){float t=uR[i].z;if(t>0.){float e=length(w-uR[i].xy)-t*120.;h+=13.*exp(-e*e*.02)*exp(-t*1.6);}}
- float mk=m<.5?(a.g>0.?a.g+uMark:0.):(b.g>0.?b.g+uMarkY:0.);if(hu<.35)mk=0.;
+ float mk=m<.5?a.g:b.g;if(mk>0.&&mk<9.5)mk+=m<.5?uMark:uMarkY;if(h<1.)mk=0.;
  float v=s.g,y=s.r,id=mk>0.?mk:s.b,wt=clamp(s.a+(mk>0.?1.:-1.)*uDt*7.,0.,1.);
  if(uSnap>.5){y=h;v=0.;wt=mk>0.?1.:0.;}
  else for(int i=0;i<2;i++){float k=(120.+90.*r),dt=uDt*.5;v+=((h-y)*k-v*(12.+4.*r))*dt;y+=v*dt;}
@@ -159,8 +194,11 @@ void main(){ivec2 c=ivec2(gl_InstanceID%304,gl_InstanceID/304);int f=gl_VertexID
 const PINF = `#version 300 es
 precision highp float;precision highp sampler2D;uniform sampler2D uLt;uniform vec3 uCap,uHot,uMid,uDeep,uShade,uMk[10];uniform vec3 uEye;uniform float uHov;
 flat in ivec2 vC;flat in float vF,vH,vHn;flat in vec2 vK;in vec3 vP;in vec2 vU;out vec4 o;
-vec3 ramp(float z){float t=clamp(z/44.,0.,1.);return t<.4?mix(uDeep,uMid,t/.4):mix(uMid,uHot,(t-.4)/.6);}
-void main(){vec4 L=texelFetch(uLt,vC,0);vec3 mk=uMk[int(clamp(vK.x+.5,0.,9.))];float w=vK.y;vec3 col;
+vec3 brand(float t){vec3 a=vec3(.36,.9,.165),b=vec3(.384,.81,.41),c=vec3(.45,.753,.855),d=vec3(.392,.624,.902),e=vec3(.255,.275,.878);
+ return t<.2?mix(a,b,t/.2):t<.42?mix(b,c,(t-.2)/.22):t<.68?mix(c,d,(t-.42)/.26):mix(d,e,(t-.68)/.32);}
+vec3 paint(float k){return k<9.5?uMk[int(clamp(k+.5,0.,9.))]:k>19.95?vec3(.086,.063,.29):brand((k-10.)/9.9);}
+vec3 ramp(float z){float t=clamp(z/44.,0.,1.);vec3 lo=mix(mix(uCap,mix(uMid,uDeep,.3),.8),uDeep,smoothstep(6.,20.,vH));return t<.4?mix(lo,uMid,t/.4):mix(uMid,uHot,(t-.4)/.6);}
+void main(){vec4 L=texelFetch(uLt,vC,0);vec3 mk=paint(vK.x);float w=vK.y;vec3 col;
  vec2 fw=fwidth(vU);float px=max(fw.x,fw.y),det=clamp(1.25-px*2.,0.,1.);
  vec3 E=normalize(uEye-vP);
  if(vF<.5){vec2 u=vU*2.-1.;float r=length(u);vec3 base=mix(mix(uCap,vec3(1),clamp(vH/50.,0.,1.)*.2),mk,w);
@@ -172,7 +210,7 @@ void main(){vec4 L=texelFetch(uLt,vC,0);vec3 mk=uMk[int(clamp(vK.x+.5,0.,9.))];f
   col=mix(col*.975,mix(gap,cd,disc),det);
  }else{float x=vU.x*2.-1.,z=vP.z;vec3 c=ramp(z);c=mix(c,mix(mk*.42,mk*.8,clamp(z/40.,0.,1.)),w);
   float cy=sqrt(max(0.,1.-x*x));float face=vF<1.5?.74:vF<2.5?1.08:vF<3.5?1.12:.86;
-  float up=clamp((z-vHn)/9.,0.,1.);c*=face*mix(.52,1.,up);
+  float up=clamp((z-vHn)/9.,0.,1.);c*=mix(1.06,face,clamp(vH/9.,.35,1.))*mix(mix(.92,.52,smoothstep(4.,14.,vH)),1.,up);
   c*=mix(.86,mix(.5,1.08,cy)+.22*pow(max(0.,1.-abs(x+.35)*2.2),2.),det);
   float rim=smoothstep(1.1,.2,vH-z);c=mix(c,mix(uCap,mk,w),rim*.55*det);col=c;}
  o=vec4(col,1);}`;
@@ -223,7 +261,7 @@ export async function createWall(canvas, { shots, palettes, bytes, still = false
   function look(k) {
     const i = Math.min(Math.floor(k), shots.length - 1), f = k - i, a = shotAt(i), b = shotAt(i + 1), g = (key, d) => mix(a[key] ?? d, b[key] ?? d, f);
     const t = [mix(a.t[0], b.t[0], f), mix(a.t[1], b.t[1], f), 6], fov = 30 * Math.PI / 180, tan = Math.tan(fov / 2);
-    const lift = Math.sin(f * Math.PI) * .12, dist = g('w', 220) * (1 + lift) / 2 / tan / (w / h);
+    const lift = Math.sin(f * Math.PI) * .12, dist = g('w', 220) * (1 + lift) / 2 / tan / (w / h) * Math.max(1, w / h / (tall ? .54 : 1.62)); // wide windows and upright tablets step back, so nothing is cut off
     const az = (g('az', 0) + ptr.x * 5) * Math.PI / 180, el = (g('el', 0) + ptr.y * 4) * Math.PI / 180;
     eye = [t[0] + Math.sin(az) * Math.cos(el) * dist, t[1] + Math.sin(el) * dist, t[2] + Math.cos(az) * Math.cos(el) * dist];
     const ro = g('roll', 0) * Math.PI / 180, z = norm(sub(eye, t)), x0 = norm(cross([Math.sin(ro), Math.cos(ro), 0], z)), y0 = cross(z, x0), n = 8, far = 3000, c = 1 / tan, asp = w / h;

@@ -77,4 +77,6 @@ An interchain message is only `completed` when its delivery was seen succeeding 
 
 `assets/signature.bin` is a real SLH-DSA-SHAKE-256f signature of the word "BLEEP". The wall has 304 × 164 pins, one for each of its 49,856 bytes. Every shape on it is a small shader in `js/wall.js` that returns a height for each pin. To add one, write it there and name it in `js/home.js` or `js/vista.js`. Pins always lie flat behind the words on screen, so text stays readable over any shape.
 
-The wall lowers its resolution on slow devices, holds still when the visitor prefers reduced motion, and falls back to `assets/wall.jpg` without WebGL2. Fonts are Special Gothic and Geist Mono (SIL Open Font License); the 3D runs on three.js (MIT).
+The wall is always light, and its shapes use the logo’s colours: `tint()` picks a point on the logo’s gradient and `20` is its navy. The shapes are the BLEEP mark in interference waves, a lattice, a hash tree, a zero-knowledge proof (someone opening a locked door inside a ring) and a network. After changing the opening shape, take new pictures for `assets/wall.jpg` and `assets/og.png`.
+
+The wall lowers its resolution on slow devices, holds still when the visitor prefers reduced motion, and falls back to `assets/wall.jpg` without WebGL2. Fonts are Special Gothic and Geist Mono (SIL Open Font License).

@@ -1,7 +1,7 @@
 // Blocks used on more than one page.
 const pct = (s) => ((Math.log10(s) + .7) / (Math.log10(604800) + .7) * 100).toFixed(2); // log scale, 0.2 s to 7 days
 const rung = (name, time, a, b, c, text, todo) => `<div class="rung${todo ? ' todo' : ''}" style="--from:${pct(a)}%;--to:${pct(b)}%;--c:${c}"><h3>${name}</h3><div class="rung-track"><div class="rung-bar"></div><p class="small"><span class="time">${time}.</span> ${text}</p></div></div>`;
-const ALLOC = [['30%', 'Validator rewards', 30, 'indigo'], ['25%', 'Ecosystem fund', 25, 'blue'], ['15%', 'Community incentives', 15, 'sky'], ['15%', 'Foundation treasury', 15, 'green'], ['10%', 'Contributors', 10, 'peach'], ['5%', 'Reserve', 5, 'coral']];
+const ALLOC = [['30%', 'Validator rewards', 30, 'indigo'], ['25%', 'Ecosystem fund', 25, 'blue'], ['15%', 'Community incentives', 15, 'sky'], ['15%', 'Foundation treasury', 15, 'leaf'], ['10%', 'Contributors', 10, 'green'], ['5%', 'Reserve', 5, 'coral']];
 
 const RPC = [
   ['GET', '/explorer', 'Block explorer you can open in a browser'],
