@@ -1,18 +1,18 @@
 /* BLEEPscan. Uses the tokens and buttons from site.css. */
-.scan-top{padding:clamp(28px,4vw,56px) 0 clamp(26px,3vw,40px);margin-top:-1px}
+.scan-top{padding:calc(var(--top) + clamp(20px,3vw,40px)) 0 clamp(26px,3vw,40px);margin-top:-1px}
 .scan-top h1{font-size:clamp(38px,5vw,76px)}
 .scan-top h1 a{text-decoration:none}
 .scan-find{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(20px,2.4vw,34px)}
-.scan-find input{flex:1 1 280px;min-width:0;height:62px;border:0;border-radius:99px;background:var(--white);color:var(--ink);padding:0 28px;font-size:19px}
-.scan-find input::placeholder{color:#6B6799}
+.scan-find input{flex:1 1 280px;min-width:0;height:62px;border:0;border-radius:99px;background:#fff;color:var(--night);padding:0 28px;font-size:19px}
+.scan-find input::placeholder{color:#6B677E}
 .scan-find .btn{min-height:62px;padding:0 34px}
 .scan-find p{flex-basis:100%;padding-left:28px;font-size:16px;color:var(--on-navy)}
 .scan-find p:empty{display:none}
 .pulse{margin-top:clamp(26px,3.4vw,48px)}
 .pulse-bars{display:flex;align-items:flex-end;gap:3px;height:clamp(64px,6.6vw,96px)}
 .pulse-bars a{flex:1 1 0;min-width:0;height:100%;position:relative}
-.pulse-bars a::after{content:"";position:absolute;inset:auto 0 0;height:var(--h);border-radius:99px;background:#5B549E;transition:background .15s}
-.pulse-bars .has::after{background:linear-gradient(0deg,var(--indigo),var(--sky) 60%,var(--green))}
+.pulse-bars a::after{content:"";position:absolute;inset:auto 0 0;height:var(--h);border-radius:99px;background:#3B374D;transition:background .15s}
+.pulse-bars .has::after{background:linear-gradient(0deg,var(--coral),var(--peach))}
 .pulse-bars a:hover::after{background:var(--on-navy)}
 .pulse-bars .new::after{animation:rise .5s var(--ease)}
 @keyframes rise{from{height:0;background:var(--green)}}
@@ -85,4 +85,4 @@
 }
 @media(prefers-reduced-motion:reduce){.new,.pulse-bars .new::after{animation:none}}
 #scan .tbl{margin-top:36px}
-.scan-off .scan-net{position:fixed;z-index:5;left:50%;bottom:18px;translate:-50% 0;margin:0;width:max-content;max-width:calc(100vw - 32px);padding:11px 22px;border-radius:99px;background:var(--ink);color:#fff}
+.scan-off .scan-net{position:fixed;z-index:5;left:50%;bottom:18px;translate:-50% 0;margin:0;width:max-content;max-width:calc(100vw - 32px);padding:11px 22px;border-radius:99px;background:var(--peach);color:var(--night)}

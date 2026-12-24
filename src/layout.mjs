@@ -2,7 +2,7 @@ const REPO = 'https://github.com/BleepEcosystem/BLEEP-v1';
 const SITE = 'https://bleepecosystem.com';
 const NAV = [
   ['technology.html', 'Technology'], ['bridge.html', 'Bridge'], ['ecosystem.html', 'Economics'],
-  ['developers.html', 'Developers'], ['blog.html', 'Research'], ['superapp.html', 'Haven'], ['bleepscan.html', 'BLEEPscan'],
+  ['developers.html', 'Developers'], ['blog.html', 'Research'], ['bleepscan.html', 'BLEEPscan'],
 ];
 const FOOT = {
   Protocol: [['technology.html', 'Technology'], ['bridge.html', 'BLEEP Connect'], ['ecosystem.html', 'Economics'], ['ecosystem.html#governance', 'Governance'], ['technology.html#security', 'Security']],
@@ -14,7 +14,11 @@ const FOOT = {
 const ext = (u) => (/^https/.test(u) ? ' rel="noopener"' : '');
 const links = (list, cur, r = '') => list.map(([u, t]) => `<a href="${/^https/.test(u) ? u : r + u}"${ext(u)}${u === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('');
 
-export function page({ file, title, desc, body, scripts = [], styles = [], cls = '', noindex }) {
+export function page({ file, title, desc, body, scripts = [], styles = [], cls = '', noindex, view }) {
+  if (view) { // open with the pin wall
+    body = body.replace(/<header class="wrap page-head"[^>]*>[\s\S]*?<\/header>/, (h) => `<section class="vista" data-view="${view}"><canvas aria-hidden="true"></canvas>${h.replace(/ style="[^"]*"/, '')}</section>`);
+    scripts = [...scripts, 'js/vista.js']; styles = [...styles, 'css/wall.css'];
+  }
   const r = file === '404.html' ? '/' : ''; // 404 is served from any depth
   const url = `${SITE}/${file === 'index.html' ? '' : file}`;
   return `<!DOCTYPE html>
@@ -31,10 +35,10 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F5F7FC">
+<meta name="theme-color" content="${view || cls === 'home' ? '#2F45FF' : '#14121C'}">
 <link rel="icon" type="image/svg+xml" href="${r}assets/favicon.svg">
-<link rel="preload" href="${r}assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${r}assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${r}assets/fonts/special-gothic-wide.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${r}assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
 ${['css/site.css', ...styles].map((s) => `<link rel="stylesheet" href="${r}${s}">`).join('\n')}
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="${r}js/site.js"></script>
@@ -44,9 +48,9 @@ ${scripts.map((s) => `<script type="module" src="${r}${s}"></script>`).join('\n'
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="${r || './'}" aria-label="BLEEP home"><img src="${r}assets/mark.svg" width="18" height="32" alt="">BLEEP</a>
+    <a class="brand" href="${r || './'}" aria-label="BLEEP home"><i class="mark"></i>BLEEP</a>
     <nav class="nav" id="nav" aria-label="Main">${links(NAV, file, r)}<a class="nav-gh" href="${REPO}" rel="noopener">GitHub</a></nav>
-    <a class="btn btn-s" href="${r}developers.html">Run a node</a>
+    <a class="btn btn-s" href="${r}haven-app.html">Open Haven</a>
     <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>

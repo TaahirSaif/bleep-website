@@ -147,7 +147,7 @@ onNet(({ online, health }, changed) => {
 /* ---- review, sign, follow ---- */
 const dlg = $('#sheet'), go = $('#sh-go'), no = $('#sh-no'), cv = $('#sh-c'), steps = $('#sh-l');
 let run = null, turn = 0; // turn: which use of the sheet this is, so work that outlives it stays quiet
-const STOPS = [[30, 24, 92], [70, 74, 226], [94, 146, 232], [112, 190, 222], [96, 206, 110], [150, 244, 104]];
+const STOPS = [[23, 17, 95], [16, 92, 116], [30, 148, 112], [78, 200, 84], [160, 236, 84], [255, 236, 140]];
 function draw(bytes) {
   const c = cv.getContext('2d'), im = c.createImageData(304, 164);
   bytes.forEach((v, i) => { const t = v / 255 * 4.999, k = t | 0; for (let j = 0; j < 3; j++) im.data[i * 4 + j] = STOPS[k][j] + (STOPS[k + 1][j] - STOPS[k][j]) * (t - k); im.data[i * 4 + 3] = 255; });

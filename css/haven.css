@@ -1,7 +1,7 @@
 /* Haven. Uses the tokens and buttons from site.css. */
 html,body{height:100%}
 body{display:flex;flex-direction:column;overflow:hidden;font-size:17px}
-.alert{background:var(--ink);color:#fff;text-align:center;font-size:15px;font-weight:500;padding:9px 16px;line-height:1.35}
+.alert{background:var(--peach);color:var(--night);text-align:center;font-size:15px;font-weight:500;padding:9px 16px;line-height:1.35}
 .alert[hidden]{display:none}
 .app{flex:1;min-height:0;display:grid;grid-template-columns:228px minmax(0,1fr)}
 .rail{background:var(--navy);color:var(--on-navy);padding:28px 18px;display:flex;flex-direction:column;overflow:auto}
@@ -9,7 +9,7 @@ body{display:flex;flex-direction:column;overflow:hidden;font-size:17px}
 .rail nav{display:grid;gap:4px}
 .rail nav a{padding:11px 16px;border-radius:99px;text-decoration:none;color:var(--on-navy-2);font-size:17px;font-weight:500}
 .rail nav a:hover{color:var(--on-navy)}
-.rail nav a[aria-current]{background:var(--on-navy);color:var(--ink)}
+.rail nav a[aria-current]{background:#fff;color:var(--night)}
 .rail :focus-visible{outline-color:var(--green)}
 .tip{margin-top:auto;padding:20px 14px 0;font-size:15px;color:var(--on-navy-2)}
 .tip span{display:block}.tip b{color:var(--on-navy);font-variant-numeric:tabular-nums}
@@ -57,7 +57,7 @@ body{display:flex;flex-direction:column;overflow:hidden;font-size:17px}
 .set{padding:20px 0;border-top:1px solid var(--line)}.set p{margin-bottom:14px;color:var(--ink-2)}.set form{margin-top:20px}.set .f{margin-top:0}
 .col .f input{background:var(--white)}
 dialog{border:0;border-radius:28px;padding:30px;width:min(520px,calc(100vw - 32px));background:var(--paper);color:var(--ink);max-height:calc(100dvh - 32px)}
-dialog::backdrop{background:rgba(18,12,61,.72)}
+dialog::backdrop{background:rgba(20,18,28,.72)}
 dialog h2{font-size:32px;line-height:1.05}
 dialog dl{margin:20px 0}
 dialog dl div{display:flex;justify-content:space-between;gap:24px;padding:11px 0;border-top:1px solid var(--line);font-size:16.5px}

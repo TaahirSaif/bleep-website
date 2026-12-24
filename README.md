@@ -11,8 +11,11 @@ The HTML files in the root are generated, so edit the sources instead.
 | A page | `src/pages/*.html` |
 | Header, footer, meta tags | `src/layout.mjs` |
 | Blocks shared by pages, and the RPC table | `src/partials.mjs` |
-| Styles | `css/site.css` |
-| The 3D signature on the home page | `js/bytes.js`, `js/home.js` |
+| Styles | `css/site.css`, and `css/wall.css` for text over the 3D wall |
+| The 3D pin wall itself | `js/wall.js`: the shapes, the springs, the light, the camera. Plain WebGL2, nothing to build |
+| Wall colours, pointer, sound | `js/stage.js` |
+| The home page story: what the wall shows at each stop, signing | `js/home.js` |
+| The view that opens each inner page | `js/vista.js`, chosen by `"view"` in the page’s front matter |
 | The Haven wallet | `haven-app.html`, `js/haven.js`, `css/haven.css` (not generated) |
 | BLEEPscan | `src/pages/bleepscan.html`, `js/scan.js`, `css/scan.css` |
 | Node calls shared by both | `js/net.js` |
@@ -53,4 +56,6 @@ The gateway uses the admin key only to register itself as a dapp that can submit
 - Back up `gateway/data/`. It holds the faucet key, the gateway's login and the faucet's cooldowns.
 - The browser and gateway clocks can differ, but the gateway and node must agree to within a few seconds. Nodes refuse transactions dated more than 30 seconds off.
 
-`assets/signature.bin` is a real SLH-DSA-SHAKE-256f signature of the word "BLEEP". The home page draws one cube for each of its 49,856 bytes.
+`assets/signature.bin` is a real SLH-DSA-SHAKE-256f signature of the word "BLEEP". The wall has 304 × 164 pins, one for each of its 49,856 bytes. Every shape on it is a small shader in `js/wall.js` that returns a height for each pin. To add one, write it there and name it in `js/home.js` or `js/vista.js`. Pins always lie flat behind the words on screen, so text stays readable over any shape.
+
+The wall lowers its resolution on slow devices, holds still when the visitor prefers reduced motion, and falls back to `assets/wall.jpg` without WebGL2. Fonts are Special Gothic and Geist Mono (SIL Open Font License); the 3D runs on three.js (MIT).
