@@ -1,9 +1,9 @@
-<!--{"title":"BLEEP: the blockchain built for the quantum era","desc":"BLEEP is an open-source blockchain with signatures designed to survive quantum computers. See a real one as a wall of 49,856 moving pins, then sign your own.","scripts":["js/home.js"],"styles":["css/wall.css"],"cls":"home"}-->
+<!--{"title":"BLEEP: Quantum Trust Network","desc":"BLEEP is an open-source blockchain with signatures designed to survive quantum computers. See a real one as a wall of 49,856 moving pins, then sign your own.","scripts":["js/home.js"],"styles":["css/wall.css"],"cls":"home"}-->
 <div class="world" aria-hidden="true"><canvas></canvas></div>
 <p class="pin" id="tip" aria-hidden="true"></p>
 
 <section class="ch hero" data-k="0"><div class="in"><div class="txt">
-  <h1>Quantum stops here</h1>
+  <h1>Quantum stops here <span class="sub">Quantum Trust Network</span></h1>
   <p class="lead">BLEEP is a blockchain designed so a quantum computer can’t forge your signature and take what’s yours.</p>
   <div class="acts"><a class="btn" href="haven-app.html">Try the wallet</a><a class="btn btn-2" href="#sign">Sign something</a></div>
   <p class="now" id="now" hidden></p>
@@ -29,14 +29,21 @@
   <div class="acts after" hidden><button class="btn btn-2" id="cut" type="button">Change one byte</button><button class="btn btn-2" id="save" type="button">Save a picture</button></div>
 </div></div></section>
 
-<section class="ch" data-k="5" style="--h:180svh"><div class="in"><div class="txt">
+<section class="ch" id="zk" data-k="5" style="--h:200svh"><div class="in"><div class="txt">
+  <h2>Prove it. Keep the secret</h2>
+  <p class="lead">That’s a zero-knowledge proof. Only someone who knows the secret can open the navy door, so they can always come out on the side you call. After twenty rounds, luck has one chance in a million.</p>
+  <p class="lead">BLEEP puts a STARK proof in every block. STARKs need no secret setup and rest on hashing, like the signatures. For now they prove facts about the block, such as its numbering and counts, not everything in it.</p>
+  <div class="acts"><a class="btn btn-2" href="technology.html#proofs">What the proofs cover</a></div>
+</div></div></section>
+
+<section class="ch" data-k="6" style="--h:180svh"><div class="in"><div class="txt">
   <h2>Send it, then watch it land</h2>
   <p class="lead">Haven is the BLEEP wallet. Make an account, collect free test BLEEP and send some. Your browser signs, the chain checks, and BLEEPscan shows you the block.</p>
   <dl class="live-row" id="live" hidden><div><dt>Latest block</dt><dd id="l-h"></dd></div><div><dt>Blocks a minute</dt><dd id="l-r"></dd></div></dl>
   <div class="acts"><a class="btn" href="haven-app.html">Open Haven</a><a class="btn btn-2" href="bleepscan.html">Open BLEEPscan</a></div>
 </div></div></section>
 
-<section class="ch" data-k="6" style="--h:180svh"><div class="in"><div class="txt">
+<section class="ch" data-k="7" style="--h:180svh"><div class="in"><div class="txt">
   <h2>One bridge, four speeds</h2>
   <p class="lead">BLEEP Connect is how value will cross to Ethereum and beyond. Fast routes rely on money at stake. Slower ones rely on more people checking.</p>
   <ul class="spans"><li><b>Instant</b>Under a second. Prototype</li><li><b>ZK proof</b>10 to 30 seconds. Prototype</li><li><b>Full node</b>Hours. Planned for mainnet</li><li><b>Social</b>7 days. Planned for mainnet</li></ul>
@@ -54,13 +61,13 @@
     <div class="acts"><a class="btn btn-2" href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/ROADMAP.md" rel="noopener">Read the roadmap</a></div>
   </div></section>
   <nav class="ways" aria-label="Where to go next">
-    <a href="technology.html" style="--c:#2F45FF;--f:#fff"><b>Understand it</b><span>How the signatures, blocks and proofs work, and what they cost.</span></a>
-    <a href="developers.html" style="--c:#FFD21A"><b>Build on it</b><span>Run a chain on your laptop and call it over RPC.</span></a>
-    <a href="ecosystem.html" style="--c:#CDBBFF"><b>Check the numbers</b><span>Supply, fees and voting, as the code sets them.</span></a>
+    <a href="technology.html" style="--c:var(--indigo);--f:#fff"><b>Understand it</b><span>How the signatures, blocks and proofs work, and what they cost.</span></a>
+    <a href="developers.html" style="--c:var(--green)"><b>Build on it</b><span>Run a chain on your laptop and call it over RPC.</span></a>
+    <a href="ecosystem.html" style="--c:var(--sky)"><b>Check the numbers</b><span>Supply, fees and voting, as the code sets them.</span></a>
   </nav>
 </div>
 
-<section class="ch last" data-k="7"><div class="in"><div class="txt">
+<section class="ch last" data-k="8"><div class="in"><div class="txt">
   <h2>Now try to break it</h2>
   <p class="lead">The code is open. Run a node, read the source, press on every weak spot you can find, and tell us what gives.</p>
   <div class="acts"><a class="btn" href="developers.html">Run a node</a><a class="btn btn-2" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">Read the code</a></div>
