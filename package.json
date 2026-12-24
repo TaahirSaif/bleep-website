@@ -3,23 +3,28 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
-    "start": "node gateway/server.mjs",
+    "start": "node --disable-warning=ExperimentalWarning gateway/server.mjs",
+    "explorer": "node --disable-warning=ExperimentalWarning explorer/index.mjs",
     "site": "node build.mjs",
     "check": "node build.mjs --check",
     "bundle": "node tools/bundle.mjs",
     "faucet:key": "node tools/faucet-key.mjs",
-    "test": "node --test test/unit.test.mjs",
-    "test:node": "node --test test/node.test.mjs"
+    "test": "node --disable-warning=ExperimentalWarning --test test/unit.test.mjs test/passport.test.mjs test/explorer.test.mjs",
+    "test:node": "node --test test/node.test.mjs",
+    "test:postgres": "node test/postgres.mjs"
   },
   "dependencies": {
     "@noble/hashes": "^2.0.1",
     "@noble/post-quantum": "^0.5.4",
-    "@scure/bip39": "^2.0.1"
+    "@scure/bip39": "^2.0.1",
+    "pg": "^8.23.1",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
-    "esbuild": "^0.25.12"
+    "esbuild": "^0.25.12",
+    "qrcode-generator": "^2.0.4"
   }
 }

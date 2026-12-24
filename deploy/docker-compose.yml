@@ -1,0 +1,66 @@
+# Everything except the BLEEP node, on one Linux server. See docs/DEPLOYMENT.md.
+#   cd deploy && cp .env.example .env    # then fill it in
+#   docker compose up -d --build
+#
+# These containers use the server's own network, so the node can keep listening on 127.0.0.1 only.
+x-app: &app
+  build: { context: .., dockerfile: deploy/Dockerfile }
+  image: bleep-website
+  network_mode: host
+  restart: unless-stopped
+  init: true
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+  depends_on: { db: { condition: service_healthy } }
+x-explorer: &explorer
+  BLEEP_NODE_URL: ${BLEEP_NODE_URL:-http://127.0.0.1:8545}
+  BLEEP_NETWORK_LABEL: ${BLEEP_NETWORK_LABEL:-}
+  BLEEPSCAN_DB: postgres://bleepscan:${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}@127.0.0.1:5432/bleepscan
+  BLEEP_CONNECT_CONTRACT: ${BLEEP_CONNECT_CONTRACT:-}
+  SEPOLIA_RPC_URL: ${SEPOLIA_RPC_URL:-}
+  SEPOLIA_START_BLOCK: ${SEPOLIA_START_BLOCK:-0}
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment: { POSTGRES_USER: bleepscan, POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: bleepscan }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "bleepscan"], interval: 5s, retries: 20 }
+
+  # The site, Haven, BLEEPscan and its API, the faucet. It doesn't index, and it only reads the database.
+  web:
+    <<: *app
+    environment:
+      <<: *explorer
+      HOST: 127.0.0.1
+      PORT: 8080
+      BLEEPSCAN_INDEXER: "0"
+      BLEEP_TRUST_PROXY: "1"
+      BLEEP_ALLOWED_ORIGINS: ${BLEEP_ALLOWED_ORIGINS:-}
+      BLEEP_GATEWAY_ID: ${BLEEP_GATEWAY_ID:-}
+      BLEEP_GATEWAY_PASSWORD: ${BLEEP_GATEWAY_PASSWORD:-}
+      BLEEP_FAUCET_PHRASE: ${BLEEP_FAUCET_PHRASE:-}
+      BLEEP_FAUCET_DRIP: ${BLEEP_FAUCET_DRIP:-10}
+    volumes: ["gateway:/app/gateway/data"]
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/gateway/status').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"], interval: 15s, start_period: 20s }
+
+  # Two workers, so that trouble on one chain can't hold up the other.
+  indexer-bleep:
+    <<: *app
+    environment: *explorer
+    command: ["node", "explorer/index.mjs", "index", "bleep", "interchain"]
+  indexer-sepolia:
+    <<: *app
+    environment: *explorer
+    command: ["node", "explorer/index.mjs", "index", "sepolia"]
+
+  # HTTPS, with certificates it fetches and renews by itself.
+  https:
+    image: caddy:2
+    network_mode: host
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:?Set DOMAIN in deploy/.env} --to 127.0.0.1:8080
+    volumes: ["caddy:/data"]
+
+volumes: { db: {}, gateway: {}, caddy: {} }

@@ -1,6 +1,6 @@
 # bleep-website
 
-The public site for [BLEEP](https://github.com/BleepEcosystem/BLEEP-v1). The pages are plain static files. The Haven wallet and the BLEEPscan explorer also need a BLEEP node, reached through the small gateway in `gateway/`.
+The public site for [BLEEP](https://github.com/BleepEcosystem/BLEEP-v1). The pages are plain static files. The Haven wallet and the BLEEPscan explorer also need a BLEEP node, reached through the small gateway in `gateway/`. BLEEPscan keeps its own index of the chain, built by `explorer/`.
 
 ## Editing
 
@@ -18,9 +18,13 @@ The HTML files in the root are generated, so edit the sources instead.
 | The view that opens each inner page | `js/vista.js`, chosen by `"view"` in the page’s front matter |
 | The Haven wallet | `haven-app.html`, `js/haven.js`, `css/haven.css` (not generated) |
 | BLEEPscan | `src/pages/bleepscan.html`, `js/scan.js`, `css/scan.css` |
+| What Haven may say about a transfer, and on what evidence | `js/passport.js` |
 | Node calls shared by both | `js/net.js` |
 | Keys, addresses, signing, proofs | `src/lib/bleep.js`, then `npm run bundle` |
 | The gateway and faucet | `gateway/` |
+| BLEEPscan’s indexers and API | `explorer/`. The statuses of interchain messages are in `explorer/lifecycle.mjs` |
+
+You need Node 22.13 or newer.
 
 ```bash
 npm install
@@ -28,7 +32,7 @@ npm start            # site and gateway on http://localhost:8080
 npm run site         # rebuild the pages
 npm run check        # fail on stale pages, broken local links or anchors
 npm run bundle       # rebuild js/*.worker.js after a change in src/lib/
-npm test             # keys, amounts, and the gateway against a stand-in node
+npm test             # keys, amounts, the gateway, the explorer and Haven's evidence rules, against stand-in chains
 npm run test:node    # create, fund, send and prove against a running gateway
 ```
 
@@ -48,7 +52,22 @@ The node has no CORS, and `POST /rpc/tx` needs a logged-in session as well as th
 
 The gateway uses the admin key only to register itself as a dapp that can submit transactions, and repeats that when the node restarts. To keep the admin key off the server, register the dapp elsewhere (`POST /rpc/auth/register/dapp`) and set `BLEEP_GATEWAY_ID` and `BLEEP_GATEWAY_PASSWORD`. You then have to register again after each node restart, because nodes keep identities in memory.
 
-### In public
+## BLEEPscan's index
+
+`npm start` also runs the indexers and serves the API at `/api`, with its documentation at `/api/docs`. The index starts from the first block, picks up where it stopped, notices replaced blocks, and lists any the node couldn't supply. It only ever reads from the node.
+
+```bash
+npm run explorer -- index            # indexers alone. Add bleep, sepolia or interchain to pick
+npm run explorer -- api              # the API alone, on port 8090
+npm run explorer -- reset            # empty the index, for example after the chain was started over
+npm run test:postgres                # needs: npm install --no-save embedded-postgres
+```
+
+An interchain message is only `completed` when its delivery was seen succeeding on Sepolia and BLEEP reports it settled. That needs `SEPOLIA_RPC_URL` and `BLEEP_CONNECT_CONTRACT`. Without them BLEEPscan says it can't confirm deliveries.
+
+## In public
+
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has two setups: one Linux server, or AWS. For either:
 
 - Put HTTPS in front of the gateway and set `BLEEP_TRUST_PROXY=true`, so the faucet and rate limits see real visitor addresses. Leave it off if nothing is in front, or visitors can fake them.
 - Keep port 8545 private. The gateway passes on only the read routes listed in `gateway/server.mjs`, plus `POST /rpc/tx`.

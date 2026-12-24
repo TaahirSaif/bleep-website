@@ -1,5 +1,5 @@
 // Holds the wallet keys off the main thread. Keys never leave this worker unencrypted.
-import { newPhrase, normalisePhrase, signTransaction, verifyAccountProof, walletFromPhrase } from './bleep.js';
+import { bytesToHex, newPhrase, normalisePhrase, signTransaction, txPayload, verifyAccountProof, walletFromPhrase } from './bleep.js';
 
 const KDF_ROUNDS = 600_000;
 let wallet = null, phrase = '';
@@ -35,6 +35,8 @@ const jobs = {
     const start = performance.now(), signed = signTransaction(tx, wallet);
     return { id: signed.id, signature: signed.signature, signMs: Math.round(performance.now() - start) };
   },
+  /** Does hashing these details give this ID? */
+  txid({ tx, expect }) { return { ok: bytesToHex(txPayload(tx)) === expect }; },
   proof({ account, proof }) { return verifyAccountProof(account, proof); },
 };
 

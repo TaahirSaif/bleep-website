@@ -1,8 +1,8 @@
 // Talks to a BLEEP node through the gateway. Shared by BLEEPscan and Haven.
 import { API } from './config.js';
-import { bleep, toUnits } from './units.js';
+import { bleep, decimal, toUnits } from './units.js';
 
-export { bleep, toUnits };
+export { bleep, decimal, toUnits };
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -48,11 +48,21 @@ async function call(origin, path, init = {}) {
   const date = Date.parse(response.headers.get('date'));
   if (date) skew = date - Date.now();
   try { data = parse(await response.text()); } catch { throw new ApiError('No BLEEP gateway at this address.'); }
-  if (!response.ok) throw new ApiError(data.error || data.status || `The node answered ${response.status}.`, response.status, data);
+  if (!response.ok) throw new ApiError(data.error?.message || data.error || data.status || `The node answered ${response.status}.`, response.status, data);
   return data;
 }
 export const get = (path) => call(base, path);
 export const post = (path, body) => call(base, path, { method: 'POST', body, ...(body && { headers: { 'content-type': 'application/json' } }) });
+/** Opens the explorer's live feed. `heard` gets each message; `up` is told when the feed starts and stops. */
+export function live(heard, up) {
+  let wait = 1000;
+  (function open() {
+    const socket = new WebSocket(new URL(`${base}/api/live`, location.href).href.replace(/^http/, 'ws'));
+    socket.onopen = () => { wait = 1000; up(true); };
+    socket.onmessage = (e) => heard(JSON.parse(e.data));
+    socket.onclose = () => { up(false); setTimeout(open, wait); wait = Math.min(wait * 2, 30_000); };
+  })();
+}
 /** Unix seconds by the gateway's clock, because the node rejects timestamps more than 30 seconds off. */
 export const chainNow = () => Math.floor((Date.now() + skew) / 1000);
 
@@ -113,4 +123,14 @@ export function createWorker() {
   worker.onmessage = ({ data }) => { const [yes, no] = waiting.get(data.id); waiting.delete(data.id); data.ok ? yes(data.result) : no(new Error(data.error)); };
   worker.onerror = () => { waiting.forEach(([, no]) => no(new Error('The signing code didn’t load. Refresh the page.'))); waiting.clear(); };
   return (job, input = {}) => new Promise((yes, no) => { waiting.set(++id, [yes, no]); worker.postMessage({ job, id, ...input }); });
+}
+
+/** Fetches a balance and its proof from the same block and lets the browser check one against the other. */
+export async function checkBalance(worker, address) {
+  const path = encodeURIComponent(address);
+  for (let i = 0; i < 5; i++) {
+    const [state, proof] = await Promise.all([get(`/rpc/state/${path}`), get(`/rpc/proof/${path}`)]);
+    if (state.state_root === proof.root) return { state, proof, ...(await worker('proof', { account: state, proof })) };
+  }
+  throw new Error('The chain moved while checking.');
 }

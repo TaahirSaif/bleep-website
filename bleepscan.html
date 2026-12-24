@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BLEEPscan: the BLEEP block explorer</title>
-<meta name="description" content="Follow BLEEP blocks as they are finalised, look up transactions and addresses, and check account balances against the chain’s state root.">
+<meta name="description" content="Follow BLEEP blocks as they are finalised, look up transactions and addresses, trace transfers to Ethereum Sepolia, and check balances against the chain’s state root.">
 <link rel="canonical" href="https://bleepecosystem.com/bleepscan.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="BLEEPscan: the BLEEP block explorer">
-<meta property="og:description" content="Follow BLEEP blocks as they are finalised, look up transactions and addresses, and check account balances against the chain’s state root.">
+<meta property="og:description" content="Follow BLEEP blocks as they are finalised, look up transactions and addresses, trace transfers to Ethereum Sepolia, and check balances against the chain’s state root.">
 <meta property="og:url" content="https://bleepecosystem.com/bleepscan.html">
 <meta property="og:image" content="https://bleepecosystem.com/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -38,7 +38,7 @@
     <h1><a href="#/">BLEEPscan</a></h1>
     <form class="scan-find" id="find" role="search">
       <label class="vh" for="q">Search the chain</label>
-      <input id="q" name="q" type="search" placeholder="Block, transaction or address" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="q" name="q" type="search" placeholder="Block, transaction, address or message" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="btn">Search</button>
       <p id="find-note" role="status"></p>
     </form>
@@ -46,15 +46,18 @@
     <dl class="scan-now" id="now">
       <div><dt>Latest block</dt><dd id="n-height">–</dd></div>
       <div><dt>Block time</dt><dd id="n-time">–</dd></div>
-      <div><dt>Waiting transactions</dt><dd id="n-pool">–</dd></div>
+      <div><dt>Transactions</dt><dd id="n-tx">–</dd></div>
+      <div><dt>Waiting</dt><dd id="n-pool">–</dd></div>
+      <div><dt>Validators</dt><dd id="n-val">–</dd></div>
       <div><dt>Supply in circulation</dt><dd id="n-supply">–</dd></div>
     </dl>
   </div>
 </section>
 <div class="wrap scan-main">
-  <nav class="scan-tabs" aria-label="BLEEPscan"><a href="#/">Overview</a><a href="#/blocks">Blocks</a><a href="#/transactions">Transactions</a><a href="#/validators">Validators</a></nav>
+  <nav class="scan-tabs" aria-label="BLEEPscan"><a href="#/">Overview</a><a href="#/blocks">Blocks</a><a href="#/transactions">Transactions</a><a href="#/interchain">Interchain</a><a href="#/validators">Validators</a><a href="#/tokens">Tokens</a><a href="#/contracts">Contracts</a></nav>
   <div id="scan" tabindex="-1"></div>
   <p class="scan-net small" id="net" role="status">Connecting.</p>
+  <p class="scan-foot small" id="docs" hidden><a class="a">Use this data in your own app</a></p>
 </div>
 </main>
 <footer class="foot">

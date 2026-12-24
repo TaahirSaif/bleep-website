@@ -17,6 +17,8 @@ export const config = {
   nodeUrl: (env.BLEEP_NODE_URL || 'http://127.0.0.1:8545').replace(/\/+$/, ''),
   label: env.BLEEP_NETWORK_LABEL || '',
   dataDir: resolve(env.BLEEP_DATA_DIR || 'gateway/data'),
+  explorer: flag(env.BLEEPSCAN, true),
+  indexer: flag(env.BLEEPSCAN, true) && flag(env.BLEEPSCAN_INDEXER, true),
   serveSite: flag(env.BLEEP_SERVE_SITE, true),
   allowedOrigins: (env.BLEEP_ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
   trustProxy: flag(env.BLEEP_TRUST_PROXY, false),
@@ -29,6 +31,7 @@ export const config = {
   },
   faucet: {
     keyFile: env.BLEEP_FAUCET_KEY_FILE || '',
+    phrase: env.BLEEP_FAUCET_PHRASE || '', // instead of the file, for hosts that pass secrets as variables
     drip: BigInt(Math.round(number(env.BLEEP_FAUCET_DRIP, 10) * 1e8)),
     fee: BigInt(number(env.BLEEP_FAUCET_FEE_MICRO, 1000)),
     cooldownSecs: number(env.BLEEP_FAUCET_COOLDOWN_SECS, 86_400),
