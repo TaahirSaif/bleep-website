@@ -1,4 +1,4 @@
-<!--{"title":"Technology: how BLEEP works","desc":"The signatures, key exchange, proofs, consensus and execution engine behind BLEEP, including what each part does not do yet."}-->
+<!--{"title":"Technology: how BLEEP works","desc":"The signatures, key exchange, proofs, consensus and execution engine behind BLEEP, including what each part does not do yet.","view":"chain"}-->
 <header class="wrap page-head">
   <h1>How the chain holds together</h1>
   <p class="lead">Every layer starts from the same assumption: someone will eventually have a quantum computer. This page covers what BLEEP does about that, what it costs, and what isn’t finished.</p>
@@ -51,7 +51,7 @@
       <h2>Two thirds must agree</h2>
       <p class="lead">A block is final once validators holding more than 66.67% of all stake have signed off on it. After that it can’t be reversed. Take some validators offline and see what happens.</p>
       <div class="block quorum" id="quorum">
-        <svg viewBox="-100 -100 200 200" role="group" aria-label="Seven validators with equal stake"><g></g><text class="q-n" y="12" text-anchor="middle" font-size="36" font-weight="600" font-family="Funnel Display" fill="#16104A">7/7</text></svg>
+        <svg viewBox="-100 -100 200 200" role="group" aria-label="Seven validators with equal stake"><g></g><text class="q-n" y="12" text-anchor="middle" font-size="31" font-weight="600" font-family="Special Gothic Wide" fill="#14121C">7/7</text></svg>
         <output aria-live="polite"></output>
       </div>
       <h3>When things go wrong</h3>
@@ -75,6 +75,54 @@
     <section class="doc-sec" id="execution">
       <h2>One router, several engines</h2>
       <p class="lead">You sign an intent that names a result. The router sends it to the right engine, which returns a list of proposed changes. Nothing touches state until validators agree.</p>
+      <div class="intent">
+    <ul class="wants" role="tablist" aria-label="Example intents" aria-orientation="vertical">
+      <li role="presentation"><button role="tab" id="w1" aria-controls="r1" aria-selected="true">Send 40 BLEEP to Amina</button></li>
+      <li role="presentation"><button role="tab" id="w2" aria-controls="r2" aria-selected="false" tabindex="-1">Call a Solidity contract</button></li>
+      <li role="presentation"><button role="tab" id="w3" aria-controls="r3" aria-selected="false" tabindex="-1">Deploy a Rust contract</button></li>
+      <li role="presentation"><button role="tab" id="w4" aria-controls="r4" aria-selected="false" tabindex="-1">Move value to Ethereum</button></li>
+      <li role="presentation"><button role="tab" id="w5" aria-controls="r5" aria-selected="false" tabindex="-1">Check a STARK proof</button></li>
+    </ul>
+    <div>
+      <div class="route" id="r1" role="tabpanel" aria-labelledby="w1"><pre><b>TransferIntent</b> {
+  from:   <i>[u8; 32]</i>,
+  to:     <i>[u8; 32]</i>,
+  amount: <i>u128</i>,
+  memo:   <i>Option&lt;String&gt;</i>,
+}</pre><div class="route-to"><b>Runs natively</b><p>A plain transfer needs no contract, so no bytecode runs. It costs a flat 21,000 gas.</p></div></div>
+      <div class="route" id="r2" role="tabpanel" aria-labelledby="w2" hidden><pre><b>ContractCallIntent</b> {
+  target_vm: <i>TargetVm::Evm</i>,
+  contract:  <i>[u8; 32]</i>,
+  calldata:  <i>Vec&lt;u8&gt;</i>,
+  gas_limit: <i>u64</i>,
+  value:     <i>u128</i>,
+  hints:     <i>HashMap&lt;String, String&gt;</i>,
+}</pre><div class="route-to"><b>Runs on revm</b><p>An Ethereum-compatible engine with Ethereum’s gas rules, so existing Solidity behaves as you expect.</p></div></div>
+      <div class="route" id="r3" role="tabpanel" aria-labelledby="w3" hidden><pre><b>DeployIntent</b> {
+  target_vm: <i>TargetVm::Wasm</i>,
+  bytecode:  <i>Vec&lt;u8&gt;</i>,
+  init_args: <i>Vec&lt;u8&gt;</i>,
+  gas_limit: <i>u64</i>,
+  salt:      <i>Option&lt;[u8; 32]&gt;</i>,
+  abi:       <i>Option&lt;String&gt;</i>,
+}</pre><div class="route-to"><b>Runs on Wasmer</b><p>Rust compiles to WebAssembly, then runs through Cranelift with a fuel limit you set.</p></div></div>
+      <div class="route" id="r4" role="tabpanel" aria-labelledby="w4" hidden><pre><b>CrossChainIntent</b> {
+  destination_chain: <i>ChainId</i>,
+  contract:          <i>Vec&lt;u8&gt;</i>,
+  calldata:          <i>Vec&lt;u8&gt;</i>,
+  bridge_value:      <i>u128</i>,
+  relay_fee:         <i>u128</i>,
+  require_zk_proof:  <i>bool</i>,
+  <i>// plus gas limits for both chains</i>
+}</pre><div class="route-to"><b>Goes to BLEEP Connect</b><p>Executors bid to fill the order and post a bond. If the winner misses the deadline, it loses part of that bond.</p></div></div>
+      <div class="route" id="r5" role="tabpanel" aria-labelledby="w5" hidden><pre><b>ZkVerifyIntent</b> {
+  proof_bytes:      <i>Vec&lt;u8&gt;</i>,
+  public_inputs:    <i>Vec&lt;Vec&lt;u8&gt;&gt;</i>,
+  vk_id:            <i>String</i>,
+  post_verify_wasm: <i>Option&lt;Vec&lt;u8&gt;&gt;</i>,
+}</pre><div class="route-to"><b>Runs on the proof engine</b><p>Checks a Winterfell STARK and can run a follow-up contract only if the proof holds.</p></div></div>
+    </div>
+  </div>
       <div class="block tbl wide"><table>
         <thead><tr><th>Engine</th><th>Handles</th><th>Metering</th></tr></thead>
         <tbody>

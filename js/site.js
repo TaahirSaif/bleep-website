@@ -3,11 +3,10 @@ const root = document.documentElement;
 
 // header
 const top = $('.top'), burger = $('.burger');
-const navy = $$('.navy:not(.navy .navy), .foot'), story = $('.story');
-export const stick = () => {
-  const at = top.offsetHeight / 2, over = (el) => { const r = el.getBoundingClientRect(); return r.top <= at && r.bottom > at; };
-  top.classList.toggle('stuck', scrollY > 8);
-  top.classList.toggle('dark', navy.some(over) || !!story && over(story) && +story.style.getPropertyValue('--dark') > .5);
+const vista = $('.vista'), home = $('.home main'), plain = $('.plain');
+const stick = () => {
+  const h = top.offsetHeight, end = (e) => e.getBoundingClientRect();
+  top.classList.toggle('solid', home ? end(home).bottom < h || (end(plain).top < h && end(plain).bottom > h / 2) : !vista || end(vista).bottom < h * 1.2);
 };
 addEventListener('scroll', stick, { passive: true }); stick();
 const menu = (open) => { root.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); burger.textContent = open ? 'Close' : 'Menu'; };
@@ -49,7 +48,7 @@ if (toc) {
 // technology: the quorum model
 const q = $('#quorum');
 if (q) {
-  const N = 7, off = new Set(), g = $('g', q), out = $('output', q), cols = ['#5CE52A', '#60CE6E', '#6AC4A8', '#70BEDE', '#5E92E8', '#546FE4', '#464AE2'];
+  const N = 7, off = new Set(), g = $('g', q), out = $('output', q), cols = ['#2F45FF', '#7C8BFF', '#4CC3F2', '#7BEA3C', '#FFD21A', '#FF5A1F', '#CDBBFF'];
   const pt = (a, r) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
   for (let i = 0; i < N; i++) {
     const a = (i / N - .25) * 2 * Math.PI + .035, b = ((i + 1) / N - .25) * 2 * Math.PI - .035;
@@ -87,3 +86,7 @@ if (rf) {
   const rows = $$('.rpc tbody tr'), none = $('#rpc-none');
   rf.addEventListener('input', () => { const v = rf.value.trim().toLowerCase(); let n = 0; rows.forEach((r) => { r.hidden = !r.textContent.toLowerCase().includes(v); n += !r.hidden; }); none.hidden = n > 0; });
 }
+
+// technology: one router, several engines
+const wants = $('.wants');
+if (wants) tabs(wants, (b) => $$('.route').forEach((r) => { r.hidden = r.id !== b.getAttribute('aria-controls'); }));

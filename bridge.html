@@ -12,30 +12,31 @@
 <meta property="og:url" content="https://bleepecosystem.com/bridge.html">
 <meta property="og:image" content="https://bleepecosystem.com/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F5F7FC">
+<meta name="theme-color" content="#2F45FF">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preload" href="assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/special-gothic-wide.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/wall.css">
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="js/site.js"></script>
-
+<script type="module" src="js/vista.js"></script>
 </head>
 <body class="">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="./" aria-label="BLEEP home"><img src="assets/mark.svg" width="18" height="32" alt="">BLEEP</a>
-    <nav class="nav" id="nav" aria-label="Main"><a href="technology.html">Technology</a><a href="bridge.html" aria-current="page">Bridge</a><a href="ecosystem.html">Economics</a><a href="developers.html">Developers</a><a href="blog.html">Research</a><a href="superapp.html">Haven</a><a href="bleepscan.html">BLEEPscan</a><a class="nav-gh" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">GitHub</a></nav>
-    <a class="btn btn-s" href="developers.html">Run a node</a>
+    <a class="brand" href="./" aria-label="BLEEP home"><i class="mark"></i>BLEEP</a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="technology.html">Technology</a><a href="bridge.html" aria-current="page">Bridge</a><a href="ecosystem.html">Economics</a><a href="developers.html">Developers</a><a href="blog.html">Research</a><a href="bleepscan.html">BLEEPscan</a><a class="nav-gh" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">GitHub</a></nav>
+    <a class="btn btn-s" href="haven-app.html">Open Haven</a>
     <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
 <main id="main">
-<header class="wrap page-head">
+<section class="vista" data-view="bridge"><canvas aria-hidden="true"></canvas><header class="wrap page-head">
   <h1>Four ways across</h1>
   <p class="lead">No bridge is both instant and certain. BLEEP Connect gives you four routes and says what you’re trusting on each.</p>
-</header>
+</header></section>
 <section class="navy sec"><div class="wrap">
   <h2 style="max-width:12em">From a fifth of a second to a week</h2>
   <p class="lead" style="margin:24px 0 72px">The bar shows how long each route is designed to take, on a scale where every step is much longer than the last.</p>
@@ -68,7 +69,7 @@
     </tbody></table></div>
   <div class="note" style="margin-top:40px"><b>Don’t send real funds.</b> BLEEP Connect is testnet code without an outside audit, and no address has been published for the production Sepolia contract. Be suspicious of any address you’re sent.</div>
 </div></section>
-<section class="navy sec"><div class="wrap duo" style="align-items:start">
+<section class="leafy sec"><div class="wrap duo" style="align-items:start">
   <h2>Five networks have adapters</h2>
   <div><p class="lead">The code includes adapters for Ethereum, BNB Chain, Solana, Cosmos and Polkadot. Sepolia is the only target being worked on today. The rest follow after mainnet and a governance vote.</p>
     <div class="acts" style="margin-top:34px"><a class="btn" href="https://github.com/BleepEcosystem/BLEEP-v1/tree/main/crates/bleep-interop" rel="noopener">Read the bridge code</a><a class="btn btn-2" href="developers.html#rpc">Bridge endpoints</a></div></div>

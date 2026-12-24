@@ -12,30 +12,31 @@
 <meta property="og:url" content="https://bleepecosystem.com/blog.html">
 <meta property="og:image" content="https://bleepecosystem.com/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F5F7FC">
+<meta name="theme-color" content="#2F45FF">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preload" href="assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/special-gothic-wide.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/wall.css">
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="js/site.js"></script>
-
+<script type="module" src="js/vista.js"></script>
 </head>
 <body class="">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="./" aria-label="BLEEP home"><img src="assets/mark.svg" width="18" height="32" alt="">BLEEP</a>
-    <nav class="nav" id="nav" aria-label="Main"><a href="technology.html">Technology</a><a href="bridge.html">Bridge</a><a href="ecosystem.html">Economics</a><a href="developers.html">Developers</a><a href="blog.html" aria-current="page">Research</a><a href="superapp.html">Haven</a><a href="bleepscan.html">BLEEPscan</a><a class="nav-gh" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">GitHub</a></nav>
-    <a class="btn btn-s" href="developers.html">Run a node</a>
+    <a class="brand" href="./" aria-label="BLEEP home"><i class="mark"></i>BLEEP</a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="technology.html">Technology</a><a href="bridge.html">Bridge</a><a href="ecosystem.html">Economics</a><a href="developers.html">Developers</a><a href="blog.html" aria-current="page">Research</a><a href="bleepscan.html">BLEEPscan</a><a class="nav-gh" href="https://github.com/BleepEcosystem/BLEEP-v1" rel="noopener">GitHub</a></nav>
+    <a class="btn btn-s" href="haven-app.html">Open Haven</a>
     <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
 <main id="main">
-<header class="wrap page-head">
+<section class="vista" data-view="book"><canvas aria-hidden="true"></canvas><header class="wrap page-head">
   <h1>Working notes, in the open</h1>
   <p class="lead">Papers, measurements and the problems nobody here has solved yet. Everything lives in the repository, next to the code it describes.</p>
-</header>
+</header></section>
 <section class="wrap" style="padding-bottom:var(--sec)">
   <ul class="rows">
     <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/WHITEPAPER.md" rel="noopener"><b>Whitepaper</b><span>The full protocol: cryptography, consensus, execution, bridge, economics and limits.</span></a></li>
@@ -46,7 +47,7 @@
     <li><a href="https://github.com/BleepEcosystem/BLEEP-v1/blob/main/ROADMAP.md" rel="noopener"><b>Roadmap</b><span>Nine phases, with the conditions for passing each one.</span></a></li>
   </ul>
 </section>
-<section class="navy sec" id="open"><div class="wrap">
+<section class="dawn sec" id="open"><div class="wrap">
   <div class="duo"><h2>Problems we’d like help with</h2><p class="lead">Each of these is unsolved. If you work on one, open an issue or write to the team.</p></div>
   <ul class="qs">
     <li><h3>Can hash-based signatures be combined?</h3><p>With 21 validators, votes alone come to about 1 MB a block. Merging them without losing post-quantum security would change what’s possible.</p></li>
