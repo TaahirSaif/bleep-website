@@ -67,7 +67,7 @@ An interchain message is only `completed` when its delivery was seen succeeding 
 
 ## In public
 
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has two setups: one Linux server, or AWS. For either:
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) shows how to put it on a single Oracle Cloud VM, or any other Linux server. For either:
 
 - Put HTTPS in front of the gateway and set `BLEEP_TRUST_PROXY=true`, so the faucet and rate limits see real visitor addresses. Leave it off if nothing is in front, or visitors can fake them.
 - Keep port 8545 private. The gateway passes on only the read routes listed in `gateway/server.mjs`, plus `POST /rpc/tx`.
