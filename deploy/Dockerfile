@@ -3,9 +3,6 @@
 FROM node:22-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production
-# Lets the indexers check the certificate of an Amazon RDS database.
-ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/rds.pem
-ENV NODE_EXTRA_CA_CERTS=/etc/ssl/rds.pem
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 COPY . .

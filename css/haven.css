@@ -74,7 +74,7 @@ dialog .acts{flex-wrap:nowrap}dialog .btn{flex:1}
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .rail{order:2;padding:8px;flex-direction:row}.rail .brand,.tip{display:none}
   .rail nav{display:flex;flex:1;gap:0;justify-content:space-between}
-  .rail nav a{padding:11px 9px;font-size:14.5px;flex:1 1 auto;text-align:center}
+  .rail nav a{padding:10px 5px;font-size:13.5px;flex:1 1 auto;text-align:center;white-space:nowrap}
   .words{grid-template-columns:repeat(2,minmax(0,1fr))}.small-words{grid-template-columns:repeat(2,minmax(0,1fr))}
   .two{grid-template-columns:minmax(0,1fr)}
 }
@@ -111,3 +111,7 @@ h1+.pick{margin-top:22px;margin-bottom:14px}
 .trail .s-waiting b{color:var(--ink-2);font-weight:500}
 dialog .qr{display:block;width:min(240px,64vw);margin:0 auto 18px;border-radius:16px}
 dialog code.full{display:block;overflow-wrap:anywhere;color:var(--ink);font-size:16px;margin-bottom:12px;user-select:all}
+#view .set h3{font-size:21px;margin-bottom:8px}
+#view .set h3 small{font-weight:400;font-size:15px;color:var(--ink-2)}
+#c-from{margin-top:16px}
+#c-list+.acts{margin-top:20px}

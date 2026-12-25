@@ -23,6 +23,7 @@ The HTML files in the root are generated, so edit the sources instead.
 | Keys, addresses, signing, proofs | `src/lib/bleep.js`, then `npm run bundle` |
 | The gateway and faucet | `gateway/` |
 | BLEEPscan’s indexers and API | `explorer/`. The statuses of interchain messages are in `explorer/lifecycle.mjs` |
+| BLEEP Connect in BLEEPscan and Haven | `js/connect.js`. One set of facts (routes, networks, executor tiers) that both render, so they can’t disagree |
 
 You need Node 22.13 or newer.
 
@@ -67,7 +68,7 @@ An interchain message is only `completed` when its delivery was seen succeeding 
 
 ## In public
 
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has two setups: one Linux server, or AWS. For either:
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) shows how to put it on a single Oracle Cloud VM, or any other Linux server. For either:
 
 - Put HTTPS in front of the gateway and set `BLEEP_TRUST_PROXY=true`, so the faucet and rate limits see real visitor addresses. Leave it off if nothing is in front, or visitors can fake them.
 - Keep port 8545 private. The gateway passes on only the read routes listed in `gateway/server.mjs`, plus `POST /rpc/tx`.
