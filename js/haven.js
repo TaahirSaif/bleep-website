@@ -1,6 +1,7 @@
 // Haven: a BLEEP wallet. Keys live in js/wallet.worker.js. Balances and sending go to the node, history comes from BLEEPscan's index.
 import { $, ADDRESS, ApiError, HASH, ago, bleep, chainNow, checkBalance, connection, copy, createWorker, esc, get, keyed, net, num, onNet, post, short, start, store, toUnits, when } from './net.js';
 import { EXPIRES, isRefusal, label, open as unresolved, passport } from './passport.js';
+import { CAPABILITIES, CHAINS, FUTURE_CHAINS, MESSAGE_LABELS, ROUTES } from './connect.js';
 
 const view = $('#view'), worker = createWorker();
 const VAULT = 'haven.vault', SENT = 'haven.sent', WATCH = 'haven.watch', CURRENT = 'haven.current', BACKUP = 'haven.backup', IDLE_MS = 15 * 60_000, MAX_U64 = 2n ** 64n - 1n;
@@ -10,7 +11,7 @@ const later = (ms) => new Promise((r) => setTimeout(r, ms));
 const s = {
   vault: store.get(VAULT), open: false, // open: the worker holds the unlocked key
   watch: store.get(WATCH) || [], current: store.get(CURRENT), // watched addresses, and the one on screen
-  account: null, accountAt: 0, history: null, faucet: null, fee: 1000n, setup: null, signMs: store.get('haven.signMs') || 5000,
+  account: null, accountAt: 0, history: null, faucet: null, connect: null, connectError: false, fee: 1000n, setup: null, signMs: store.get('haven.signMs') || 5000,
   sent: store.get(SENT) || [], // every transfer signed on this device, saved before it is sent so that nothing is lost if the connection drops
 };
 const saveSent = () => { const waiting = s.sent.filter(unresolved); s.sent = s.sent.filter((t, i) => i < 100 || waiting.includes(t)); store.set(SENT, s.sent); };
@@ -70,6 +71,23 @@ const views = {
   faucet: () => `<h1>Test faucet</h1><p class="lead">Free BLEEP for trying things out. It’s a normal signed transfer, so you can follow it into a block like any other.</p>
     <div class="two"><div class="pane"><p class="drip"><b id="f-drip">–</b> test BLEEP</p><p id="f-note" role="status"></p><button class="btn" id="f-go" data-do="drip" disabled>Send it to my wallet</button></div>
     <div class="col"><h2>About this faucet</h2><dl class="kv" id="f-kv"></dl></div></div>`,
+  connect: () => `<h1>BLEEP Connect</h1><p class="lead">Move BLEEP to other blockchains — and back — with no permanently privileged bridge operator. Four routes trade speed against certainty, and each one says what you are trusting.</p>
+    <p class="warn" id="c-note" role="status">Sending across chains isn’t switched on in Haven yet. This page shows what BLEEP Connect can do, and what is moving on the network right now.</p>
+    <div class="two"><div class="pane"><h2>Bridge</h2>
+      ${field('From', 'value="BLEEP — this wallet" disabled')}
+      <label class="f">To<select disabled><option>Ethereum Sepolia (testnet prototype)</option>${CHAINS.filter((c) => c.status === 'soon').map((c) => `<option>${esc(c.name)} — coming soon</option>`).join('')}<option>${FUTURE_CHAINS.join(' · ')} — coming soon</option></select><small>Every other network is coming soon. Each joins the list when its deliveries can be checked here.</small></label>
+      ${field('Amount in BLEEP', 'name="amt" inputmode="decimal" disabled placeholder="0"')}
+      <button class="btn" disabled>Coming soon in Haven</button>
+      <p class="small gap">Haven switches this on only when a transfer can carry the same evidence trail as a BLEEP one: escrow locked, delivery seen on the other chain, proof state — each step labelled with who reported it.</p></div>
+    <div class="col"><h2>On the network now</h2><ul id="c-list"></ul><p id="c-none" class="small" hidden></p><p id="c-from" class="small" role="status"></p>
+      <div class="acts"><a class="btn btn-2 btn-s" href="${scan('interchain')}" target="bleepscan">All transfers</a><a class="btn btn-2 btn-s" href="${scan('connect')}" target="bleepscan">How BLEEP Connect works</a></div></div></div>
+    <h2 class="next">Four routes</h2>
+    ${ROUTES.map((r) => `<div class="set"><h3>${esc(r.name)} <small>${esc(r.kind)} · ${esc(r.time)}</small></h3><p>${esc(r.detail)}</p><p>You trust ${esc(r.trust)}. <b>${esc(r.status)}.</b></p></div>`).join('')}
+    <h2 class="next">Networks</h2>
+    <dl class="kv">${CHAINS.map((c) => `<div><dt>${esc(c.name)}</dt><dd>${esc(c.statusText)}</dd></div>`).join('')}<div><dt>${FUTURE_CHAINS.map(esc).join(' · ')}</dt><dd>Coming soon</dd></div></dl>
+    <p class="small gap">Sepolia is the only destination with a delivery contract BLEEPscan reads today. An adapter in the code is not a live bridge — each network stays “coming soon” until its deliveries can be checked the same way.</p>
+    <h2 class="next">Under the hood</h2>
+    ${CAPABILITIES.map(([t, x]) => `<div class="set"><p><b>${esc(t)}.</b> ${esc(x)}</p></div>`).join('')}`,
   explorer: () => `<div class="col-h"><h1>Live chain</h1><a class="a" href="${scan('')}" target="bleepscan">Open BLEEPscan</a></div>
     <div class="two"><div class="col"><h2>Transactions</h2><ul id="x-t"></ul><p id="x-none" class="small" hidden>No transactions yet.</p></div><div class="col"><h2>Blocks</h2><ul id="x-b"></ul></div></div>`,
   settings: () => `<h1>Settings</h1><div class="two">
@@ -93,7 +111,7 @@ function render() {
   document.querySelectorAll('.rail nav a').forEach((a) => (a.hash === `#${r === 'tx' ? 'activity' : r}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const own = r === 'wallet' || r === 'activity'; // these need an account that isn't locked
   shown = s.setup && own ? s.setup.step : own && !a ? 'start' : own && !a.watch && !s.open ? 'locked' : r === 'wallet' && a.watch ? 'watched' : r;
-  document.title = `${{ activity: 'Activity', tx: 'Transaction', faucet: 'Faucet', explorer: 'Explorer', settings: 'Settings' }[r] ?? 'Wallet'} | Haven`;
+  document.title = `${{ activity: 'Activity', tx: 'Transaction', faucet: 'Faucet', connect: 'BLEEP Connect', explorer: 'Explorer', settings: 'Settings' }[r] ?? 'Wallet'} | Haven`;
   view.innerHTML = (setup[shown] || views[shown] || locked)();
   paint();
 }
@@ -101,6 +119,8 @@ const text = (sel, value) => { const e = $(sel); if (e && e.textContent !== valu
 const fail = (form, message) => { const e = $('.err', form); if (e) e.textContent = message; };
 const kv = (sel, rows) => { const e = $(sel), html = rows.filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join(''); if (e && e.dataset.v !== html) { e.innerHTML = html; e.dataset.v = html; } };
 
+const cName = (c) => ({ bleep: 'BLEEP', ethereum: 'Ethereum Sepolia' })[c] ?? c;
+const cRow = (m) => `<li class="li"><a href="${scan(`interchain/${m.id}`)}" target="bleepscan">${bleep(m.amount)} BLEEP to ${esc(cName(m.destination.chain))}<small>From ${esc(cName(m.source.chain ?? 'bleep'))}, ${when(m.first_seen_at)}</small></a><b class="${m.status === 'completed' ? 'you' : ['failed', 'expired', 'refunded'].includes(m.status) ? 'gone' : ''}">${esc(MESSAGE_LABELS[m.status] ?? m.status)}</b></li>`;
 const entry = (own) => (t) => { const out = t.sender === own, other = out ? t.receiver : t.sender, who = other === s.faucet?.address ? 'the faucet' : short(other, 10, 6);
   return `<li class="li"><a href="#tx/${t.hash}">${out ? 'To' : 'From'} ${who}<small>${t.local ? label(t) : `Block ${num(t.block_height)}, ${when(t.timestamp)}`}</small></a><b class="${t.refused || t.lost_at ? 'gone' : ''}">${out ? '−' : '+'}${bleep(t.amount)}</b></li>`; };
 const localRow = (t) => ({ ...t, hash: t.id, local: true }), rowKey = (t) => t.hash + (t.local ? label(t) : '');
@@ -151,6 +171,16 @@ function paint() {
     keyed($('#x-b'), s.chain.blocks, (b) => b.hash, (b) => `<li class="li"><a href="${scan(`block/${b.height}`)}" target="bleepscan">${num(b.height)}<small>${when(b.timestamp)}</small></a><b class="${b.tx_count ? 'you' : 'quiet'}">${b.tx_count ? `${b.tx_count} transaction${b.tx_count > 1 ? 's' : ''}` : 'Empty'}</b></li>`);
     $('#x-none').hidden = s.chain.transactions.length > 0;
   }
+  if (shown === 'connect') {
+    const c = s.connect;
+    keyed($('#c-list'), c?.messages ?? [], (m) => m.id + m.status, cRow);
+    const none = $('#c-none');
+    none.hidden = Boolean(c?.messages?.length);
+    if (!none.hidden) text('#c-none', s.connectError && !c ? 'BLEEPscan isn’t answering, so recent transfers can’t be shown.' : 'No transfers have gone through BLEEP Connect on this chain yet.');
+    text('#c-from', c ? `${num(c.total)} transfer${c.total === 1 ? '' : 's'} followed · ${num(c.completed)} completed. From BLEEPscan.` : '');
+    const note = $('#c-note');
+    if (note && c && c.watched === false && !note.dataset.watched) { note.dataset.watched = '1'; note.textContent += ' BLEEPscan isn’t watching Sepolia deliveries yet, so it can say only what BLEEP reported.'; }
+  }
   if (shown === 'settings') {
     const x = s.index, off = net.online === false;
     kv('#n-kv', [h && ['Chain', esc(h.chain_id)], net.gateway?.label && ['Connected to', esc(net.gateway.label)], ['Kind', 'Test network'],
@@ -178,6 +208,11 @@ async function refresh() {
     if (activeRoute === 'tx') jobs.push(inspect());
     if (activeRoute !== 'explorer') jobs.push(get(`/faucet/status${own ? `?address=${own}` : ''}`).then((v) => { s.faucet = v; s.faucetError = ''; }, (e) => { s.faucetError = e.status ? 'This network has no faucet.' : 'Not connected to a node.'; }));
     if (activeRoute === 'explorer') jobs.push(Promise.all([get('/rpc/explorer/transactions?limit=12'), get('/rpc/explorer/blocks?limit=12')]).then(([t, b]) => { s.chain = { ...t, ...b }; }));
+    if (activeRoute === 'connect') jobs.push((async () => {
+      const [m, st, nw] = await Promise.allSettled([get('/api/interchain?limit=5'), get('/api/stats'), get('/api/network')]).then((rs) => rs.map((r) => (r.status === 'fulfilled' ? r.value : null)));
+      if (m) s.connect = { messages: m.data, total: st?.data?.interchain?.total ?? m.data.length, completed: st?.data?.interchain?.by_status?.completed ?? 0, watched: nw?.data?.sepolia?.watched ?? false };
+      s.connectError = !m;
+    })());
     await Promise.all(jobs);
     await settle();
     if (net.online) s.refreshedAt = chainNow();

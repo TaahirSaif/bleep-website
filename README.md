@@ -23,6 +23,7 @@ The HTML files in the root are generated, so edit the sources instead.
 | Keys, addresses, signing, proofs | `src/lib/bleep.js`, then `npm run bundle` |
 | The gateway and faucet | `gateway/` |
 | BLEEPscan’s indexers and API | `explorer/`. The statuses of interchain messages are in `explorer/lifecycle.mjs` |
+| BLEEP Connect in BLEEPscan and Haven | `js/connect.js`. One set of facts (routes, networks, executor tiers) that both render, so they can’t disagree |
 
 You need Node 22.13 or newer.
 

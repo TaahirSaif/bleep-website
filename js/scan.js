@@ -1,5 +1,6 @@
 // BLEEPscan. Pages read the explorer's index (/api/*, see explorer/). Only the balance check asks the node directly.
 import { $, ADDRESS, HASH, ago, bleep, checkBalance, connection, copy, createWorker, decimal, esc, get, keyed, live, num, short, when } from './net.js';
+import { CAPABILITIES, CHAINS, ECONOMICS, ENDPOINTS, EXECUTOR_TIERS, FUTURE_CHAINS, ROUTES } from './connect.js';
 
 const view = $('#scan'), PULSE = 90, PAGE = 25;
 const api = (path) => get(`/api/${path}`), found = (p) => p.catch((e) => { if (e.status === 404) return null; throw e; });
@@ -28,6 +29,7 @@ const copyable = (s) => `${mono(s)} <button class="link" data-copy="${esc(s)}">C
 const list = (id) => `<ul class="scan-list" id="${id}"></ul>`;
 const none = (title, text) => `<h2>${title}</h2><p class="lead">${text}</p>`;
 const pick = (label, at, options) => `<div class="scan-pick" role="group" aria-label="${label}">${options.map(([to, text, on]) => `<a href="#/${at}${to}"${on ? ' aria-current="true"' : ''}>${text}</a>`).join('')}</div>`;
+const chip = (status, text) => `<span class="cx-chip ${status}">${esc(text)}</span>`;
 
 /** A list with an "Older" link. Only the newest page keeps updating. */
 async function paged({ alive, path, at, cursor, row, key, head, empty }) {
@@ -46,7 +48,7 @@ const unwatched = 'This BLEEPscan isn’t watching Ethereum Sepolia yet, so it c
 const pages = {
   async home(_, alive) {
     view.innerHTML = `<div class="scan-two"><section><div class="scan-h"><h2>Blocks</h2><a class="a" href="#/blocks">All blocks</a></div>${list('l-b')}</section><section><div class="scan-h"><h2>Transactions</h2><a class="a" href="#/transactions">All transactions</a></div>${list('l-t')}<p id="no-t" class="small" hidden>${noTransfers}</p></section></div>
-      <section class="scan-below"><div class="scan-h"><h2>Interchain</h2><a class="a" href="#/interchain">All messages</a></div>${list('l-m')}<p id="no-m" hidden></p></section>`;
+      <section class="scan-below"><div class="scan-h"><h2>Interchain</h2><span class="cx-links"><a class="a" href="#/interchain">All messages</a><a class="a" href="#/connect">About BLEEP Connect</a></span></div>${list('l-m')}<p id="no-m" hidden></p></section>`;
     const run = async () => {
       const [b, t, m] = await Promise.all([api('blocks?limit=10'), api('transactions?limit=8'), api('interchain?limit=5')]);
       if (!alive()) return;
@@ -150,6 +152,41 @@ const pages = {
     if (!alive()) return;
     return paged({ alive, cursor, path: `interchain${status ? `?status=${status}` : ''}`, at: `interchain${status ? `/${status}` : ''}`, row: msgRow, key: (m) => m.id + m.status, empty: status ? 'No messages with that status.' : 'No transfers have gone through BLEEP Connect on this chain yet.',
       head: `<h2>Interchain</h2><p class="lead">Transfers between BLEEP and Ethereum Sepolia. One counts as completed only when BLEEP reports it settled and BLEEPscan has seen the delivery succeed on Sepolia itself.</p>${n.watched ? '' : `<p class="scan-warn">${unwatched}</p>`}${pick('Status', 'interchain', [['', 'All', !status], ...Object.entries(SAID).filter(([k]) => ['pending', 'confirmed', 'verified', 'relayed', 'completed', 'failed', 'expired', 'refunded'].includes(k)).map(([k]) => [`/${k}`, k[0].toUpperCase() + k.slice(1), status === k])])}` });
+  },
+  async connect(_, alive) {
+    const settled = (p) => p.then((v) => v, () => null);
+    const run = async () => {
+      const [n, st, pend, msgs] = await Promise.all([settled(api('network')), settled(api('stats')), settled(get('/rpc/connect/intents/pending')), settled(api('interchain?limit=5'))]);
+      if (!alive()) return;
+      const sep = n?.data?.sepolia ?? {}, counts = st?.data?.interchain, waiting = pend ? pend.count ?? pend.intents?.length ?? null : null;
+      const card = (head, body, foot = '') => `<article class="cx-card">${head}<p>${body}</p>${foot}</article>`;
+      const cardHead = (title, status, text) => `<div class="cx-card-h"><h4>${esc(title)}</h4>${chip(status, text)}</div>`;
+      const html = `<h2>BLEEP Connect</h2><p class="lead">BLEEP Connect moves value between BLEEP and other blockchains with no permanently privileged operator and no trusted multisig. Four routes trade speed against certainty. This page shows what each can do, which networks are coming soon, and the transfers BLEEPscan has actually seen.</p>
+        <p class="scan-warn">Testnet prototype. BLEEP Connect is unaudited testnet code, and no production Sepolia contract address is published here — be suspicious of any address you’re sent.</p>
+        ${facts([['Ethereum Sepolia', sep.watched ? `Deliveries being read${sep.block != null ? `, up to block ${num(sep.block)}` : ''}` : 'Not being read yet — the contract address isn’t set'],
+          ['Transfers followed here', counts ? `${num(counts.total)} in all · ${num(counts.by_status?.completed ?? 0)} completed` : 'Not known'],
+          ['Waiting for an executor', waiting === null ? 'Not reported by the node' : `${num(waiting)} right now`],
+          ['Protocol fee', '0.1% of the transfer'], ['Missed deadline', '30% of the executor’s bond is slashed']])}
+        <h3>Four routes across</h3>
+        <div class="cx-grid">${ROUTES.map((r) => card(cardHead(r.name, r.status.startsWith('Prototype') ? 'live' : 'soon', r.status) + `<p class="cx-sub">${esc(r.kind)} · ${esc(r.time)}</p>`, `${esc(r.detail)}</p><p class="cx-trust"><b>You trust</b> ${esc(r.trust)}.`)).join('')}</div>
+        <h3>Networks</h3>
+        <div class="cx-grid">${CHAINS.map((c) => card(cardHead(c.name, c.status, c.statusText), esc(c.note), `<p class="cx-meta">Finality ${esc(c.finality)} · ${c.decimals} decimals</p>`)).join('')}
+          ${card(cardHead(FUTURE_CHAINS.join(' · '), 'soon', 'Coming soon'), 'Named in the protocol’s chain types, with no adapter written yet. Each arrives the same way: an adapter, a delivery contract to read, and a watcher here.')}</div>
+        <p class="small" style="margin-top:18px">An adapter in the code is not a live bridge. Only Ethereum Sepolia has deliveries BLEEPscan can read and check today, so every other network stays “coming soon” until it has the same.</p>
+        <h3>Recent transfers</h3>
+        ${msgs === null ? '<p>BLEEPscan’s index isn’t answering right now.</p>' : msgs.data.length ? `<ul class="scan-list">${msgs.data.map(msgRow).join('')}</ul><div class="acts"><a class="btn btn-2" href="#/interchain">All transfers</a></div>` : '<p>No transfers have gone through BLEEP Connect on this chain yet.</p>'}
+        <h3>How executors earn it</h3>
+        <p class="lead">Someone else fronts the money on the destination chain, then gets paid back on BLEEP. The bond keeps them honest, and the bond they must post shrinks as their record grows.</p>
+        <div class="tbl wide"><table><thead><tr><th>Tier</th><th>Bond posted</th><th>Coded cap</th><th>Successful transfers first</th><th>Failure limit</th></tr></thead><tbody>${EXECUTOR_TIERS.map((t) => `<tr><th>${esc(t.name)}</th><td class="n">${esc(t.bond)}</td><td class="n">${esc(t.cap)}</td><td class="n">${esc(t.successes)}</td><td class="n">${esc(t.failure)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="small">Caps are the protocol’s own dollar equivalents. The auction runs ${ECONOMICS.auctionSecs} seconds, the winner has ${ECONOMICS.timeoutSecs} seconds to deliver, intents expire after ${ECONOMICS.intentExpirySecs / 60} minutes, and no executor stakes less than ${esc(ECONOMICS.minStake)}.</p>
+        <h3>Under the hood</h3>
+        ${facts(CAPABILITIES.map(([t, x]) => [t, esc(x)]))}
+        <h3>For developers</h3>
+        ${facts(ENDPOINTS.map(([m, p, d]) => [`<span class="mono">${m}</span>`, `<span class="mono">${esc(p)}</span> ${esc(d)}`]))}
+        <p class="small">Submitting needs a logged-in session and an escrow proof. The full endpoint list is on the <a class="a" href="developers.html#rpc">developers page</a>, and the source is the <a class="a" href="https://github.com/BleepEcosystem/BLEEP-v1/tree/main/crates/bleep-interop" target="_blank" rel="noopener">bleep-interop crate</a>.</p>`;
+      if (run.last !== html) view.innerHTML = run.last = html;
+    };
+    await run(); return run;
   },
   async contracts([address], alive) {
     if (address) return contract(address, alive);
