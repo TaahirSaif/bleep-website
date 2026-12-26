@@ -49,15 +49,19 @@ export async function createFaucet(settings, node, dataDir) {
       return JSON.parse(r.text);
     }));
     if (BigInt(account.balance) < settings.drip + settings.fee) throw new FaucetError(503, 'faucet_empty', 'The faucet account has run out of test BLEEP.');
-    const tx = { chain_id: health.chain_id, sender: address, receiver, amount: settings.drip, fee: settings.fee, timestamp: now() + 4, nonce: next.nonce };
-    const { tx: id, signature } = await sign(tx);
-    const body = `{"version":2,"chain_id":${JSON.stringify(tx.chain_id)},"sender":"${address}","receiver":"${receiver}","amount":${tx.amount},"fee":${tx.fee},"timestamp":${tx.timestamp},"nonce":${tx.nonce},"signature":"${signature}"}`;
-    const r = await node.submit(body);
-    if (r.status !== 202) {
-      console.error(`[faucet] node refused drip: ${r.status} ${r.text.slice(0, 200)}`);
-      throw new FaucetError(r.status === 429 ? 503 : 502, 'node_refused', 'The node did not accept the faucet transfer. Try again in a moment.');
+    // Signing and queueing can take a while on a busy node, and the node only accepts
+    // timestamps inside a ±30s replay window. Re-stamp and re-sign if it goes stale.
+    for (let attempt = 0; ; attempt++) {
+      const tx = { chain_id: health.chain_id, sender: address, receiver, amount: settings.drip, fee: settings.fee, timestamp: now() + 4, nonce: next.nonce };
+      const { tx: id, signature } = await sign(tx);
+      const body = `{"version":2,"chain_id":${JSON.stringify(tx.chain_id)},"sender":"${address}","receiver":"${receiver}","amount":${tx.amount},"fee":${tx.fee},"timestamp":${tx.timestamp},"nonce":${tx.nonce},"signature":"${signature}"}`;
+      const r = await node.submit(body);
+      if (r.status === 202) return id;
+      if (!(attempt < 2 && r.status === 400 && r.text.includes('timestamp'))) {
+        console.error(`[faucet] node refused drip: ${r.status} ${r.text.slice(0, 200)}`);
+        throw new FaucetError(r.status === 429 ? 503 : 502, 'node_refused', 'The node did not accept the faucet transfer. Try again in a moment.');
+      }
     }
-    return id;
   }
 
   async function drip(receiver, ip) {
